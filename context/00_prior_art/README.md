@@ -52,7 +52,7 @@ the first column.
 | `gh` | https://github.com/cli/cli | Machine output done right: --json field selection, built-in --jq, TTY detection |
 | `pandoc` | https://github.com/jgm/pandoc | Document-tool CLI conventions: stdin/stdout defaults, format inference, -o semantics |
 | `bat` | https://github.com/sharkdp/bat | TTY awareness: pretty for humans, plain bytes when piped; NO_COLOR handling |
-| `officecli` | https://github.com/iOfficeAI/OfficeCLI | Closest prior art: agent-first office CLI; verb taxonomy, MCP parity pattern, "validate is not delivery" gate |
+| `officecli` | https://github.com/iOfficeAI/OfficeCLI | Closest prior art: agent-first office CLI; verb taxonomy, MCP parity pattern, "validate is not delivery" gate. NB: the similarly-named `officecli/officecli` on GitHub is a different (npm-based) project — iOfficeAI is the single-binary suite our study covers |
 
 ## Rules
 

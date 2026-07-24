@@ -15,7 +15,8 @@ stage:
 
 ```
 context/
-  README.md        # this map
+  README.md          # this map
+  open-questions.md  # intake: unknowns, undecided calls, parked ideas
   00_prior_art/    # scratch: shallow clones of repos under study (git-ignored)
   01_research/     # RESEARCH — dated memos: study done before changing opendocs
   02_decision/     # DECIDE — decision records: point-in-time choices, append-only
