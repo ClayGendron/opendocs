@@ -8,7 +8,7 @@ Decided-by: AI-with-approval
 Summary: Budgets, not promises — fixed overhead ≤100 KB for doc-type files (≤20 KB web-type), content markup ≤1.5× plain text, never a compressed container; positioning is "within ~2× of docx for typical doc-type files, parity-to-winning for web-type," pending a benchmark spike to replace estimates with measurements.
 Informed-by: ../01_research/2026-07-24-pagedjs-runtime-viability.md, ../01_research/2026-07-24-tiddlywiki-lessons.md, ../01_research/2026-07-24-opendocs-proposal.md
 Supersedes:
-Superseded-by:
+Superseded-by: D-0007 (markup-ratio ceiling clause only: 1.5× → 2×; all other budgets in this record stand)
 Implemented-by: ../../spec/format-v0.1.md (S-0001; §11 measurement contract + Appendix A first measurements — benchmark spike still pending)
 
 ## Context

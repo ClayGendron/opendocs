@@ -8,7 +8,7 @@ Decided-by: AI-with-approval
 Summary: opendocs files are single .html files with four ordered zones (runtime, theme+manifest, agent-prompt, content) and stable data-od block IDs, authored under strict well-formedness constraints so a streaming rewriter can edit them surgically; four types — web (pageless, the prose default), doc (paged), slide, sheet — where web and doc share one content model and convert losslessly.
 Informed-by: ../01_research/2026-07-24-opendocs-proposal.md, ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-tiddlywiki-lessons.md
 Supersedes:
-Superseded-by:
+Superseded-by: D-0007 (prefix spelling only: `od` → `odoc` on every surface named here; zones, constraints, and types stand)
 Implemented-by: ../../spec/format-v0.1.md (S-0001; ID length/collision refined by D-0005)
 
 ## Context

@@ -8,7 +8,7 @@ Decided-by: AI-with-approval
 Summary: data-od IDs are exactly 6 lowercase base-36 characters, minted uniformly at random by the CLI with re-roll against the document's current ID set; duplicates (merge/paste) are an OD-R009 hard error repaired by re-minting later occurrences; removed IDs are not tombstoned.
 Informed-by: ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-tiddlywiki-lessons.md
 Supersedes:
-Superseded-by:
+Superseded-by: D-0007 (attribute spelling only: `data-od` → `data-odoc`; the ID scheme itself stands)
 Implemented-by: ../../spec/format-v0.1.md (§9; enforced by OD-R008/OD-R009)
 
 ## Context

@@ -30,7 +30,8 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   stable-ID-only, atomic, advisory-locked. Single-tool MCP dispatching
   through the same in-process command tree. (D-0003)
 - **Size budgets**: fixed overhead ≤100 KB doc-type / ≤20 KB web-type;
-  markup ≤1.5× plain text; never a compressed container. (D-0004)
+  markup ≤2× plain text (D-0007 raised from 1.5×; spec/code still say
+  1.5 until S-0005 lands); never a compressed container. (D-0004)
 
 ## Repo map
 
@@ -49,6 +50,19 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   - `open-questions.md` — parked unknowns and undecided calls
 - `spec/` — (created by S-0001) normative format spec + fixtures
 - `crates/` — (created by S-0002) `opendocs-core` + `opendocs-cli`
+
+## Naming
+
+- **The prefix is `odoc`, not `od` — everywhere** (D-0007, accepted
+  2026-07-24): `data-odoc`, `odoc-*` zone ids, `--odoc-*` tokens,
+  `ODOC-R` rule ids; markup-ratio ceiling raised to 2× as part of
+  the same decision (measured collision: the rename moves web-article
+  1.484 → 1.508; 2× chosen over a minimal bump so the next feature
+  doesn't re-arm the trap). **The rename is decided but not yet executed** — 
+  S-0005 performs it after S-0002 archives; until then the tree still
+  spells `od` and must stay internally consistent (don't mix spellings
+  ahead of S-0005). The CLI binary stays `opendocs` (`odoc` collides
+  with OCaml's odoc on PATH).
 
 ## Working rules
 
@@ -80,12 +94,20 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 
 ## State at last session (2026-07-24, day 1)
 
-Decisions D-0001..D-0005 accepted (D-0005: 6-char data-od IDs,
-mint-with-re-roll). **S-0001 landed**: `spec/format-v0.1.md` is
-normative (rules OD-R001..R016) with 3 valid + 15 invalid fixtures
-under `spec/fixtures/`; verification results in its Appendix A — note
-the markup ratio measured 1.48 against the 1.5× ceiling. Specs open:
-**S-0002** (CLI skeleton + read verbs — now unblocked except `read`'s
-markdown dialect, still `[NEEDS CLARIFICATION]`), **S-0003** (context
-index tooling). The desktop-app track is committed but not yet
-specified — see `context/open-questions.md`.
+Decisions D-0001..D-0007 accepted (D-0006: GFM for `read`; D-0007:
+odoc prefix rename + 2× ratio ceiling, partially superseding
+D-0001/D-0004/D-0005 spellings). **S-0001 landed** (format spec v0.1 +
+fixtures). **S-0002 code-complete**: `opendocs` CLI with
+outline/read/validate on a DOM-free byte scanner; two independent
+adversarial review passes fixed 10 defects; fold-in added the
+parse-time depth cap (`Document.depth_exceeded`) and the `fuzz/`
+harness (3 targets, smoke-run clean, CI compile-checks it). 108 tests
+green; awaiting owner review of output shapes + 4 deferred contract
+calls (S-0002 tasks.md), then residue gate. Research memo
+`2026-07-24-correctness-engineering-prior-art.md` (5 repos studied)
+drove the fold-in and **S-0004** (executable conformance corpus; first
+task drafts D-0008, blocked on S-0005). **S-0005** (od → odoc rename,
+blocked on S-0002 archiving) is specced with the measured budget
+numbers. S-0003 (context index tooling) still open. Desktop-app track
+still unspecified — see `context/open-questions.md`. Nothing committed
+this session yet.
