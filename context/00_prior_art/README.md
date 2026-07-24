@@ -45,6 +45,13 @@ the first column.
 | `tauri` | https://github.com/tauri-apps/tauri | Our app shell; command/IPC patterns, bundling, plugin architecture |
 | `wry` | https://github.com/tauri-apps/wry | The OS-webview layer under Tauri; per-platform capabilities we lean on for render/print-to-PDF |
 | `ripgrep` | https://github.com/BurntSushi/ripgrep | Exemplary Rust CLI: crate layout, flag/UX design, performance discipline — the bar for the opendocs CLI |
+| `cli-guidelines` | https://github.com/cli-guidelines/cli-guidelines | clig.dev source — the modern synthesis of Unix CLI design conventions |
+| `jq` | https://github.com/jqlang/jq | Reference JSON filter: stdin→stdout, streaming, composability |
+| `git` | https://github.com/git/git | Porcelain vs. plumbing split; stable scripting interfaces that never break |
+| `sqlite` | https://github.com/sqlite/sqlite | Closest structural analog: a CLI owning a single file — safe in-place mutation, locking, one-shot + interactive |
+| `gh` | https://github.com/cli/cli | Machine output done right: --json field selection, built-in --jq, TTY detection |
+| `pandoc` | https://github.com/jgm/pandoc | Document-tool CLI conventions: stdin/stdout defaults, format inference, -o semantics |
+| `bat` | https://github.com/sharkdp/bat | TTY awareness: pretty for humans, plain bytes when piped; NO_COLOR handling |
 | `officecli` | https://github.com/iOfficeAI/OfficeCLI | Closest prior art: agent-first office CLI; verb taxonomy, MCP parity pattern, "validate is not delivery" gate |
 
 ## Rules

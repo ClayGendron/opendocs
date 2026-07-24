@@ -45,8 +45,11 @@ We choose **A**:
   `insert --before/--after`, `edit`, `remove`, `move`, `restyle`; escape
   — `raw`, `raw-set --force`; safety — `validate`, `repair`, `render`;
   meta — `batch`, `help`, `load-skill`. Sheet verbs (`set`, `set-range`)
-  are deferred with sheets. `dump` (document → replayable batch JSON) is
-  adopted from OfficeCLI as a later addition worth planning for.
+  are deferred with sheets. Later additions worth planning for: `dump`
+  (document → replayable batch JSON, adopted from OfficeCLI) and
+  `convert` (web ↔ doc type conversion per D-0001 — rewrites the
+  manifest `type` and adds/removes the pinned runtime, never touching
+  the content zone).
 - **Addressing:** stable `data-od` IDs are the canonical handle.
   CSS-ish selectors are allowed on read verbs; **mutations require an
   unambiguous stable-ID target** — a mutation guard rejects bare or

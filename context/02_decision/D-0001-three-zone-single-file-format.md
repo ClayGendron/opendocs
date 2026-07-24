@@ -5,7 +5,7 @@ Status: proposed
 Date: 2026-07-24
 Owner: Clay Gendron
 Decided-by: AI-with-approval
-Summary: opendocs documents are single .html files with four ordered zones (runtime, theme+manifest, agent-prompt, content) and stable data-od block IDs, authored under strict well-formedness constraints so a streaming rewriter can edit them surgically.
+Summary: opendocs files are single .html files with four ordered zones (runtime, theme+manifest, agent-prompt, content) and stable data-od block IDs, authored under strict well-formedness constraints so a streaming rewriter can edit them surgically; four types — web (pageless, the prose default), doc (paged), slide, sheet — where web and doc share one content model and convert losslessly.
 Informed-by: ../01_research/2026-07-24-opendocs-proposal.md, ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-tiddlywiki-lessons.md
 Supersedes:
 Superseded-by:
@@ -47,7 +47,8 @@ We choose **A**. An opendocs document is a single `.html` file with four
 zones in fixed order:
 
 1. **Runtime zone** — `<script id="od-runtime" data-od-version data-od-hash>`,
-   pinned and read-only (strategy in D-0002).
+   pinned and read-only (strategy in D-0002). Present only when the
+   type requires it; absent in web-type files.
 2. **Theme zone** — `<style id="od-theme">` (named tokens only) plus
    `<script type="application/json" id="od-manifest">`.
 3. **Agent-prompt zone** — `<script type="text/llms" id="od-agent-prompt">`.
@@ -80,6 +81,37 @@ safely can):
    op's edit/remove target (nested mutations are silently discarded by
    the streaming rewriter).
 
+### Document types
+
+The manifest's `type` field is the single discriminator:
+`type: "web" | "doc" | "slide" | "sheet"`.
+
+- **`web` — pageless, and the default for prose.** A flowing document
+  that renders the way the web natively renders; no runtime zone is
+  embedded, so fixed overhead drops to theme + manifest + agent prompt.
+  (Every opendocs file is technically a web page; the `web` type is the
+  one that embraces native web layout rather than simulating paper.)
+  Web files still print acceptably — browsers paginate at print time
+  via `@page` CSS — giving up only on-screen page furniture and precise
+  break control.
+- **`doc` — paged, print-faithful**, for workflows that ship as pages
+  (legal, academic, anything destined for PDF). Embeds the pinned
+  paginator runtime (D-0002).
+- **`slide` and `sheet`** always embed their runtime (present mode;
+  virtualization + formula engine); they are not pageless-split.
+- **web and doc share one content model, and conversion never touches
+  the content zone.** Converting is mechanical and lossless: rewrite
+  the manifest `type`, add or remove the pinned runtime. Same semantic
+  HTML, same `data-od` IDs, same theme tokens, same editing verbs — the
+  CLI, MCP, validators, and agents are type-agnostic across the two.
+  Any drift toward type-specific content semantics between web and doc
+  reopens this decision.
+
+This deliberately avoids betting on "the document format of the future":
+web is where agent-native and web-native writing is going; pages are
+where print, legal, and academic workflows remain. The format supports
+both; users choose per file.
+
 Degradation contract: with JS stripped, the file is readable semantic
 HTML (TiddlyWiki's `<noscript>`-title-list dead end is what we are
 avoiding); pagination is progressive enhancement; print fidelity comes
@@ -95,4 +127,6 @@ from `@page` CSS.
   responsibility from day one; we maintain a format spec, not just code.
 - Committed to: HTML as the canonical store (a CRDT may only ever be a
   sync layer, never the source of truth); the four-zone order; ID
-  stability across edits as an invariant tools must preserve.
+  stability across edits as an invariant tools must preserve; the four
+  types web/doc/slide/sheet with web as the prose default; web ↔ doc
+  conversion never touching the content zone.

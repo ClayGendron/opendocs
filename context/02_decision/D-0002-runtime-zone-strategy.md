@@ -5,7 +5,7 @@ Status: proposed
 Date: 2026-07-24
 Owner: Clay Gendron
 Decided-by: AI-with-approval
-Summary: Embed a trimmed, manifest-driven paginator derived from Paged.js's chunker (~50-80 KB target, MIT-bannered, version+hash-pinned, crash-restoring) in every document; full Paged.js only at authoring time; custom Rust/WASM paginator stays deferred.
+Summary: doc-type files (paged) embed a trimmed, manifest-driven paginator derived from Paged.js's chunker (~50-80 KB target, MIT-bannered, version+hash-pinned, crash-restoring); web-type files embed no runtime at all; full Paged.js only at authoring time; custom Rust/WASM paginator stays deferred.
 Informed-by: ../01_research/2026-07-24-pagedjs-runtime-viability.md, ../01_research/2026-07-24-tiddlywiki-lessons.md
 Supersedes:
 Superseded-by:
@@ -13,8 +13,15 @@ Implemented-by:
 
 ## Context
 
-Every opendocs file embeds its own paginator, so runtime size multiplies
-across every document a user ever saves. TiddlyWiki quantifies the
+Scope: this record covers the paginator — the runtime for **doc-type
+files** (paged). Web-type files, the prose default per D-0001, embed
+**no runtime zone at all**: flowing layout is native HTML, so their
+fixed overhead is theme + manifest + agent prompt only. Slide and sheet
+runtimes (present mode; virtualization + formula engine) are separate,
+later decisions.
+
+Every doc-type file embeds its own paginator, so runtime size
+multiplies across every paged file a user ever saves. TiddlyWiki quantifies the
 danger: 91% of an empty file is re-serialized runtime, so a one-character
 edit rewrites 2.5 MB and defeats caching and diffing — their eventual
 external-core fix is our pinned runtime zone in embryo. The Paged.js
@@ -83,4 +90,4 @@ We choose **B**:
   trimming must be re-validated against real documents.
 - Committed to: the ≤80 KB runtime budget; hash-pinned read-only runtime
   as a format invariant; crash-restore semantics; MIT attribution in
-  every file's runtime zone.
+  every runtime-bearing file; no runtime zone in web-type files.
