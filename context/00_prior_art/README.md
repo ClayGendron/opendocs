@@ -42,7 +42,10 @@ the first column.
 | `revealjs` | https://github.com/hakimel/reveal.js | Slide-per-`<section>` model, fragments, speaker notes — the pattern our slides zone adopts |
 | `marp` | https://github.com/marp-team/marp | Markdown-to-deck pipeline; the developer-slides ecosystem we compete with |
 | `rust-mcp-sdk` | https://github.com/modelcontextprotocol/rust-sdk | Official `rmcp` SDK we'll build the MCP server on; `#[tool]` macro patterns |
-| `officecli` | [NEEDS CLARIFICATION: repo URL — closest prior art per the proposal, verb set + delivery gate worth studying directly] | Agent-first office CLI; verb taxonomy, MCP parity pattern, "validate is not delivery" gate |
+| `tauri` | https://github.com/tauri-apps/tauri | Our app shell; command/IPC patterns, bundling, plugin architecture |
+| `wry` | https://github.com/tauri-apps/wry | The OS-webview layer under Tauri; per-platform capabilities we lean on for render/print-to-PDF |
+| `ripgrep` | https://github.com/BurntSushi/ripgrep | Exemplary Rust CLI: crate layout, flag/UX design, performance discipline — the bar for the opendocs CLI |
+| `officecli` | https://github.com/iOfficeAI/OfficeCLI | Closest prior art: agent-first office CLI; verb taxonomy, MCP parity pattern, "validate is not delivery" gate |
 
 ## Rules
 
