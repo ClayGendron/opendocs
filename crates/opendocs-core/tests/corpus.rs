@@ -96,6 +96,10 @@ fn zone_kind(name: &str) -> Option<ZoneKind> {
 // ---- loading ------------------------------------------------------------
 
 fn sidecar_cases() -> Vec<(Source, Case)> {
+    // Top-level case files plus `generated/` (D-0009 §4: the linter treats
+    // generated files identically — so the loader must actually see them;
+    // a sweep that lands unexecuted is the silent-rot class this corpus
+    // exists to prevent).
     let mut files: Vec<PathBuf> = std::fs::read_dir(corpus_dir())
         .expect("spec/corpus exists")
         .map(|e| e.expect("entry").path())
@@ -104,6 +108,15 @@ fn sidecar_cases() -> Vec<(Source, Case)> {
                 && p.file_name().is_some_and(|n| n != "skeletons.json")
         })
         .collect();
+    let generated = corpus_dir().join("generated");
+    if generated.is_dir() {
+        files.extend(
+            std::fs::read_dir(&generated)
+                .expect("generated dir reads")
+                .map(|e| e.expect("entry").path())
+                .filter(|p| p.extension().is_some_and(|e| e == "json")),
+        );
+    }
     files.sort();
 
     let mut out = Vec::new();
@@ -358,7 +371,7 @@ fn every_case_yields_exactly_its_expected_findings() {
 fn corpus_lint() {
     let cases = all_cases();
     let pins = skeleton_pins();
-    let advisories = ["BUDGET", "UNSUPPORTED_TYPE", "UNSUPPORTED_VERSION"];
+    let advisories = validate::ADVISORIES;
     let rule_ids: BTreeSet<&str> = validate::RULES.iter().map(|r| r.id).collect();
 
     // The extraction path must never silently rot to zero — the spec is
@@ -448,6 +461,29 @@ fn skeletons_match_their_pins_and_validate_clean() {
             "unspliced skeleton {name} must validate to zero findings: {findings:#?}"
         );
     }
+}
+
+/// The spec's §8 rule table and the code's RULES table must agree exactly
+/// (S-0004 review: before this test, deleting a row from §8 — or adding a
+/// phantom one — failed nothing; the coverage meta-test anchored on the
+/// code alone, so spec-vs-code drift in the rule namespace was invisible).
+#[test]
+fn spec_rule_table_and_code_rules_agree() {
+    let spec = spec_source();
+    let spec_ids: BTreeSet<String> = spec
+        .lines()
+        .filter_map(|l| {
+            let rest = l.strip_prefix("| ODOC-R")?;
+            let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+            (digits.len() == 3).then(|| format!("ODOC-R{digits}"))
+        })
+        .collect();
+    let code_ids: BTreeSet<String> = validate::RULES.iter().map(|r| r.id.to_string()).collect();
+    assert!(!spec_ids.is_empty(), "no §8 rule rows found in the spec");
+    assert_eq!(
+        spec_ids, code_ids,
+        "spec §8 rule table and validate::RULES have drifted"
+    );
 }
 
 /// Every document-state rule the spec declares is cited by at least one

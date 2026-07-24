@@ -44,6 +44,22 @@ fn rule_violations_exit_one() {
 }
 
 #[test]
+fn warnings_alone_exit_zero() {
+    // D-0003's exit ladder: 0 includes warnings. The warning anchor's
+    // README row says it pins "exit 0" — this is the assertion that
+    // makes that row literally true (S-0004 review).
+    let out = bin()
+        .args([
+            "validate",
+            &fixture("invalid/odoc-warn-unsupported-type.html"),
+        ])
+        .output()
+        .expect("runs");
+    assert_eq!(out.status.code(), Some(0));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("UNSUPPORTED_TYPE"));
+}
+
+#[test]
 fn unknown_subcommand_is_a_usage_error_exiting_two() {
     let out = bin().arg("bogus").output().expect("runs");
     assert_eq!(out.status.code(), Some(2));

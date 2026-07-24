@@ -208,16 +208,47 @@ fn typoed_manifest_key_under_v01_is_a_closed_world_error() {
 }
 
 #[test]
+fn every_unknown_key_is_its_own_finding() {
+    // S-0004 review: the corpus compares finding SETS, and all manifest
+    // findings share one anchor — so only this multiset assertion catches
+    // a regression that truncates the R017 emission loop to the first hit.
+    let src = web_minimal()
+        .replace("  \"format\":", "  \"columns\": 2,\n  \"format\":")
+        .replace("  \"styles\": {},", "  \"pages\": {},\n  \"styles\": {},");
+    assert_eq!(codes(&src), vec!["ODOC-R017", "ODOC-R017"]);
+}
+
+#[test]
+fn r017_requires_the_file_to_actually_declare_v01() {
+    // §8's rule row: "In a file declaring opendocs/0.1 …". A missing or
+    // malformed `format` is ODOC-R005's finding alone — the file claimed
+    // no version whose key table could be closed (S-0004 review).
+    let missing = web_minimal()
+        .replace("  \"format\": \"opendocs/0.1\",\n", "")
+        .replace("  \"styles\": {},", "  \"pages\": {},\n  \"styles\": {},");
+    let reported = codes(&missing);
+    assert!(reported.contains(&"ODOC-R005"), "got {reported:?}");
+    assert!(!reported.contains(&"ODOC-R017"), "got {reported:?}");
+
+    let malformed = web_minimal()
+        .replace("\"format\": \"opendocs/0.1\"", "\"format\": \"odocs/9\"")
+        .replace("  \"styles\": {},", "  \"pages\": {},\n  \"styles\": {},");
+    let reported = codes(&malformed);
+    assert!(reported.contains(&"ODOC-R005"), "got {reported:?}");
+    assert!(!reported.contains(&"ODOC-R017"), "got {reported:?}");
+}
+
+#[test]
 fn advisory_codes_never_squat_on_the_rule_namespace() {
     // §1: a rule id "never changes meaning once published". Advisories are
     // not rules, so they must not look like one.
     let published: Vec<&str> = validate::RULES.iter().map(|r| r.id).collect();
-    for code in ["BUDGET", "UNSUPPORTED_TYPE", "UNSUPPORTED_VERSION"] {
+    for code in validate::ADVISORIES {
         assert!(
             !code.starts_with("ODOC-"),
             "{code} squats on the rule namespace"
         );
-        assert!(!published.contains(&code));
+        assert!(!published.contains(code));
     }
 }
 

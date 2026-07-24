@@ -205,7 +205,8 @@ the agent-prompt `type:` line — nothing else. Same blocks, same
 Writers MUST NOT emit keys not defined by the format version they
 declare; in a file declaring `"opendocs/0.1"`, a manifest key this
 table does not define — at any level of the schema (top level,
-`page.*`, or inside a `styles` entry's reserved `{}` value) — is a
+`page.*`, `page.size.*`, or inside a `styles` entry's reserved `{}`
+value) — is a
 violation (ODOC-R017). Readers MUST still ignore unknown keys in files
 declaring a **newer** format version (§12's append-only contract): a
 v0.1 tool cannot know v0.2's key table, so it reports such files with

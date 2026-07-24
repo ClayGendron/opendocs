@@ -25,4 +25,11 @@ Blocked until: ~~S-0005 lands~~ (landed 2026-07-24).
       §11→§12 cross-reference fix)
 - [x] Wire linter + runner into CI — they are `cargo test` tests;
       CI's `cargo test --all-features` runs them
+- [x] Five-lens code review of the implementation commit (9c0b592) —
+      see review-2026-07-24.md; 0 critical/major survived verification;
+      mechanical gaps closed same day (mfk1l2 split + 5 new corpus
+      cases, R017 gate narrowed to literal v0.1 declaration,
+      `validate::ADVISORIES`, §8↔RULES parity meta-test, generated/
+      recursion, README/§5 fixes, line-col memo, exit-0 assertion);
+      owner questions lodged in ../../open-questions.md
 - [ ] Residue gate + ledger close-out

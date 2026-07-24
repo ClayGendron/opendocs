@@ -150,6 +150,13 @@ pub fn rule(id: &str) -> Option<&'static Rule> {
     RULES.iter().find(|r| r.id == id)
 }
 
+/// The advisory-code vocabulary (§8's diagnostic-namespaces paragraph):
+/// unprefixed codes for findings that are not conformance rules. Tools MAY
+/// extend this without a spec change — but every code emitted must be
+/// listed here, so the namespace tests and the corpus linter have one
+/// owner to consume instead of hand-copied lists that rot.
+pub const ADVISORIES: &[&str] = &["BUDGET", "UNSUPPORTED_TYPE", "UNSUPPORTED_VERSION"];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Severity {
     Warning,
@@ -184,6 +191,7 @@ pub fn validate(doc: &Document) -> Vec<Finding> {
     let mut f = Findings {
         doc,
         out: Vec::new(),
+        last_pos: None,
     };
 
     f.r001_shell();
@@ -212,11 +220,19 @@ pub fn has_errors(findings: &[Finding]) -> bool {
 struct Findings<'a> {
     doc: &'a Document,
     out: Vec<Finding>,
+    /// Last offset → (line, col), so co-located findings (every manifest
+    /// finding anchors at the zone start) don't rescan the whole prefix
+    /// per finding — K findings behind an M-byte prefix was O(K×M).
+    last_pos: Option<(usize, usize, usize)>,
 }
 
 impl Findings<'_> {
     fn push(&mut self, code: &'static str, severity: Severity, at: usize, message: String) {
-        let (line, col) = line_col(&self.doc.src, at);
+        let (line, col) = match self.last_pos {
+            Some((last_at, line, col)) if last_at == at => (line, col),
+            _ => line_col(&self.doc.src, at),
+        };
+        self.last_pos = Some((at, line, col));
         self.out.push(Finding {
             code,
             severity,
@@ -707,9 +723,15 @@ impl Findings<'_> {
                 for e in errs {
                     self.error("ODOC-R005", zone.span.start, e);
                 }
-                // ODOC-R017 (D-0009): closed world for the declared version.
-                for e in manifest::unknown_key_errors(&m.value) {
-                    self.error("ODOC-R017", zone.span.start, e);
+                // ODOC-R017 (D-0009): closed world for the declared version —
+                // and only when the file actually declares v0.1, exactly as
+                // §8's rule row states. A missing or malformed `format` is
+                // ODOC-R005's finding alone; the file has claimed no version
+                // whose key table could be closed.
+                if m.format() == Some(manifest::FORMAT_V01) {
+                    for e in manifest::unknown_key_errors(&m.value) {
+                        self.error("ODOC-R017", zone.span.start, e);
+                    }
                 }
             }
         }

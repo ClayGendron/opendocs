@@ -81,11 +81,43 @@
   },
   {
     "id": "mfk1l2",
-    "desc": "unknown keys at nested schema levels (page.*, styles token)",
+    "desc": "unknown key at the page.* level",
     "skeleton": "doc-minimal",
     "splice": {
       "zone": "manifest",
-      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"page\": {\n    \"color\": \"red\",\n    \"margins\": \"25mm\",\n    \"size\": \"a4\"\n  },\n  \"styles\": {\n    \"odoc-lead\": {\n      \"weight\": \"bold\"\n    }\n  },\n  \"type\": \"doc\"\n}\n"
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"page\": {\n    \"color\": \"red\",\n    \"margins\": \"25mm\",\n    \"size\": \"a4\"\n  },\n  \"styles\": {},\n  \"type\": \"doc\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R017",
+        "line": 58,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfp2q3",
+    "desc": "unknown key inside a styles token's reserved object",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"styles\": {\n    \"odoc-lead\": {\n      \"weight\": \"bold\"\n    }\n  },\n  \"type\": \"web\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R017",
+        "line": 24,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfr4s5",
+    "desc": "unknown key at the page.size.* level",
+    "skeleton": "doc-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"page\": {\n    \"margins\": \"25mm\",\n    \"size\": {\n      \"depth\": \"1in\",\n      \"height\": \"11in\",\n      \"width\": \"8.5in\"\n    }\n  },\n  \"styles\": {},\n  \"type\": \"doc\"\n}\n"
     },
     "findings": [
       {
@@ -120,5 +152,53 @@
       "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"styles\": {},\n  \"type\": \"web\"\n}\n"
     },
     "findings": []
+  },
+  {
+    "id": "mft6u7",
+    "desc": "other-version files suppress schema detail too: a bad type draws no R005",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.2\",\n  \"styles\": {},\n  \"type\": \"pdf\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "UNSUPPORTED_VERSION",
+        "line": 24,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfv8w9",
+    "desc": "missing format is R005 alone: no version was declared, so no closed world (ODOC-R017 stays silent)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"pages\": {},\n  \"styles\": {},\n  \"type\": \"web\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R005",
+        "line": 24,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfx0y1",
+    "desc": "slide type is valid but unsupported (advisory exercised at the conformance surface)",
+    "skeleton": "doc-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"page\": {\n    \"margins\": \"25mm\",\n    \"size\": \"a4\"\n  },\n  \"styles\": {},\n  \"type\": \"slide\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "UNSUPPORTED_TYPE",
+        "line": 1,
+        "col": 1
+      }
+    ]
   }
 ]

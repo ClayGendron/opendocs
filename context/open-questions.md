@@ -11,6 +11,40 @@ answers).
 
 ## Not yet specified or decided
 
+- **S-0004 review owner calls** (full detail:
+  03_specs/active/S-0004-executable-conformance-corpus/review-2026-07-24.md,
+  "Questions for Clay"). The substantive ones, each needing a call before
+  the corpus ships publicly:
+  - **Tool-refusal expectation kind.** Corpus case shs9t0 (non-UTF-8
+    bytes) is self-satisfying: the runner synthesizes the ODOC-R001@1:1
+    it expects. Either D-0009's case format grows an explicit
+    `refuses` expectation (matching the FILE_READ owner call), or the
+    case is dropped as covered by the CLI contract tests.
+  - **Manifest finding anchors.** Every R005/R017 finding points at the
+    manifest zone's open tag; anchoring at the offending key's own
+    line/col would restore set fidelity for co-located findings and fix
+    diagnostics — but changes golden output and pinned corpus positions.
+  - **Version-string canonical form.** `opendocs/00.1` / `opendocs/0.01`
+    byte-compare as "other versions" and suppress all v0.1 checks with
+    exit 0; different-major declarations take the same path though §12's
+    append-only contract is same-major only. Forbid leading zeros in the
+    format grammar, compare numerically, or declare byte comparison
+    normative — then pin the choice with corpus cases.
+  - **Advisory severities are unwritten.** No spec sentence says
+    UNSUPPORTED_VERSION/UNSUPPORTED_TYPE/BUDGET are warnings, and the
+    corpus case format is severity-blind. Cheapest closure: name
+    advisory severities in §8.
+  - Smaller notes parked in the same review file: §5 "newer"-vs-
+    "different" wording, test-harness dedup (sha256 pin helper, case-id
+    predicate, §5 key vocabulary), fixtures.rs survivor doctrine, an
+    advisory citation guard, and the full newline-index fix for
+    `line_col` (the landed memo only covers co-located findings).
+
+- **contract.rs uses fixed filenames in the shared system temp dir**
+  (S-0004 review lead, pre-existing): `quiet_suppresses_warnings_but_not
+  _data` flaked 2 of 9 full-suite runs when two runs overlapped on one
+  machine. Unique-per-process temp names would end it.
+
 - **`read` emits `data:` URI payloads in full.** The markdown projection
   is faithful, so `web-article.html`'s figure becomes a ~3 KB base64
   blob in the output — in a verb whose entire purpose is sparing agents

@@ -5,9 +5,10 @@ The executable conformance suite for `spec/format-v0.1.md`, per D-0009
 
 - **Here** (`*.json` sidecar files): the dense set — combinations,
   hostile input, and eventually generated long tails.
-- **Embedded in the spec** as ` ```odoc-case ` fenced blocks: one
-  teaching example per rule, extracted by the runner so spec prose and
-  suite cannot drift (CommonMark's pattern).
+- **Embedded in the spec** as ` ```odoc-case ` fenced blocks: teaching
+  examples extracted by the runner so spec prose and suite cannot
+  drift (CommonMark's pattern). Target: one per rule; one exists so
+  far (D-0009 §5 states this as a target, not a fact).
 
 The runner and linter are `crates/opendocs-core/tests/corpus.rs`; they
 run under plain `cargo test`.
@@ -22,7 +23,7 @@ Each `.json` file holds an array of case objects:
   "skeleton": "web-minimal",
   "splice": { "zone": "manifest",
     "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"type\": \"pdf\"\n}\n" },
-  "findings": [ { "rule": "ODOC-R005", "line": 26, "col": 1 } ] }
+  "findings": [ { "rule": "ODOC-R005", "line": 24, "col": 1 } ] }
 ```
 
 - `id` — minted 6 chars of `[a-z0-9]` (D-0005's scheme), unique across
@@ -57,7 +58,7 @@ re-run the corpus, fix the churn knowingly.
     ```odoc-case <id> splice <skeleton> <zone>
     <input lines>
     .
-    ODOC-R005 26:1
+    ODOC-R005 24:1
     ```
 
 or `odoc-case <id> document`. The line holding only `.` separates
