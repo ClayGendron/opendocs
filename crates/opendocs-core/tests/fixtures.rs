@@ -299,6 +299,22 @@ fn statement_at_rules_are_seen_and_do_not_mask_the_next_selector() {
 }
 
 #[test]
+fn script_close_inside_manifest_string_is_r013_not_r005() {
+    // A raw `</script>` in a JSON string truncates the island, so the JSON
+    // is invalid — but the author's mistake is the unescaped `<` OD-R013
+    // exists for, and R013's repair advice is the one that fixes the file.
+    // (Owner call, 2026-07-24: R013 owns it; R005 stays out.)
+    let src = web_minimal().replace("\"type\": \"web\"", "\"type\": \"web</script>x\"");
+    assert_eq!(codes(&src), vec!["OD-R013"]);
+
+    // A merely-forgotten closing quote also strands the island "inside a
+    // string" but spills nothing after the close tag — that stays OD-R005,
+    // because telling that author to escape `<` would be the wrong advice.
+    let src = web_minimal().replace("\"type\": \"web\"", "\"type\": \"web");
+    assert_eq!(codes(&src), vec!["OD-R005"]);
+}
+
+#[test]
 fn deeply_nested_at_rules_do_not_overflow_the_stack() {
     // `validate` walks CSS iteratively; recursion here aborted the process
     // (SIGABRT), which is outside the D-0003 exit ladder entirely.

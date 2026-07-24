@@ -19,20 +19,6 @@ answers).
   `--media=inline|elide` flag, or leaving it. Surfaced by S-0002; needs
   a call before `read` output is treated as stable.
 
-- **Bare `opendocs` exits 0, `opendocs outline` exits 2.** D-0003 cites
-  clap's "any parse error exits 2" approvingly, but a missing
-  subcommand currently prints help and succeeds while a missing operand
-  is a usage error. Also `--help --json` prints help text rather than an
-  envelope. Both are contract calls on a frozen surface — decide and
-  record before v1. (Surfaced by the S-0002 review.)
-
-- **Rule attribution for two corruptions.** A `</script>` inside a
-  manifest string reports OD-R005 (invalid JSON, not repairable) when
-  the real defect is what OD-R013 exists to prevent (repairable); a
-  non-UTF-8 file reports a generic read error rather than OD-R001, the
-  rule it breaks. Both reject the file correctly; the rule id and repair
-  advice are wrong. (Surfaced by the S-0002 review.)
-
 - **Markdown projection hardening (memo item 5) has no spec yet.** The
   correctness-engineering memo (01_research/2026-07-24) recommends:
   vendor the CommonMark/GFM spec corpus + a pass-count ratchet with a

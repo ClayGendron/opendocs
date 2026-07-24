@@ -13,7 +13,7 @@
 //! rule steps aside.
 
 use crate::budget;
-use crate::doc::{Document, NestingKind, ZoneKind, is_block_element, is_inline_element};
+use crate::doc::{Document, NestingKind, Zone, ZoneKind, is_block_element, is_inline_element};
 use crate::manifest;
 use crate::scan::{Quote, Token, is_void, line_col};
 use base64::Engine as _;
@@ -653,6 +653,23 @@ impl Findings<'_> {
         };
         match &self.doc.manifest {
             Err(msg) => {
+                // A raw `</script>` inside a JSON string ends the element
+                // early, so the parser sees truncated (invalid) JSON — but
+                // the author's actual mistake is OD-R013's (an unescaped
+                // `<`), and its repair advice is the one that fixes the
+                // file. Signature of that truncation, as distinct from
+                // plain malformed JSON: the island text stops inside a
+                // string, and the spilled remainder sits as junk after the
+                // close tag. (Owner call, 2026-07-24: OD-R013 owns this.)
+                if self.island_truncated_by_close_tag(&zone) {
+                    self.error(
+                        "OD-R013",
+                        zone.inner.end,
+                        "island is cut short by an unescaped `<` — a `</script>` inside a \
+                         string ends the element early; escape `<` as \\u003C",
+                    );
+                    return;
+                }
                 let msg = msg.clone();
                 self.error(
                     "OD-R005",
@@ -666,6 +683,36 @@ impl Findings<'_> {
                     self.error("OD-R005", zone.span.start, e);
                 }
             }
+        }
+    }
+
+    /// Both truncation signals, so a merely-forgotten closing quote (which
+    /// also leaves the island "inside a string") still reports OD-R005:
+    /// a real `</script>` truncation additionally spills the rest of the
+    /// island as junk right after the close tag, where a well-formed
+    /// document has only whitespace before the next element.
+    fn island_truncated_by_close_tag(&self, zone: &Zone) -> bool {
+        let raw = zone.text(self.src());
+        let mut in_string = false;
+        let mut escaped = false;
+        for b in raw.bytes() {
+            match b {
+                _ if escaped => escaped = false,
+                b'\\' if in_string => escaped = true,
+                b'"' => in_string = !in_string,
+                _ => {}
+            }
+        }
+        if !in_string {
+            return false;
+        }
+        let after = &self.src()[zone.inner.end..];
+        match after.find('>') {
+            Some(gt) => {
+                let rest = after[gt + 1..].trim_start();
+                !rest.is_empty() && !rest.starts_with('<')
+            }
+            None => false,
         }
     }
 

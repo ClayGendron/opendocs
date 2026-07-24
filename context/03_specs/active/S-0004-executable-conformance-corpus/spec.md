@@ -4,7 +4,7 @@ Status: open
 Date: 2026-07-24
 Owner: Clay Gendron
 Summary: Replace the one-file-per-rule fixture model with a dense conformance corpus — fragment cases spliced into known-good skeletons, each asserting an exhaustive expected-findings set — extracted from or linked to `spec/format-v0.1.md` so spec and tests cannot drift, with a corpus linter and a rule-coverage meta-test.
-Decisions: D-0008 (corpus format — to be drafted as this spec's first task, citing ../../01_research/2026-07-24-correctness-engineering-prior-art.md)
+Decisions: D-0009 (corpus format — to be drafted as this spec's first task, citing ../../01_research/2026-07-24-correctness-engineering-prior-art.md)
 
 ## Why
 
@@ -26,7 +26,7 @@ shipping projects:
 
 ## Scope
 
-1. **D-0008 (draft → owner accepts before implementation)**: the corpus
+1. **D-0009 (draft → owner accepts before implementation)**: the corpus
    format. Must decide at least:
    - case shape: fragment + zone-targeted splice into a declared
      skeleton (opendocs rules are document-global, so pure fragments
@@ -68,7 +68,7 @@ them next would be self-inflicted churn.
 
 ## Acceptance criteria
 
-- D-0008 accepted by owner before any corpus file is authored
+- D-0009 accepted by owner before any corpus file is authored
 - The five S-0002 review false negatives (zones in body, rogue script,
   `@import` masking, `#od-contentious`-class selector smuggling, deep
   `@media`) each exist as corpus cases and fail against the pre-review

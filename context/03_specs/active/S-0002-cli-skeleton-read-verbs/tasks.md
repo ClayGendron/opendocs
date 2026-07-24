@@ -15,8 +15,10 @@
 - [x] Adversarial review pass 1 (2026-07-24) and fixes — see below
 - [x] Adversarial review pass 2 (2026-07-24, independent) and fixes — see below
 - [x] Fold-in from the correctness-engineering memo (owner-approved) — see below
-- [ ] Owner review of the delivered surface (outline/read/validate output shapes)
-- [ ] Owner call on the four deferred review items (see below)
+- [x] Owner review of the delivered surface (walkthrough 2026-07-24;
+      shapes accepted as delivered)
+- [x] Owner call on the four deferred review items → D-0008; items 3–4
+      implemented with regression tests
 - [ ] Residue gate + ledger close-out on landing (incl. Implemented-by on D-0001/D-0003/D-0006)
 
 ## Review pass, 2026-07-24
@@ -143,19 +145,19 @@ into this spec before landing:
   when the lol_html write path (streaming) arrives — noted so it isn't
   re-litigated.
 
-### Deferred — need an owner call, not a fix
+### Deferred — owner calls made 2026-07-24, recorded as D-0008
 
-1. **`opendocs` with no subcommand exits 0** (clap prints help), while
-   `opendocs outline` with no operand exits 2. Defensible, but it is a
-   contract choice on a frozen surface and should be written down.
-2. **`--help --json` prints help text, not an envelope**, which sits
-   awkwardly beside "`--json` = exactly one envelope".
-3. **A `</script>` inside a manifest string reports OD-R005** (invalid
-   JSON, not repairable) when the real defect is OD-R013's raison d'être
-   (repairable). Same file rejected either way; the rule id and repair
-   advice differ.
-4. **A non-UTF-8 file reports `FILE_READ`**, not OD-R001, though OD-R001
-   is the rule it breaks.
+1. **Bare `opendocs` = help, exit 0** — kept (discovery gesture;
+   gh/docker/cargo precedent). No code change.
+2. **`--help`/`--version` exempt from the one-envelope rule** — kept
+   ("do as others do"); D-0003's claim bounded by scoped supersession.
+   No code change.
+3. **`</script>` in a manifest string → OD-R013**, implemented: both
+   truncation signals required (island ends inside a string *and* junk
+   spills after the close tag) so a forgotten quote still reports
+   OD-R005. Regression test in fixtures.rs.
+4. **Non-UTF-8 → `FILE_READ` + suggestion naming OD-R001**,
+   implemented. Regression test in contract.rs.
 
 ## Residue to flow backward at landing
 

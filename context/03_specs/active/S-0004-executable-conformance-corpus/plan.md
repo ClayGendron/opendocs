@@ -1,7 +1,7 @@
 # S-0004 plan
 
 Not started — S-0004 is blocked on S-0005 (odoc rename) landing, and its
-first task is drafting D-0008, whose acceptance gates everything else.
+first task is drafting D-0009, whose acceptance gates everything else.
 
 Planning constraints already known (from the memo, recorded here so the
 eventual plan doesn't rediscover them):

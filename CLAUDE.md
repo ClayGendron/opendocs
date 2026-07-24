@@ -94,9 +94,10 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 
 ## State at last session (2026-07-24, day 1)
 
-Decisions D-0001..D-0007 accepted (D-0006: GFM for `read`; D-0007:
+Decisions D-0001..D-0008 accepted (D-0006: GFM for `read`; D-0007:
 odoc prefix rename + 2× ratio ceiling, partially superseding
-D-0001/D-0004/D-0005 spellings). **S-0001 landed** (format spec v0.1 +
+D-0001/D-0004/D-0005 spellings; D-0008: four CLI contract calls from
+the owner review — D-0009 is reserved for S-0004's corpus format). **S-0001 landed** (format spec v0.1 +
 fixtures). **S-0002 code-complete**: `opendocs` CLI with
 outline/read/validate on a DOM-free byte scanner; two independent
 adversarial review passes fixed 10 defects; fold-in added the

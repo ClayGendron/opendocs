@@ -372,6 +372,26 @@ fn document_with(content: &str) -> String {
     )
 }
 
+/// Undecodable bytes stay FILE_READ (a rule finding would invent a
+/// location), but the suggestion names OD-R001 so the rule connection is
+/// visible. (Owner call, 2026-07-24.)
+#[test]
+fn non_utf8_file_is_file_read_with_the_rule_hint() {
+    let path = std::env::temp_dir().join("opendocs-non-utf8.html");
+    std::fs::write(&path, [0xFF, 0xFE, 0x3C, 0x70, 0x80]).expect("write");
+
+    let out = bin()
+        .args(["validate", path.to_str().expect("utf8 path"), "--json"])
+        .output()
+        .expect("runs");
+
+    assert_eq!(out.status.code(), Some(1));
+    let v = parse_one_value(&out.stdout);
+    assert_eq!(v["error"]["code"], "FILE_READ");
+    let suggestion = v["error"]["suggestion"].as_str().expect("suggestion");
+    assert!(suggestion.contains("OD-R001"), "got: {suggestion}");
+}
+
 /// The parser caps the block tree at MAX_NESTING_DEPTH (the process can
 /// never SIGABRT), and the CLI reports the truncated model as an error on
 /// the D-0003 ladder rather than emitting output derived from it.

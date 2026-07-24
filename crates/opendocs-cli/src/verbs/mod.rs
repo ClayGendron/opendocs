@@ -16,8 +16,16 @@ pub fn load(file: &str) -> Result<(Document, String), CliError> {
         (buf, "-".to_string())
     } else {
         let src = std::fs::read_to_string(file).map_err(|e| {
-            CliError::new("FILE_READ", format!("cannot read {file}: {e}"))
-                .suggest("pass `-` to read the document from stdin")
+            // Not a rule finding: undecodable bytes can't be scanned, so a
+            // line/col would be invented — but the rule connection should
+            // still be visible. (Owner call, 2026-07-24.)
+            if e.kind() == std::io::ErrorKind::InvalidData {
+                CliError::new("FILE_READ", format!("cannot read {file}: not valid UTF-8"))
+                    .suggest("opendocs files are UTF-8 end to end (OD-R001); re-encode the file")
+            } else {
+                CliError::new("FILE_READ", format!("cannot read {file}: {e}"))
+                    .suggest("pass `-` to read the document from stdin")
+            }
         })?;
         (src, file.to_string())
     };

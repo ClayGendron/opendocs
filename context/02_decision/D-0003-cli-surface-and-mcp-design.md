@@ -8,7 +8,7 @@ Decided-by: AI-with-approval
 Summary: Adopt OfficeCLI's proven agent-CLI patterns — stable-ID-only mutations with a mutation guard, {success,data,warnings} envelope, single in-process MCP tool, three-layer delivery gate, no-bundled-browser render chain — under Unix filter discipline: Unix-aligned exit codes (0 incl. warnings / 1 error / 2 usage / 3 busy), strict stream separation, NDJSON query output, filter mode, git-style format stability, SIGPIPE-as-success, and advisory locking.
 Informed-by: ../01_research/2026-07-24-officecli-study.md, ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-unix-cli-conventions.md, ../01_research/2026-07-24-opendocs-proposal.md
 Supersedes:
-Superseded-by:
+Superseded-by: D-0008 (scope of "--json = exactly one envelope" only: --help/--version exempt; all else stands)
 Implemented-by:
 
 ## Context
