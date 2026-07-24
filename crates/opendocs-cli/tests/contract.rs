@@ -38,7 +38,7 @@ fn success_exits_zero() {
 #[test]
 fn rule_violations_exit_one() {
     bin()
-        .args(["validate", &fixture("invalid/od-r009-duplicate-id.html")])
+        .args(["validate", &fixture("invalid/odoc-r009-duplicate-id.html")])
         .assert()
         .code(1);
 }
@@ -94,7 +94,7 @@ fn data_goes_to_stdout_diagnostics_to_stderr() {
     let out = bin()
         .args([
             "validate",
-            &fixture("invalid/od-r008-bad-id-form.html"),
+            &fixture("invalid/odoc-r008-bad-id-form.html"),
             "--plain",
         ])
         .output()
@@ -102,7 +102,7 @@ fn data_goes_to_stdout_diagnostics_to_stderr() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     let stderr = String::from_utf8_lossy(&out.stderr);
 
-    assert!(stdout.contains("OD-R008"), "findings are data");
+    assert!(stdout.contains("ODOC-R008"), "findings are data");
     assert!(stderr.contains("error:"), "the summary is a diagnostic");
     assert!(
         !stdout.contains("error:"),
@@ -150,7 +150,7 @@ fn quiet_suppresses_warnings_but_not_data() {
 /// carrying one character of text each.
 fn ratio_breaching_document() -> String {
     let blocks: String = (0..40)
-        .map(|i| format!("<p data-od=\"{}\">x</p>\n", six_char_id(i)))
+        .map(|i| format!("<p data-odoc=\"{}\">x</p>\n", six_char_id(i)))
         .collect();
     document_with(&blocks)
 }
@@ -214,7 +214,7 @@ fn json_validate_carries_findings_alongside_the_error() {
     let out = bin()
         .args([
             "validate",
-            &fixture("invalid/od-r015-disallowed-element.html"),
+            &fixture("invalid/odoc-r015-disallowed-element.html"),
             "--json",
         ])
         .output()
@@ -225,7 +225,7 @@ fn json_validate_carries_findings_alongside_the_error() {
     assert_eq!(v["data"]["valid"], serde_json::json!(false));
     assert_eq!(
         v["data"]["findings"][0]["code"],
-        serde_json::json!("OD-R015")
+        serde_json::json!("ODOC-R015")
     );
     assert_eq!(v["error"]["code"], serde_json::json!("INVALID_DOCUMENT"));
 }
@@ -259,7 +259,7 @@ fn piped_output_is_byte_identical_to_plain() {
     for args in [
         vec!["outline", "web-article.html"],
         vec!["read", "web-article.html"],
-        vec!["validate", "invalid/od-r012-inline-style.html"],
+        vec!["validate", "invalid/odoc-r012-inline-style.html"],
     ] {
         let path = fixture(args[1]);
         let piped = bin().args([args[0], &path]).output().expect("runs");
@@ -278,7 +278,7 @@ fn piped_output_is_byte_identical_to_plain() {
 #[test]
 fn no_color_env_is_honored() {
     let out = bin()
-        .args(["validate", &fixture("invalid/od-r007-missing-id.html")])
+        .args(["validate", &fixture("invalid/odoc-r007-missing-id.html")])
         .env("NO_COLOR", "1")
         .output()
         .expect("runs");
@@ -332,7 +332,7 @@ fn big_document(count: usize) -> String {
     let blocks: String = (0..count)
         .map(|i| {
             format!(
-                "<p data-od=\"{}\">Paragraph {i} exists to overflow the pipe buffer.</p>\n",
+                "<p data-odoc=\"{}\">Paragraph {i} exists to overflow the pipe buffer.</p>\n",
                 six_char_id(i)
             )
         })
@@ -340,7 +340,7 @@ fn big_document(count: usize) -> String {
     document_with(&blocks)
 }
 
-/// A conforming `data-od`: exactly 6 characters of `[a-z0-9]` (OD-R008).
+/// A conforming `data-odoc`: exactly 6 characters of `[a-z0-9]` (ODOC-R008).
 /// Zero-padding a decimal counter silently produces 7 characters past 999,
 /// which would make the generated document invalid — and the test would
 /// then be measuring the wrong thing.
@@ -360,9 +360,9 @@ fn document_with(content: &str) -> String {
     let template = std::fs::read_to_string(repo_root().join("spec/fixtures/web-minimal.html"))
         .expect("template fixture");
     let start = template
-        .find("<main id=\"od-content\">")
+        .find("<main id=\"odoc-content\">")
         .expect("content zone");
-    let inner_start = start + "<main id=\"od-content\">\n".len();
+    let inner_start = start + "<main id=\"odoc-content\">\n".len();
     let inner_end = template.find("</main>").expect("content end");
     format!(
         "{}{}{}",
@@ -373,7 +373,7 @@ fn document_with(content: &str) -> String {
 }
 
 /// Undecodable bytes stay FILE_READ (a rule finding would invent a
-/// location), but the suggestion names OD-R001 so the rule connection is
+/// location), but the suggestion names ODOC-R001 so the rule connection is
 /// visible. (Owner call, 2026-07-24.)
 #[test]
 fn non_utf8_file_is_file_read_with_the_rule_hint() {
@@ -389,7 +389,7 @@ fn non_utf8_file_is_file_read_with_the_rule_hint() {
     let v = parse_one_value(&out.stdout);
     assert_eq!(v["error"]["code"], "FILE_READ");
     let suggestion = v["error"]["suggestion"].as_str().expect("suggestion");
-    assert!(suggestion.contains("OD-R001"), "got: {suggestion}");
+    assert!(suggestion.contains("ODOC-R001"), "got: {suggestion}");
 }
 
 /// The parser caps the block tree at MAX_NESTING_DEPTH (the process can
@@ -398,8 +398,8 @@ fn non_utf8_file_is_file_read_with_the_rule_hint() {
 #[test]
 fn pathological_nesting_is_an_error_not_a_crash() {
     let deep = format!(
-        "{}<p data-od=\"zzzzzz\">bottom</p>{}",
-        "<blockquote data-od=\"aaaaaa\">".repeat(400),
+        "{}<p data-odoc=\"zzzzzz\">bottom</p>{}",
+        "<blockquote data-odoc=\"aaaaaa\">".repeat(400),
         "</blockquote>".repeat(400),
     );
     let out = bin()

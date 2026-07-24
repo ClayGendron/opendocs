@@ -1,4 +1,4 @@
-//! `validate` — the OD-R rules from `spec/format-v0.1.md` §8.
+//! `validate` — the ODOC-R rules from `spec/format-v0.1.md` §8.
 //!
 //! Violations exit 1 but still return every finding: an agent that ran
 //! `validate` needs the rule ids, not just a failure.
@@ -155,9 +155,9 @@ mod tests {
 
     #[test]
     fn rich_cites_file_line_column_and_rule() {
-        let out = report(false, vec![item("OD-R008", "error")])
+        let out = report(false, vec![item("ODOC-R008", "error")])
             .render(Mode::Rich, &Style { color: false });
-        assert_eq!(out, "f.html:64:1  OD-R008  something is wrong\n");
+        assert_eq!(out, "f.html:64:1  ODOC-R008  something is wrong\n");
     }
 
     #[test]
@@ -175,16 +175,16 @@ mod tests {
         let out = report(true, vec![]).render(Mode::Plain, &Style { color: false });
         assert_eq!(out, "", "a clean document is silent in plain mode");
 
-        let out = report(false, vec![item("OD-R015", "error")])
+        let out = report(false, vec![item("ODOC-R015", "error")])
             .render(Mode::Plain, &Style { color: false });
-        assert_eq!(out, "error\tOD-R015\t64\t1\tsomething is wrong\n");
+        assert_eq!(out, "error\tODOC-R015\t64\t1\tsomething is wrong\n");
     }
 
     #[test]
     fn color_is_applied_only_when_asked() {
-        let plain = report(false, vec![item("OD-R015", "error")])
+        let plain = report(false, vec![item("ODOC-R015", "error")])
             .render(Mode::Rich, &Style { color: false });
-        let colored = report(false, vec![item("OD-R015", "error")])
+        let colored = report(false, vec![item("ODOC-R015", "error")])
             .render(Mode::Rich, &Style { color: true });
         assert!(!plain.contains('\x1b'));
         assert!(colored.contains('\x1b'));

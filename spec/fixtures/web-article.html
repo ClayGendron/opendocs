@@ -4,89 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omit Needless Words</title>
-<style id="od-theme">
+<style id="odoc-theme">
 :root {
-  --od-accent: #2456a4;
-  --od-font-body: Georgia, "Times New Roman", serif;
-  --od-font-mono: ui-monospace, "Courier New", monospace;
-  --od-ink: #1c1c1c;
-  --od-ink-soft: #55524c;
-  --od-measure: 42rem;
-  --od-paper: #ffffff;
-  background: var(--od-paper);
-  color: var(--od-ink);
+  --odoc-accent: #2456a4;
+  --odoc-font-body: Georgia, "Times New Roman", serif;
+  --odoc-font-mono: ui-monospace, "Courier New", monospace;
+  --odoc-ink: #1c1c1c;
+  --odoc-ink-soft: #55524c;
+  --odoc-measure: 42rem;
+  --odoc-paper: #ffffff;
+  background: var(--odoc-paper);
+  color: var(--odoc-ink);
 }
-#od-content {
-  font-family: var(--od-font-body);
+#odoc-content {
+  font-family: var(--odoc-font-body);
   line-height: 1.6;
   margin: 0 auto;
-  max-width: var(--od-measure);
+  max-width: var(--odoc-measure);
   padding: 2rem 1rem 4rem;
 }
-#od-content h1 {
+#odoc-content h1 {
   font-size: 2rem;
   line-height: 1.2;
   margin: 1.5rem 0 0.5rem;
 }
-#od-content h2 {
+#odoc-content h2 {
   font-size: 1.4rem;
   margin: 2rem 0 0.5rem;
 }
-#od-content h3 {
+#odoc-content h3 {
   font-size: 1.1rem;
   margin: 1.5rem 0 0.5rem;
 }
-#od-content blockquote {
-  border-left: 3px solid var(--od-accent);
+#odoc-content blockquote {
+  border-left: 3px solid var(--odoc-accent);
   margin: 1.5rem 0;
   padding: 0.25rem 0 0.25rem 1.25rem;
 }
-#od-content figure {
+#odoc-content figure {
   margin: 1.5rem 0;
 }
-#od-content figcaption {
-  color: var(--od-ink-soft);
+#odoc-content figcaption {
+  color: var(--odoc-ink-soft);
   font-size: 0.9rem;
 }
-#od-content img {
+#odoc-content img {
   height: auto;
   max-width: 100%;
 }
-#od-content hr {
+#odoc-content hr {
   border: 0;
-  border-top: 1px solid var(--od-ink-soft);
+  border-top: 1px solid var(--odoc-ink-soft);
   margin: 2.5rem auto;
   width: 8rem;
 }
-#od-content pre {
-  font-family: var(--od-font-mono);
+#odoc-content pre {
+  font-family: var(--odoc-font-mono);
   font-size: 0.85rem;
   line-height: 1.45;
   overflow-x: auto;
 }
-#od-content code {
-  font-family: var(--od-font-mono);
+#odoc-content code {
+  font-family: var(--odoc-font-mono);
   font-size: 0.9em;
 }
-.od-lead {
+.odoc-lead {
   font-size: 1.15rem;
 }
-.od-note {
-  color: var(--od-ink-soft);
+.odoc-note {
+  color: var(--odoc-ink-soft);
   font-size: 0.9rem;
 }
 </style>
-<script type="application/json" id="od-manifest">
+<script type="application/json" id="odoc-manifest">
 {
   "format": "opendocs/0.1",
   "styles": {
-    "od-lead": {},
-    "od-note": {}
+    "odoc-lead": {},
+    "odoc-note": {}
   },
   "type": "web"
 }
 </script>
-<script type="text/llms" id="od-agent-prompt">
+<script type="text/llms" id="odoc-agent-prompt">
 # opendocs agent instructions
 format: opendocs/0.1
 type: web
@@ -95,17 +95,17 @@ type: web
   tool runs the same commands).
 - Read content:  opendocs read FILE     (markdown projection)
 - See structure: opendocs outline FILE
-- Every block has a stable id: data-od="a7k2mq". All mutations target
+- Every block has a stable id: data-odoc="a7k2mq". All mutations target
   ids: opendocs edit FILE ID / remove / move / insert --after ID.
 - New blocks get their ids from the CLI — never invent one.
 - Appearance changes only via theme tokens:
-  opendocs restyle FILE ID --token od-note
+  opendocs restyle FILE ID --token odoc-note
 ## Invariants — never violate
-- Never modify the od-runtime script or its hash; never hand-edit the
-  od-manifest (tools replace JSON islands whole).
+- Never modify the odoc-runtime script or its hash; never hand-edit the
+  odoc-manifest (tools replace JSON islands whole).
 - No inline styles in the content zone; no elements outside the
   content model.
-- data-od ids are stable: never renumber, reuse, or invent them.
+- data-odoc ids are stable: never renumber, reuse, or invent them.
 - Every non-void element keeps its explicit end tag.
 ## Before declaring the document done
 - Run: opendocs validate FILE
@@ -118,41 +118,41 @@ raw raw-set validate repair render batch help load-skill
 </script>
 </head>
 <body>
-<main id="od-content">
-<h1 data-od="m3q7ka">Omit Needless Words</h1>
-<p data-od="v8t2ne" class="od-lead">A century ago, William Strunk Jr. compressed the whole discipline of revision into three words. His little book was written for Cornell undergraduates; it survives because the advice is mechanical enough to act on and true enough to keep. This article reprints the heart of Rule 13, from the 1918 edition, now in the public domain.</p>
-<blockquote data-od="q9zf3b">
-<p data-od="u2kr8d">Vigorous writing is concise. A sentence should contain no unnecessary words, a paragraph no unnecessary sentences, for the same reason that a drawing should have no unnecessary lines and a machine no unnecessary parts. This requires not that the writer make all his sentences short, or that he avoid all detail and treat his subjects only in outline, but that <em>every word tell</em>.</p>
-<p data-od="n7cv4t" class="od-note">— William Strunk Jr., <cite>The Elements of Style</cite> (1918)</p>
+<main id="odoc-content">
+<h1 data-odoc="m3q7ka">Omit Needless Words</h1>
+<p data-odoc="v8t2ne" class="odoc-lead">A century ago, William Strunk Jr. compressed the whole discipline of revision into three words. His little book was written for Cornell undergraduates; it survives because the advice is mechanical enough to act on and true enough to keep. This article reprints the heart of Rule 13, from the 1918 edition, now in the public domain.</p>
+<blockquote data-odoc="q9zf3b">
+<p data-odoc="u2kr8d">Vigorous writing is concise. A sentence should contain no unnecessary words, a paragraph no unnecessary sentences, for the same reason that a drawing should have no unnecessary lines and a machine no unnecessary parts. This requires not that the writer make all his sentences short, or that he avoid all detail and treat his subjects only in outline, but that <em>every word tell</em>.</p>
+<p data-odoc="n7cv4t" class="odoc-note">— William Strunk Jr., <cite>The Elements of Style</cite> (1918)</p>
 </blockquote>
-<h2 data-od="c6wp0s">Common violations</h2>
-<p data-od="y1hm5x">Many expressions in common use violate this principle. The offenders are not exotic; they are the polite, padded phrases that reach for the pen first. Each has a shorter form that says the same thing with more force:</p>
-<ul data-od="t3xs6m">
-<li data-od="k8pn1f"><em>the question as to whether</em> — write <strong>whether</strong></li>
-<li data-od="d2qj7r"><em>there is no doubt but that</em> — write <strong>no doubt</strong></li>
-<li data-od="w6ly9c"><em>used for fuel purposes</em> — write <strong>used for fuel</strong></li>
-<li data-od="h4mz3v"><em>he is a man who</em> — write <strong>he</strong></li>
-<li data-od="b9rt5k"><em>in a hasty manner</em> — write <strong>hastily</strong></li>
+<h2 data-odoc="c6wp0s">Common violations</h2>
+<p data-odoc="y1hm5x">Many expressions in common use violate this principle. The offenders are not exotic; they are the polite, padded phrases that reach for the pen first. Each has a shorter form that says the same thing with more force:</p>
+<ul data-odoc="t3xs6m">
+<li data-odoc="k8pn1f"><em>the question as to whether</em> — write <strong>whether</strong></li>
+<li data-odoc="d2qj7r"><em>there is no doubt but that</em> — write <strong>no doubt</strong></li>
+<li data-odoc="w6ly9c"><em>used for fuel purposes</em> — write <strong>used for fuel</strong></li>
+<li data-odoc="h4mz3v"><em>he is a man who</em> — write <strong>he</strong></li>
+<li data-odoc="b9rt5k"><em>in a hasty manner</em> — write <strong>hastily</strong></li>
 </ul>
-<h2 data-od="f7dk2q">The fact that</h2>
-<p data-od="z3wn8j">An expression that is especially debilitating is <em>the fact that</em>. It should be revised out of every sentence in which it occurs. The revision is almost always a straight substitution, performed in order of increasing surgery:</p>
-<ol data-od="g5vb1p">
-<li data-od="s1fq6y"><em>owing to the fact that</em> becomes <strong>since</strong> or <strong>because</strong></li>
-<li data-od="x9hc4m"><em>in spite of the fact that</em> becomes <strong>though</strong></li>
-<li data-od="p2tk7w"><em>call your attention to the fact that</em> becomes <strong>remind you</strong></li>
-<li data-od="l6jm0d"><em>the fact that he had not succeeded</em> becomes <strong>his failure</strong></li>
+<h2 data-odoc="f7dk2q">The fact that</h2>
+<p data-odoc="z3wn8j">An expression that is especially debilitating is <em>the fact that</em>. It should be revised out of every sentence in which it occurs. The revision is almost always a straight substitution, performed in order of increasing surgery:</p>
+<ol data-odoc="g5vb1p">
+<li data-odoc="s1fq6y"><em>owing to the fact that</em> becomes <strong>since</strong> or <strong>because</strong></li>
+<li data-odoc="x9hc4m"><em>in spite of the fact that</em> becomes <strong>though</strong></li>
+<li data-odoc="p2tk7w"><em>call your attention to the fact that</em> becomes <strong>remind you</strong></li>
+<li data-odoc="l6jm0d"><em>the fact that he had not succeeded</em> becomes <strong>his failure</strong></li>
 </ol>
-<p data-od="a4yr9g">The same knife trims relative clauses. <em>Who is</em>, <em>which was</em>, and the like are often superfluous: <em>his brother, who is a member of the same firm</em> tightens to <em>his brother, a member of the same firm</em>; <em>trafficking in illegal goods, which is a criminal act</em> tightens to <em>trafficking in illegal goods, a criminal act</em>. Nothing is lost but the padding.</p>
-<figure data-od="j8sw3e">
-<img data-od="o5nd7u" alt="Bar chart comparing four padded phrases of four to five words against their one-word replacements" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NjAiIGhlaWdodD0iMTcwIiB2aWV3Qm94PSIwIDAgNDYwIDE3MCI+PHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIxNzAiIGZpbGw9IiNmZmZmZmYiLz48ZyBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzFjMWMxYyI+PHRleHQgeD0iOCIgeT0iMTgiPnRoZSBxdWVzdGlvbiBhcyB0byB3aGV0aGVyICg1IHdvcmRzKSDihpIgd2hldGhlciAoMSk8L3RleHQ+PHJlY3QgeD0iOCIgeT0iMjQiIHdpZHRoPSIzMDAiIGhlaWdodD0iOCIgZmlsbD0iI2I4YzRkOCIvPjxyZWN0IHg9IjgiIHk9IjM0IiB3aWR0aD0iNjAiIGhlaWdodD0iOCIgZmlsbD0iIzI0NTZhNCIvPjx0ZXh0IHg9IjgiIHk9IjU2Ij5vd2luZyB0byB0aGUgZmFjdCB0aGF0ICg1IHdvcmRzKSDihpIgc2luY2UgKDEpPC90ZXh0PjxyZWN0IHg9IjgiIHk9IjYyIiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjgiIGZpbGw9IiNiOGM0ZDgiLz48cmVjdCB4PSI4IiB5PSI3MiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIGZpbGw9IiMyNDU2YTQiLz48dGV4dCB4PSI4IiB5PSI5NCI+aGUgaXMgYSBtYW4gd2hvICg1IHdvcmRzKSDihpIgaGUgKDEpPC90ZXh0PjxyZWN0IHg9IjgiIHk9IjEwMCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSI4IiBmaWxsPSIjYjhjNGQ4Ii8+PHJlY3QgeD0iOCIgeT0iMTEwIiB3aWR0aD0iNjAiIGhlaWdodD0iOCIgZmlsbD0iIzI0NTZhNCIvPjx0ZXh0IHg9IjgiIHk9IjEzMiI+aW4gYSBoYXN0eSBtYW5uZXIgKDQgd29yZHMpIOKGkiBoYXN0aWx5ICgxKTwvdGV4dD48cmVjdCB4PSI4IiB5PSIxMzgiIHdpZHRoPSIyNDAiIGhlaWdodD0iOCIgZmlsbD0iI2I4YzRkOCIvPjxyZWN0IHg9IjgiIHk9IjE0OCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIGZpbGw9IiMyNDU2YTQiLz48L2c+PC9zdmc+">
-<figcaption data-od="i2gx5b">Four common circumlocutions and their replacements. The light bar is the padded phrase, the dark bar what survives revision.</figcaption>
+<p data-odoc="a4yr9g">The same knife trims relative clauses. <em>Who is</em>, <em>which was</em>, and the like are often superfluous: <em>his brother, who is a member of the same firm</em> tightens to <em>his brother, a member of the same firm</em>; <em>trafficking in illegal goods, which is a criminal act</em> tightens to <em>trafficking in illegal goods, a criminal act</em>. Nothing is lost but the padding.</p>
+<figure data-odoc="j8sw3e">
+<img data-odoc="o5nd7u" alt="Bar chart comparing four padded phrases of four to five words against their one-word replacements" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NjAiIGhlaWdodD0iMTcwIiB2aWV3Qm94PSIwIDAgNDYwIDE3MCI+PHJlY3Qgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIxNzAiIGZpbGw9IiNmZmZmZmYiLz48ZyBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzFjMWMxYyI+PHRleHQgeD0iOCIgeT0iMTgiPnRoZSBxdWVzdGlvbiBhcyB0byB3aGV0aGVyICg1IHdvcmRzKSDihpIgd2hldGhlciAoMSk8L3RleHQ+PHJlY3QgeD0iOCIgeT0iMjQiIHdpZHRoPSIzMDAiIGhlaWdodD0iOCIgZmlsbD0iI2I4YzRkOCIvPjxyZWN0IHg9IjgiIHk9IjM0IiB3aWR0aD0iNjAiIGhlaWdodD0iOCIgZmlsbD0iIzI0NTZhNCIvPjx0ZXh0IHg9IjgiIHk9IjU2Ij5vd2luZyB0byB0aGUgZmFjdCB0aGF0ICg1IHdvcmRzKSDihpIgc2luY2UgKDEpPC90ZXh0PjxyZWN0IHg9IjgiIHk9IjYyIiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjgiIGZpbGw9IiNiOGM0ZDgiLz48cmVjdCB4PSI4IiB5PSI3MiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIGZpbGw9IiMyNDU2YTQiLz48dGV4dCB4PSI4IiB5PSI5NCI+aGUgaXMgYSBtYW4gd2hvICg1IHdvcmRzKSDihpIgaGUgKDEpPC90ZXh0PjxyZWN0IHg9IjgiIHk9IjEwMCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSI4IiBmaWxsPSIjYjhjNGQ4Ii8+PHJlY3QgeD0iOCIgeT0iMTEwIiB3aWR0aD0iNjAiIGhlaWdodD0iOCIgZmlsbD0iIzI0NTZhNCIvPjx0ZXh0IHg9IjgiIHk9IjEzMiI+aW4gYSBoYXN0eSBtYW5uZXIgKDQgd29yZHMpIOKGkiBoYXN0aWx5ICgxKTwvdGV4dD48cmVjdCB4PSI4IiB5PSIxMzgiIHdpZHRoPSIyNDAiIGhlaWdodD0iOCIgZmlsbD0iI2I4YzRkOCIvPjxyZWN0IHg9IjgiIHk9IjE0OCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIGZpbGw9IiMyNDU2YTQiLz48L2c+PC9zdmc+">
+<figcaption data-odoc="i2gx5b">Four common circumlocutions and their replacements. The light bar is the padded phrase, the dark bar what survives revision.</figcaption>
 </figure>
-<hr data-od="r0he6t">
-<h2 data-od="mm4x2p">About this file</h2>
-<p data-od="dd7f3q">This document is an opendocs fixture. The prose is from <a href="https://www.gutenberg.org/ebooks/37134">the 1918 <cite>Elements of Style</cite></a>; the file itself demonstrates the v0.1 content model — every heading, paragraph, list item, quote, and figure above carries a stable <code>data-od</code> id, and appearance comes only from the theme tokens in the head.</p>
-<h3 data-od="nn5v8w">Structure at a glance</h3>
-<p data-od="ee9c1r">Running <code>opendocs outline</code> against this file prints the block tree an agent would navigate:</p>
-<pre data-od="ww1z9s">h1      m3q7ka  Omit Needless Words
+<hr data-odoc="r0he6t">
+<h2 data-odoc="mm4x2p">About this file</h2>
+<p data-odoc="dd7f3q">This document is an opendocs fixture. The prose is from <a href="https://www.gutenberg.org/ebooks/37134">the 1918 <cite>Elements of Style</cite></a>; the file itself demonstrates the v0.1 content model — every heading, paragraph, list item, quote, and figure above carries a stable <code>data-odoc</code> id, and appearance comes only from the theme tokens in the head.</p>
+<h3 data-odoc="nn5v8w">Structure at a glance</h3>
+<p data-odoc="ee9c1r">Running <code>opendocs outline</code> against this file prints the block tree an agent would navigate:</p>
+<pre data-odoc="ww1z9s">h1      m3q7ka  Omit Needless Words
 p       v8t2ne  A century ago, William Strunk Jr. compressed…
 blockquote q9zf3b
 h2      c6wp0s  Common violations

@@ -60,14 +60,14 @@ pub fn run(file: &str, projection: Projection) -> Response<Content> {
 /// guarantees about byte stability is lost here.
 ///
 /// The one alteration is framing: the single LF that separates
-/// `<main id="od-content">` from the first block, and the one before
+/// `<main id="odoc-content">` from the first block, and the one before
 /// `</main>`, are dropped so the output starts and ends on content.
 /// Interior bytes, including blank lines, are untouched.
 fn html(doc: &Document) -> Result<String, CliError> {
     let zone = doc.zone(ZoneKind::Content).ok_or_else(|| {
         CliError::new(
             "NO_CONTENT_ZONE",
-            "document has no <main id=\"od-content\"> zone",
+            "document has no <main id=\"odoc-content\"> zone",
         )
         .suggest("run `opendocs validate` to see which rules the file breaks")
     })?;

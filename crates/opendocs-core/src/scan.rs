@@ -1,7 +1,7 @@
 //! Strict byte-level scanner for opendocs canonical HTML.
 //!
-//! Deliberately *not* a DOM parser. `validate` has to catch OD-R010
-//! (implied close), OD-R011 (attribute quoting) and OD-R014 (void form),
+//! Deliberately *not* a DOM parser. `validate` has to catch ODOC-R010
+//! (implied close), ODOC-R011 (attribute quoting) and ODOC-R014 (void form),
 //! and an HTML5 tree builder normalizes away all three before anyone can
 //! look: it closes `<p>` implicitly, forgets that an attribute was
 //! single-quoted, and drops the stray `/` in `<hr />`. So the scanner
@@ -30,13 +30,13 @@ impl Span {
     }
 }
 
-/// How an attribute value was quoted in the source. OD-R011 requires
+/// How an attribute value was quoted in the source. ODOC-R011 requires
 /// `Double`; the other two variants exist so the rule can fire.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Quote {
     Double,
     Single,
-    /// Bare value (`data-od=a7k2mq`) or a valueless boolean attribute.
+    /// Bare value (`data-odoc=a7k2mq`) or a valueless boolean attribute.
     Unquoted,
 }
 
@@ -46,7 +46,7 @@ pub struct Attr {
     /// Entity-decoded value.
     pub value: String,
     pub quote: Quote,
-    /// False for a valueless boolean attribute, which OD-R011 must not
+    /// False for a valueless boolean attribute, which ODOC-R011 must not
     /// mistake for an unquoted value.
     pub has_value: bool,
     /// Span covering `name="value"` as written.
@@ -61,11 +61,11 @@ pub enum Token {
     Start {
         name: String,
         attrs: Vec<Attr>,
-        /// True when the tag was written `<hr />` — an OD-R014 violation
+        /// True when the tag was written `<hr />` — an ODOC-R014 violation
         /// for void elements, meaningless HTML otherwise.
         self_closing: bool,
         /// Spans of junk inside the tag that is neither attribute nor
-        /// whitespace (OD-R011's "no stray junk" half).
+        /// whitespace (ODOC-R011's "no stray junk" half).
         stray: Vec<Span>,
         span: Span,
     },
@@ -81,7 +81,7 @@ pub enum Token {
     },
     /// Verbatim content of a `script`/`style` element. Never entity-decoded:
     /// raw-text elements have no entities, and the manifest island depends
-    /// on its bytes surviving untouched (OD-R013).
+    /// on its bytes surviving untouched (ODOC-R013).
     RawText {
         span: Span,
     },
@@ -121,7 +121,7 @@ fn is_raw_text(name: &str) -> bool {
 }
 
 /// The void elements reachable in the v0.1 content model plus the shell's
-/// `meta`/`link`. Void elements never have an end tag (OD-R014).
+/// `meta`/`link`. Void elements never have an end tag (ODOC-R014).
 pub fn is_void(name: &str) -> bool {
     matches!(name, "img" | "hr" | "br" | "meta" | "link")
 }
@@ -499,15 +499,15 @@ mod tests {
 
     #[test]
     fn records_single_quotes_rather_than_normalizing_them() {
-        let toks = starts("<p data-od='a7k2mq'>hi</p>");
-        let attr = toks[0].attr("data-od").expect("data-od");
+        let toks = starts("<p data-odoc='a7k2mq'>hi</p>");
+        let attr = toks[0].attr("data-odoc").expect("data-odoc");
         assert_eq!(attr.quote, Quote::Single);
         assert_eq!(attr.value, "a7k2mq");
     }
 
     #[test]
     fn records_self_closing_slash() {
-        let toks = starts("<hr data-od=\"r0he6t\" />");
+        let toks = starts("<hr data-odoc=\"r0he6t\" />");
         assert!(matches!(
             toks[0],
             Token::Start {
@@ -519,7 +519,7 @@ mod tests {
 
     #[test]
     fn raw_text_swallows_markup_like_bytes() {
-        let toks = starts("<style id=\"od-theme\">p > a { content: \"<\"; }</style>");
+        let toks = starts("<style id=\"odoc-theme\">p > a { content: \"<\"; }</style>");
         let raw = toks
             .iter()
             .find_map(|t| match t {
@@ -528,14 +528,14 @@ mod tests {
             })
             .expect("raw text");
         assert_eq!(
-            raw.slice("<style id=\"od-theme\">p > a { content: \"<\"; }</style>"),
+            raw.slice("<style id=\"odoc-theme\">p > a { content: \"<\"; }</style>"),
             "p > a { content: \"<\"; }"
         );
     }
 
     #[test]
     fn stray_junk_inside_a_tag_is_recorded() {
-        let toks = starts("<p data-od=\"a7k2mq\" / >x</p>");
+        let toks = starts("<p data-odoc=\"a7k2mq\" / >x</p>");
         let Token::Start { stray, .. } = &toks[0] else {
             panic!("expected start tag");
         };

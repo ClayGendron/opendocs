@@ -1,11 +1,11 @@
 # D-0010. The read and edit engines share one DOM-free byte scanner
 
 ID: D-0010
-Status: proposed
+Status: accepted
 Date: 2026-07-24
 Owner: Clay Gendron
-Decided-by: (pending owner acceptance — implemented in S-0002 after the
-scraper pivot; this record promotes the plan-note to a decision)
+Decided-by: human (accepted 2026-07-24; implemented in S-0002 after the
+scraper pivot — this record promotes the plan-note to a decision)
 Summary: opendocs tools never take an HTML-library dependency in the read path: `opendocs-core::scan` is a purpose-built byte-level scanner that preserves source shape exactly, because DOM parsers structurally cannot validate what the format's authoring constraints forbid; lol_html remains the planned write engine, and both engines lean on the same constraints.
 Informed-by: ../03_specs/active/S-0002-cli-skeleton-read-verbs/plan.md at landing (the pivot record); ../01_research/2026-07-24-lol-html-capabilities.md
 Supersedes:
@@ -22,7 +22,7 @@ self-closing slashes (OD-R014) vanish before a validator built on it
 could see them. A conformance validator for a source-shape-strict
 format cannot be built on a parser whose job is to repair source shape.
 
-## Decision (proposed)
+## Decision
 
 `opendocs-core::scan` — a byte-level tokenizer that keeps spans, quote
 styles, and entity spellings exactly as written — is the single

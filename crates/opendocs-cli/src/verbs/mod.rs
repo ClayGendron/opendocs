@@ -21,7 +21,7 @@ pub fn load(file: &str) -> Result<(Document, String), CliError> {
             // still be visible. (Owner call, 2026-07-24.)
             if e.kind() == std::io::ErrorKind::InvalidData {
                 CliError::new("FILE_READ", format!("cannot read {file}: not valid UTF-8"))
-                    .suggest("opendocs files are UTF-8 end to end (OD-R001); re-encode the file")
+                    .suggest("opendocs files are UTF-8 end to end (ODOC-R001); re-encode the file")
             } else {
                 CliError::new("FILE_READ", format!("cannot read {file}: {e}"))
                     .suggest("pass `-` to read the document from stdin")

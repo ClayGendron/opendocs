@@ -199,7 +199,7 @@ fn adjacent_emphasis_does_not_merge_or_corrupt() {
 fn run_cases(cases: &[(&str, &str)]) {
     for (label, inner) in cases {
         let src = template(&format!(
-            "<p data-od=\"aaaaaa\">{inner}</p>\n<p data-od=\"bbbbbb\">sentinel tail</p>"
+            "<p data-odoc=\"aaaaaa\">{inner}</p>\n<p data-odoc=\"bbbbbb\">sentinel tail</p>"
         ));
         let doc = Document::parse(src);
         let md = markdown::to_markdown(&doc);
@@ -226,9 +226,9 @@ fn template(content: &str) -> String {
     let tpl =
         std::fs::read_to_string(fixtures_dir().join("web-minimal.html")).expect("template fixture");
     let start = tpl
-        .find("<main id=\"od-content\">\n")
+        .find("<main id=\"odoc-content\">\n")
         .expect("content zone")
-        + "<main id=\"od-content\">\n".len();
+        + "<main id=\"odoc-content\">\n".len();
     let end = tpl.find("</main>").expect("content end");
     format!("{}{content}\n{}", &tpl[..start], &tpl[end..])
 }

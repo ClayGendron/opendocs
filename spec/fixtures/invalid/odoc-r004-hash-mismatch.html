@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal opendocs doc file</title>
+<script id="odoc-runtime" data-odoc-version="0.1.0-stub" data-odoc-hash="sha256-X8PrhehjyUGSJg8ZIFDIxzyTNBtI/yCmiIjpKoJVQyY=">
+/* opendocs runtime stub 0.1.0-stub — format-shape placeholder only.
+   The real doc-type paginator (trimmed Paged.js-derived chunker,
+   MIT banner retained) ships under a later spec; see D-0002. */
+(function () {
+  "use strict";
+  function paginate(content) {
+    /* TODO(paginator spec): chunk #odoc-content into .odoc-page
+       containers driven by the odoc-manifest page geometry.
+       Intentionally a no-op in the stub. */
+  }
+  function boot() {
+    var content = document.getElementById("odoc-content");
+    if (!content) { return; }
+    var snapshot = content.innerHTML;
+    try {
+      paginate(content);
+    } catch (err) {
+      /* Crash-restore guard (D-0002): a pagination failure must
+         never leave a blank page — restore the source content. */
+      content.innerHTML = snapshot;
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<style id="odoc-theme">
+:root {
+  --odoc-font-body: Georgia, "Times New Roman", serif;
+  --odoc-ink: #1c1c1c;
+  --odoc-measure: 42rem;
+  --odoc-paper: #ffffff;
+  background: var(--odoc-paper);
+  color: var(--odoc-ink);
+}
+#odoc-content {
+  font-family: var(--odoc-font-body);
+  line-height: 1.6;
+  margin: 0 auto;
+  max-width: var(--odoc-measure);
+  padding: 2rem 1rem;
+}
+@page {
+  margin: 25mm;
+  size: a4;
+}
+</style>
+<script type="application/json" id="odoc-manifest">
+{
+  "format": "opendocs/0.1",
+  "page": {
+    "margins": "25mm",
+    "size": "a4"
+  },
+  "styles": {},
+  "type": "doc"
+}
+</script>
+<script type="text/llms" id="odoc-agent-prompt">
+# opendocs agent instructions
+format: opendocs/0.1
+type: doc
+## Editing this file
+- Do not hand-edit the HTML. Use the opendocs CLI (the opendocs MCP
+  tool runs the same commands).
+- Read content:  opendocs read FILE     (markdown projection)
+- See structure: opendocs outline FILE
+- Every block has a stable id: data-odoc="a7k2mq". All mutations target
+  ids: opendocs edit FILE ID / remove / move / insert --after ID.
+- New blocks get their ids from the CLI — never invent one.
+- Appearance changes only via theme tokens:
+  opendocs restyle FILE ID --token odoc-note
+## Invariants — never violate
+- Never modify the odoc-runtime script or its hash; never hand-edit the
+  odoc-manifest (tools replace JSON islands whole).
+- No inline styles in the content zone; no elements outside the
+  content model.
+- data-odoc ids are stable: never renumber, reuse, or invent them.
+- Every non-void element keeps its explicit end tag.
+## Before declaring the document done
+- Run: opendocs validate FILE
+- Then: opendocs render FILE --out check.png — and inspect it.
+- Validation passing is NOT delivery. If render is unavailable, say so
+  explicitly instead of skipping the check silently.
+## Verbs
+outline read get query stats issues insert edit remove move restyle
+raw raw-set validate repair render batch help load-skill
+</script>
+</head>
+<body>
+<main id="odoc-content">
+<p data-odoc="a7k2mq">Hello, opendocs. This is the smallest valid doc-type file: the pinned runtime stub above satisfies the format shape (version, hash, crash-restore guard) until the real paginator ships; with JavaScript disabled this paragraph is still exactly what you read.</p>
+</main>
+</body>
+</html>

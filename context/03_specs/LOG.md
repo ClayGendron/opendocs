@@ -12,4 +12,4 @@ S-0001 | Format spec v0.1 and reference fixtures | opened 2026-07-24 | landed 20
 S-0002 | CLI skeleton with read-only verbs | opened 2026-07-24 | landed 2026-07-24 | a6da6ea | residue → D-0008; D-0010 (proposed); memo 2026-07-24-two-pass-adversarial-review; spec-amendment candidates parked in open-questions.md
 S-0003 | Context index generator and header lint | opened 2026-07-24 | — | — | —
 S-0004 | Executable conformance corpus for the format spec | opened 2026-07-24 | — | — | —
-S-0005 | Rename every od surface to odoc | opened 2026-07-24 | — | — | —
+S-0005 | Rename every od surface to odoc | opened 2026-07-24 | landed 2026-07-24 | commit TBD | residue → measurements in spec Appendix A (S-0005 block; ratio 1.48→1.51 vs 2× ceiling); D-0007/D-0011 Implemented-by filled; no new records

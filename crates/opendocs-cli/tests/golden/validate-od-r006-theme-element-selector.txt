@@ -1,1 +1,0 @@
-error	OD-R006	16	1	selector "p" is not permitted; use :root, #od-content …, or .od-* classes

@@ -24,7 +24,7 @@ o5nd7u	1	img
 i2gx5b	1	figcaption	Four common circumlocutions and their replacements. The light bar is the padded phrase, the dark bar what survives revision.
 r0he6t	0	hr	
 mm4x2p	0	h2	About this file
-dd7f3q	0	p	This document is an opendocs fixture. The prose is from the 1918 Elements of Style; the file itself demonstrates the v0.1 content model — every heading, paragraph, list item, quote, and figure above carries a stable data-od id, and appearance comes only from the theme tokens in the head.
+dd7f3q	0	p	This document is an opendocs fixture. The prose is from the 1918 Elements of Style; the file itself demonstrates the v0.1 content model — every heading, paragraph, list item, quote, and figure above carries a stable data-odoc id, and appearance comes only from the theme tokens in the head.
 nn5v8w	0	h3	Structure at a glance
 ee9c1r	0	p	Running opendocs outline against this file prints the block tree an agent would navigate:
 ww1z9s	0	pre	h1 m3q7ka Omit Needless Words p v8t2ne A century ago, William Strunk Jr. compressed… blockquote q9zf3b h2 c6wp0s Common violations ul t3xs6m (5 items) h2 f7dk2q The fact that ol g5vb1p (4 items) figure j8sw3e h2 mm4x2p About this file h3 nn5v8w Structure at a glance pre ww1z9s

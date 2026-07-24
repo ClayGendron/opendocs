@@ -1,4 +1,4 @@
-//! Parse + the full OD-R rule table — the whole `validate` verb minus IO.
+//! Parse + the full ODOC-R rule table — the whole `validate` verb minus IO.
 
 #![no_main]
 use libfuzzer_sys::fuzz_target;

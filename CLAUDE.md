@@ -17,7 +17,7 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   content model; conversion never touches the content zone. (D-0001)
 - **Four zones in fixed order**: pinned runtime (absent in web-type),
   theme tokens + JSON manifest, agent-prompt block, semantic content
-  where every block has a stable unique `data-od` ID. Seven authoring
+  where every block has a stable unique `data-odoc` ID. Seven authoring
   constraints (explicit end tags, canonical quoting, `<` JSON
   escaping, …) exist because the lol_html streaming rewriter demands
   them — format and edit engine are co-designed. (D-0001)
@@ -30,8 +30,8 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   stable-ID-only, atomic, advisory-locked. Single-tool MCP dispatching
   through the same in-process command tree. (D-0003)
 - **Size budgets**: fixed overhead ≤100 KB doc-type / ≤20 KB web-type;
-  markup ≤2× plain text (D-0007 raised from 1.5×; spec/code still say
-  1.5 until S-0005 lands); never a compressed container. (D-0004)
+  markup ≤2× plain text (D-0007 raised from 1.5×); never a compressed
+  container. (D-0004)
 
 ## Repo map
 
@@ -56,13 +56,13 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 - **The prefix is `odoc`, not `od` — everywhere** (D-0007, accepted
   2026-07-24): `data-odoc`, `odoc-*` zone ids, `--odoc-*` tokens,
   `ODOC-R` rule ids; markup-ratio ceiling raised to 2× as part of
-  the same decision (measured collision: the rename moves web-article
-  1.484 → 1.508; 2× chosen over a minimal bump so the next feature
-  doesn't re-arm the trap). **The rename is decided but not yet executed** — 
-  S-0005 performs it after S-0002 archives; until then the tree still
-  spells `od` and must stay internally consistent (don't mix spellings
-  ahead of S-0005). The CLI binary stays `opendocs` (`odoc` collides
-  with OCaml's odoc on PATH).
+  the same decision (measured collision: the rename moved web-article
+  1.48 → 1.51; 2× chosen over a minimal bump so the next feature
+  doesn't re-arm the trap). **Executed by S-0005** — the whole tree
+  spells `odoc`; `od` survives only in historical documents (memos,
+  decision prose, archived specs, ledger lines), which are never
+  retro-edited. The CLI binary stays `opendocs` (`odoc` collides with
+  OCaml's odoc on PATH).
 
 ## Working rules
 

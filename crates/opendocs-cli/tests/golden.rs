@@ -117,9 +117,9 @@ fn read_html_is_the_content_zone_byte_for_byte() {
         // compare against the stored bytes with exactly those removed —
         // not with both sides trimmed, which would hide real drift.
         let start = src
-            .find("<main id=\"od-content\">\n")
+            .find("<main id=\"odoc-content\">\n")
             .expect("content zone");
-        let inner_start = start + "<main id=\"od-content\">\n".len();
+        let inner_start = start + "<main id=\"odoc-content\">\n".len();
         let inner_end = src.find("\n</main>").expect("content end");
         assert_eq!(
             actual,

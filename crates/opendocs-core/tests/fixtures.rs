@@ -57,12 +57,12 @@ fn each_invalid_fixture_reports_exactly_its_own_rule() {
             .file_stem()
             .and_then(|s| s.to_str())
             .expect("fixture stem");
-        // `od-r007-missing-id` → `OD-R007`
+        // `odoc-r007-missing-id` → `ODOC-R007`
         let expected = stem
             .split('-')
             .nth(1)
             .map(|r| r.to_uppercase())
-            .map(|r| format!("OD-{r}"))
+            .map(|r| format!("ODOC-{r}"))
             .expect("rule id in fixture name");
 
         let doc = read(&path);
@@ -120,30 +120,35 @@ fn zones_moved_into_the_body_are_caught() {
     // file still renders — so this passed clean until zone containment was
     // checked. §2's skeleton puts zones 1-3 in <head>.
     let src = web_minimal();
-    let zones_start = src.find("<style id=\"od-theme\">").expect("theme zone");
+    let zones_start = src.find("<style id=\"odoc-theme\">").expect("theme zone");
     let head_end = src.find("</head>").expect("head end");
     let zones = &src[zones_start..head_end];
     let moved = format!("{}{}", &src[..zones_start], &src[head_end..])
         .replace("<body>\n", &format!("<body>\n{zones}"));
 
     // One finding per misplaced zone (theme, manifest, agent-prompt), and
-    // nothing but OD-R002 — the relocation breaks no other rule.
+    // nothing but ODOC-R002 — the relocation breaks no other rule.
     let reported = codes(&moved);
     assert_eq!(reported.len(), 3, "got {reported:?}");
-    assert!(reported.iter().all(|c| *c == "OD-R002"), "got {reported:?}");
+    assert!(
+        reported.iter().all(|c| *c == "ODOC-R002"),
+        "got {reported:?}"
+    );
 }
 
 #[test]
 fn content_zone_moved_into_the_head_is_caught() {
     let src = web_minimal();
-    let main_start = src.find("<main id=\"od-content\">").expect("content zone");
+    let main_start = src
+        .find("<main id=\"odoc-content\">")
+        .expect("content zone");
     let main_end = src.find("</main>").expect("content end") + "</main>\n".len();
     let content = &src[main_start..main_end];
     let moved = format!("{}{}", &src[..main_start], &src[main_end..])
         .replace("</head>", &format!("{content}</head>"));
 
     assert!(
-        codes(&moved).contains(&"OD-R002"),
+        codes(&moved).contains(&"ODOC-R002"),
         "got {:?}",
         codes(&moved)
     );
@@ -153,12 +158,12 @@ fn content_zone_moved_into_the_head_is_caught() {
 fn selectors_that_only_look_content_scoped_are_caught() {
     // A prefix test waved all three of these through.
     for bad in [
-        "#od-contentious { color: red }\n",
+        "#odoc-contentious { color: red }\n",
         ":root p { color: red }\n",
-        ".od-lead p { color: red }\n",
+        ".odoc-lead p { color: red }\n",
     ] {
-        let src = web_minimal().replace("#od-content {", &format!("{bad}#od-content {{"));
-        assert_eq!(codes(&src), vec!["OD-R006"], "should reject {bad:?}");
+        let src = web_minimal().replace("#odoc-content {", &format!("{bad}#odoc-content {{"));
+        assert_eq!(codes(&src), vec!["ODOC-R006"], "should reject {bad:?}");
     }
 }
 
@@ -172,8 +177,8 @@ fn malformed_input_reports_rules_instead_of_panicking() {
         "<é",
         "<!doctype html><html lang=\"en\"><head>",
         "&",
-        "<p data-od=\"aaaaaa\">Hello &0123456789é x.</p>",
-        "<script id=\"od-runtime\">unterminated",
+        "<p data-odoc=\"aaaaaa\">Hello &0123456789é x.</p>",
+        "<script id=\"odoc-runtime\">unterminated",
     ] {
         let doc = Document::parse(src.to_string());
         let _ = validate::validate(&doc);
@@ -223,7 +228,7 @@ fn advisory_codes_never_squat_on_the_rule_namespace() {
     let published: Vec<&str> = validate::RULES.iter().map(|r| r.id).collect();
     for code in ["BUDGET", "UNSUPPORTED_TYPE"] {
         assert!(
-            !code.starts_with("OD-"),
+            !code.starts_with("ODOC-"),
             "{code} squats on the rule namespace"
         );
         assert!(!published.contains(&code));
@@ -247,7 +252,7 @@ fn rogue_elements_outside_the_zones_are_caught() {
         ),
         (
             "stray block in body",
-            src.replace("</main>", "</main>\n<p data-od=\"qqqqqq\">stray</p>"),
+            src.replace("</main>", "</main>\n<p data-odoc=\"qqqqqq\">stray</p>"),
         ),
         (
             "second main",
@@ -263,7 +268,7 @@ fn rogue_elements_outside_the_zones_are_caught() {
     ];
     for (label, doc) in cases {
         assert!(
-            codes(&doc).contains(&"OD-R001"),
+            codes(&doc).contains(&"ODOC-R001"),
             "{label} should break the §2 shell; got {:?}",
             codes(&doc)
         );
@@ -286,14 +291,14 @@ fn statement_at_rules_are_seen_and_do_not_mask_the_next_selector() {
     // prelude, hiding both itself and whatever selector came next.
     let trailing =
         web_minimal().replace("</style>", "@import url(\"https://evil/x.css\");\n</style>");
-    assert_eq!(codes(&trailing), vec!["OD-R006"], "trailing @import");
+    assert_eq!(codes(&trailing), vec!["ODOC-R006"], "trailing @import");
 
     let masking =
         web_minimal().replace(":root {", "@charset \"utf-8\";\np { color: red }\n:root {");
     // Both the at-rule and the element selector it was hiding.
     assert_eq!(
         codes(&masking),
-        vec!["OD-R006", "OD-R006"],
+        vec!["ODOC-R006", "ODOC-R006"],
         "masked selector"
     );
 }
@@ -301,17 +306,17 @@ fn statement_at_rules_are_seen_and_do_not_mask_the_next_selector() {
 #[test]
 fn script_close_inside_manifest_string_is_r013_not_r005() {
     // A raw `</script>` in a JSON string truncates the island, so the JSON
-    // is invalid — but the author's mistake is the unescaped `<` OD-R013
+    // is invalid — but the author's mistake is the unescaped `<` ODOC-R013
     // exists for, and R013's repair advice is the one that fixes the file.
     // (Owner call, 2026-07-24: R013 owns it; R005 stays out.)
     let src = web_minimal().replace("\"type\": \"web\"", "\"type\": \"web</script>x\"");
-    assert_eq!(codes(&src), vec!["OD-R013"]);
+    assert_eq!(codes(&src), vec!["ODOC-R013"]);
 
     // A merely-forgotten closing quote also strands the island "inside a
-    // string" but spills nothing after the close tag — that stays OD-R005,
+    // string" but spills nothing after the close tag — that stays ODOC-R005,
     // because telling that author to escape `<` would be the wrong advice.
     let src = web_minimal().replace("\"type\": \"web\"", "\"type\": \"web");
-    assert_eq!(codes(&src), vec!["OD-R005"]);
+    assert_eq!(codes(&src), vec!["ODOC-R005"]);
 }
 
 #[test]
@@ -319,7 +324,7 @@ fn deeply_nested_at_rules_do_not_overflow_the_stack() {
     // `validate` walks CSS iteratively; recursion here aborted the process
     // (SIGABRT), which is outside the D-0003 exit ladder entirely.
     let theme = format!("{}{}", "@media screen{".repeat(20_000), "}".repeat(20_000));
-    let src = web_minimal().replace("#od-content {", &format!("{theme}\n#od-content {{"));
+    let src = web_minimal().replace("#odoc-content {", &format!("{theme}\n#odoc-content {{"));
     let doc = Document::parse(src);
     let findings = validate::validate(&doc);
     // Nothing asserted about the findings themselves — surviving is the test.

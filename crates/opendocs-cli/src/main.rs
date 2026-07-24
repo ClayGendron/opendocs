@@ -80,7 +80,7 @@ enum Command {
         #[arg(long = "as", value_enum, default_value_t = ReadAs::Markdown)]
         format: ReadAs,
     },
-    /// Check the document against the OD-R rules in spec/format-v0.1.md
+    /// Check the document against the ODOC-R rules in spec/format-v0.1.md
     Validate {
         /// Document to check; `-` reads stdin
         #[arg(value_name = "FILE")]

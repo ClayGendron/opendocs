@@ -1,4 +1,4 @@
-//! The OD-R rule table from `spec/format-v0.1.md` §8.
+//! The ODOC-R rule table from `spec/format-v0.1.md` §8.
 //!
 //! Table-driven on purpose: [`RULES`] carries the same IDs, statements and
 //! repairability the spec publishes, so the spec and this code share one
@@ -42,97 +42,97 @@ pub struct Rule {
 /// §8, verbatim in intent. Order is the spec's order.
 pub const RULES: &[Rule] = &[
     Rule {
-        id: "OD-R001",
+        id: "ODOC-R001",
         statement: "Document shell exactly as §2",
         repair: Repair::Partial,
         op_rule: false,
     },
     Rule {
-        id: "OD-R002",
+        id: "ODOC-R002",
         statement: "Zones in fixed order with exact identity markup",
         repair: Repair::No,
         op_rule: false,
     },
     Rule {
-        id: "OD-R003",
+        id: "ODOC-R003",
         statement: "Runtime present iff type requires it",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R004",
+        id: "ODOC-R004",
         statement: "Runtime hash matches content; runtime read-only",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R005",
+        id: "ODOC-R005",
         statement: "Manifest valid against §5 schema",
         repair: Repair::No,
         op_rule: false,
     },
     Rule {
-        id: "OD-R006",
-        statement: "Theme selectors: :root, #od-content …, .od-* only",
+        id: "ODOC-R006",
+        statement: "Theme selectors: :root, #odoc-content …, .odoc-* only",
         repair: Repair::No,
         op_rule: false,
     },
     Rule {
-        id: "OD-R007",
-        statement: "Every block element carries data-od on its open tag; inline elements carry none",
+        id: "ODOC-R007",
+        statement: "Every block element carries data-odoc on its open tag; inline elements carry none",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R008",
-        statement: "data-od value is exactly 6 chars of [a-z0-9]",
+        id: "ODOC-R008",
+        statement: "data-odoc value is exactly 6 chars of [a-z0-9]",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R009",
-        statement: "data-od values unique per document — hard error",
+        id: "ODOC-R009",
+        statement: "data-odoc values unique per document — hard error",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R010",
+        id: "ODOC-R010",
         statement: "Every non-void content-zone element has an explicit end tag",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R011",
+        id: "ODOC-R011",
         statement: "All attribute values double-quoted; no stray junk inside tags",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R012",
+        id: "ODOC-R012",
         statement: "No style attributes, <style>, <script>, or presentational markup in the content zone",
         repair: Repair::No,
         op_rule: false,
     },
     Rule {
-        id: "OD-R013",
+        id: "ODOC-R013",
         statement: "JSON islands in canonical serialization with < escaping (§7)",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R014",
+        id: "ODOC-R014",
         statement: "Void elements written with no end tag and no trailing /",
         repair: Repair::Yes,
         op_rule: false,
     },
     Rule {
-        id: "OD-R015",
+        id: "ODOC-R015",
         statement: "Content-zone elements only from the §6 whitelist",
         repair: Repair::No,
         op_rule: false,
     },
     Rule {
-        id: "OD-R016",
+        id: "ODOC-R016",
         statement: "A batch must reject any op whose target is nested inside another op's edit/remove/replace target",
         repair: Repair::NotApplicable,
         op_rule: true,
@@ -160,8 +160,8 @@ impl Severity {
 
 #[derive(Debug, Clone)]
 pub struct Finding {
-    /// The OD-R rule id for conformance findings. Advisories that are not
-    /// rules (budget tripwires, unsupported types) use a non-`OD-` code, so
+    /// The ODOC-R rule id for conformance findings. Advisories that are not
+    /// rules (budget tripwires, unsupported types) use a non-`ODOC-` code, so
     /// nothing ever invents an id in the spec's published namespace —
     /// §1 says a rule id "never changes meaning once published".
     pub code: &'static str,
@@ -248,18 +248,18 @@ impl Findings<'_> {
         Some((start.end, end))
     }
 
-    // ---- OD-R001 ------------------------------------------------------
+    // ---- ODOC-R001 ------------------------------------------------------
 
     fn r001_shell(&mut self) {
         let cr = self.src().find('\r');
         let bad_doctype = !self.src().starts_with("<!doctype html>");
 
         if let Some(cr) = cr {
-            self.error("OD-R001", cr, "file must use LF newlines; found CR");
+            self.error("ODOC-R001", cr, "file must use LF newlines; found CR");
         }
         if bad_doctype {
             self.error(
-                "OD-R001",
+                "ODOC-R001",
                 0,
                 "file must start with lowercase `<!doctype html>`",
             );
@@ -272,12 +272,12 @@ impl Findings<'_> {
                 .iter()
                 .find(|t| t.start_name() == Some(name));
             let Some(start) = start else {
-                self.error("OD-R001", 0, format!("missing explicit <{name}> element"));
+                self.error("ODOC-R001", 0, format!("missing explicit <{name}> element"));
                 continue;
             };
             if needs_lang && start.attr("lang").is_none_or(|a| a.value.is_empty()) {
                 self.error(
-                    "OD-R001",
+                    "ODOC-R001",
                     start.span().start,
                     "<html> must carry a non-empty lang attribute",
                 );
@@ -289,7 +289,7 @@ impl Findings<'_> {
                 .any(|t| matches!(t, Token::End { name: n, .. } if n == name));
             if !has_end {
                 self.error(
-                    "OD-R001",
+                    "ODOC-R001",
                     start.span().start,
                     format!("<{name}> must have an explicit end tag"),
                 );
@@ -340,7 +340,7 @@ impl Findings<'_> {
             for child in self.direct_children(body, "body") {
                 let tok = &self.doc.tokens[child];
                 let name = tok.start_name().unwrap_or_default();
-                // A *zone* in the wrong place is OD-R002's containment
+                // A *zone* in the wrong place is ODOC-R002's containment
                 // finding, not a rogue element. This rule owns only things
                 // that are no zone at all.
                 let is_zone = tok
@@ -351,7 +351,7 @@ impl Findings<'_> {
                         tok.span().start,
                         format!(
                             "<{name}> is in <body> outside the content zone; \
-                             <main id=\"od-content\"> is the only zone in the body"
+                             <main id=\"odoc-content\"> is the only zone in the body"
                         ),
                     ));
                 }
@@ -359,7 +359,7 @@ impl Findings<'_> {
         }
 
         for (at, msg) in findings {
-            self.error("OD-R001", at, msg);
+            self.error("ODOC-R001", at, msg);
         }
     }
 
@@ -424,28 +424,28 @@ impl Findings<'_> {
         let at = self.doc.tokens[head].span().start;
         if !ok_charset {
             self.error(
-                "OD-R001",
+                "ODOC-R001",
                 at,
                 "<head> must begin with <meta charset=\"utf-8\">",
             );
         } else if !ok_viewport {
             self.error(
-                "OD-R001",
+                "ODOC-R001",
                 at,
                 "<head> must have the viewport meta immediately after the charset meta",
             );
         } else if !ok_title {
             self.error(
-                "OD-R001",
+                "ODOC-R001",
                 at,
                 "<head> must have <title> immediately after the viewport meta",
             );
         } else if self.doc.title().is_none_or(|t| t.is_empty()) {
-            self.error("OD-R001", at, "<title> must be non-empty");
+            self.error("ODOC-R001", at, "<title> must be non-empty");
         }
     }
 
-    // ---- OD-R002 ------------------------------------------------------
+    // ---- ODOC-R002 ------------------------------------------------------
 
     fn r002_zones(&mut self) {
         // "each at most once" — counted over the raw tags, since the zone
@@ -458,7 +458,7 @@ impl Findings<'_> {
                 *count += 1;
                 if *count == 2 {
                     self.error(
-                        "OD-R002",
+                        "ODOC-R002",
                         tok.span().start,
                         format!("zone `{}` appears more than once", kind.id()),
                     );
@@ -474,7 +474,7 @@ impl Findings<'_> {
         ] {
             if self.doc.zone(kind).is_none() {
                 self.error(
-                    "OD-R002",
+                    "ODOC-R002",
                     0,
                     format!("missing required {} zone (#{})", kind.label(), kind.id()),
                 );
@@ -486,7 +486,7 @@ impl Findings<'_> {
             let (element, type_attr) = zone.kind.expected();
             if zone.element != element {
                 self.error(
-                    "OD-R002",
+                    "ODOC-R002",
                     zone.span.start,
                     format!(
                         "{} zone must be a <{element}> element, found <{}>",
@@ -497,7 +497,7 @@ impl Findings<'_> {
             }
             if zone.type_attr.as_deref() != type_attr {
                 self.error(
-                    "OD-R002",
+                    "ODOC-R002",
                     zone.span.start,
                     match type_attr {
                         Some(t) => format!(
@@ -536,7 +536,7 @@ impl Findings<'_> {
             }
         }
         for (at, msg) in misplaced {
-            self.error("OD-R002", at, msg);
+            self.error("ODOC-R002", at, msg);
         }
 
         // Order: the zones present must be a subsequence of the canonical
@@ -553,7 +553,7 @@ impl Findings<'_> {
         if let Some(kind) = misplaced {
             let at = self.doc.zone(kind).map_or(0, |z| z.span.start);
             self.error(
-                "OD-R002",
+                "ODOC-R002",
                 at,
                 format!(
                     "zones must appear in the order {}; {} zone is out of order",
@@ -568,10 +568,10 @@ impl Findings<'_> {
         }
     }
 
-    // ---- OD-R003 ------------------------------------------------------
+    // ---- ODOC-R003 ------------------------------------------------------
 
     fn r003_runtime_presence(&mut self) {
-        // An unparseable or out-of-enum type is OD-R005's finding; without a
+        // An unparseable or out-of-enum type is ODOC-R005's finding; without a
         // known type there is no "iff" to check, and reporting one here
         // would double-report the same corruption.
         let Some(doc_type) = self.doc.doc_type() else {
@@ -580,7 +580,7 @@ impl Findings<'_> {
         let present = self.doc.zone(ZoneKind::Runtime).is_some();
         match (doc_type.requires_runtime(), present) {
             (true, false) => self.error(
-                "OD-R003",
+                "ODOC-R003",
                 0,
                 format!(
                     "type \"{}\" requires the runtime zone, which is absent",
@@ -590,7 +590,7 @@ impl Findings<'_> {
             (false, true) => {
                 let at = self.doc.zone(ZoneKind::Runtime).map_or(0, |z| z.span.start);
                 self.error(
-                    "OD-R003",
+                    "ODOC-R003",
                     at,
                     "web-type documents are pageless and must not carry a runtime zone",
                 );
@@ -599,7 +599,7 @@ impl Findings<'_> {
         }
     }
 
-    // ---- OD-R004 ------------------------------------------------------
+    // ---- ODOC-R004 ------------------------------------------------------
 
     fn r004_runtime_pinning(&mut self) {
         let Some(zone) = self.doc.zone(ZoneKind::Runtime).cloned() else {
@@ -608,14 +608,14 @@ impl Findings<'_> {
         let tok = &self.doc.tokens[zone.token];
         let at = zone.span.start;
 
-        match tok.attr("data-od-version") {
-            None => self.error("OD-R004", at, "runtime must carry data-od-version"),
+        match tok.attr("data-odoc-version") {
+            None => self.error("ODOC-R004", at, "runtime must carry data-odoc-version"),
             Some(a) if !is_semver(&a.value) => {
                 let v = a.value.clone();
                 self.error(
-                    "OD-R004",
+                    "ODOC-R004",
                     at,
-                    format!("data-od-version must be a semver string, found {v:?}"),
+                    format!("data-odoc-version must be a semver string, found {v:?}"),
                 );
             }
             Some(_) => {}
@@ -625,45 +625,47 @@ impl Findings<'_> {
         if body.contains("</script") {
             let off = zone.inner.start + body.find("</script").expect("just matched");
             self.error(
-                "OD-R004",
+                "ODOC-R004",
                 off,
                 "runtime must not contain the byte sequence `</script`",
             );
         }
 
-        let Some(stored) = tok.attr("data-od-hash").map(|a| a.value.clone()) else {
-            self.error("OD-R004", at, "runtime must carry data-od-hash");
+        let Some(stored) = tok.attr("data-odoc-hash").map(|a| a.value.clone()) else {
+            self.error("ODOC-R004", at, "runtime must carry data-odoc-hash");
             return;
         };
         let actual = runtime_hash(&body);
         if stored != actual {
             self.error(
-                "OD-R004",
+                "ODOC-R004",
                 at,
-                format!("data-od-hash is {stored:?} but the runtime content hashes to {actual:?}"),
+                format!(
+                    "data-odoc-hash is {stored:?} but the runtime content hashes to {actual:?}"
+                ),
             );
         }
     }
 
-    // ---- OD-R005 ------------------------------------------------------
+    // ---- ODOC-R005 ------------------------------------------------------
 
     fn r005_manifest_schema(&mut self) {
         let Some(zone) = self.doc.zone(ZoneKind::Manifest).cloned() else {
-            return; // absence is OD-R002's finding
+            return; // absence is ODOC-R002's finding
         };
         match &self.doc.manifest {
             Err(msg) => {
                 // A raw `</script>` inside a JSON string ends the element
                 // early, so the parser sees truncated (invalid) JSON — but
-                // the author's actual mistake is OD-R013's (an unescaped
+                // the author's actual mistake is ODOC-R013's (an unescaped
                 // `<`), and its repair advice is the one that fixes the
                 // file. Signature of that truncation, as distinct from
                 // plain malformed JSON: the island text stops inside a
                 // string, and the spilled remainder sits as junk after the
-                // close tag. (Owner call, 2026-07-24: OD-R013 owns this.)
+                // close tag. (Owner call, 2026-07-24: ODOC-R013 owns this.)
                 if self.island_truncated_by_close_tag(&zone) {
                     self.error(
-                        "OD-R013",
+                        "ODOC-R013",
                         zone.inner.end,
                         "island is cut short by an unescaped `<` — a `</script>` inside a \
                          string ends the element early; escape `<` as \\u003C",
@@ -672,7 +674,7 @@ impl Findings<'_> {
                 }
                 let msg = msg.clone();
                 self.error(
-                    "OD-R005",
+                    "ODOC-R005",
                     zone.span.start,
                     format!("manifest is not valid JSON: {msg}"),
                 );
@@ -680,14 +682,14 @@ impl Findings<'_> {
             Ok(m) => {
                 let errs = manifest::schema_errors(&m.value);
                 for e in errs {
-                    self.error("OD-R005", zone.span.start, e);
+                    self.error("ODOC-R005", zone.span.start, e);
                 }
             }
         }
     }
 
     /// Both truncation signals, so a merely-forgotten closing quote (which
-    /// also leaves the island "inside a string") still reports OD-R005:
+    /// also leaves the island "inside a string") still reports ODOC-R005:
     /// a real `</script>` truncation additionally spills the rest of the
     /// island as junk right after the close tag, where a well-formed
     /// document has only whitespace before the next element.
@@ -716,7 +718,7 @@ impl Findings<'_> {
         }
     }
 
-    // ---- OD-R006 ------------------------------------------------------
+    // ---- ODOC-R006 ------------------------------------------------------
 
     fn r006_theme_selectors(&mut self) {
         let Some(zone) = self.doc.zone(ZoneKind::Theme).cloned() else {
@@ -729,7 +731,7 @@ impl Findings<'_> {
                 CssItem::AtRule(name) => {
                     if !matches!(name.as_str(), "page" | "media") {
                         self.error(
-                            "OD-R006",
+                            "ODOC-R006",
                             at,
                             format!(
                                 "@{name} is not permitted in the theme zone (only @page and @media)"
@@ -740,10 +742,10 @@ impl Findings<'_> {
                 CssItem::Selector(sel) => {
                     if !is_permitted_selector(&sel) {
                         self.error(
-                            "OD-R006",
+                            "ODOC-R006",
                             at,
                             format!(
-                                "selector {sel:?} is not permitted; use :root, #od-content …, or .od-* classes"
+                                "selector {sel:?} is not permitted; use :root, #odoc-content …, or .odoc-* classes"
                             ),
                         );
                     }
@@ -752,7 +754,7 @@ impl Findings<'_> {
         }
     }
 
-    // ---- OD-R007 / OD-R008 / OD-R009 ----------------------------------
+    // ---- ODOC-R007 / ODOC-R008 / ODOC-R009 ----------------------------------
 
     fn r007_r008_r009_ids(&mut self) {
         let mut first_seen: HashMap<String, usize> = HashMap::new();
@@ -760,14 +762,14 @@ impl Findings<'_> {
 
         for el in &self.doc.content_elements {
             let tok = &self.doc.tokens[el.token];
-            let id = tok.attr("data-od");
+            let id = tok.attr("data-odoc");
 
             if is_block_element(&el.name) {
                 let Some(id) = id else {
                     self.error(
-                        "OD-R007",
+                        "ODOC-R007",
                         el.span.start,
-                        format!("block element <{}> is missing its data-od id", el.name),
+                        format!("block element <{}> is missing its data-odoc id", el.name),
                     );
                     continue;
                 };
@@ -775,9 +777,11 @@ impl Findings<'_> {
                     let v = id.value.clone();
                     let name = el.name.clone();
                     self.error(
-                        "OD-R008",
+                        "ODOC-R008",
                         el.span.start,
-                        format!("<{name}> data-od {v:?} must be exactly 6 characters of [a-z0-9]"),
+                        format!(
+                            "<{name}> data-odoc {v:?} must be exactly 6 characters of [a-z0-9]"
+                        ),
                     );
                 }
                 match first_seen.get(&id.value) {
@@ -792,23 +796,23 @@ impl Findings<'_> {
                 let v = id.value.clone();
                 let name = el.name.clone();
                 self.error(
-                    "OD-R007",
+                    "ODOC-R007",
                     el.span.start,
-                    format!("inline element <{name}> must not carry data-od (found {v:?})"),
+                    format!("inline element <{name}> must not carry data-odoc (found {v:?})"),
                 );
             }
         }
 
         for (id, at) in dupes {
             self.error(
-                "OD-R009",
+                "ODOC-R009",
                 at,
-                format!("data-od {id:?} is used more than once; ids must be unique per document"),
+                format!("data-odoc {id:?} is used more than once; ids must be unique per document"),
             );
         }
     }
 
-    // ---- OD-R010 ------------------------------------------------------
+    // ---- ODOC-R010 ------------------------------------------------------
 
     fn r010_explicit_end_tags(&mut self) {
         for issue in &self.doc.nesting {
@@ -832,11 +836,11 @@ impl Findings<'_> {
                     ),
                 ),
             };
-            self.error("OD-R010", at, msg);
+            self.error("ODOC-R010", at, msg);
         }
     }
 
-    // ---- OD-R011 ------------------------------------------------------
+    // ---- ODOC-R011 ------------------------------------------------------
 
     fn r011_attribute_form(&mut self) {
         let mut findings = Vec::new();
@@ -873,11 +877,11 @@ impl Findings<'_> {
             }
         }
         for (at, msg) in findings {
-            self.error("OD-R011", at, msg);
+            self.error("ODOC-R011", at, msg);
         }
     }
 
-    // ---- OD-R012 ------------------------------------------------------
+    // ---- ODOC-R012 ------------------------------------------------------
 
     fn r012_content_zone_purity(&mut self) {
         let mut findings = Vec::new();
@@ -892,7 +896,7 @@ impl Findings<'_> {
                     ),
                 ));
             }
-            // Owned here rather than by OD-R015 so the two rules stay
+            // Owned here rather than by ODOC-R015 so the two rules stay
             // disjoint: these elements are off-whitelist *and* forbidden
             // decoration, and the fixture set demands exactly one report.
             if matches!(el.name.as_str(), "style" | "script") {
@@ -903,11 +907,11 @@ impl Findings<'_> {
             }
         }
         for (at, msg) in findings {
-            self.error("OD-R012", at, msg);
+            self.error("ODOC-R012", at, msg);
         }
     }
 
-    // ---- OD-R013 ------------------------------------------------------
+    // ---- ODOC-R013 ------------------------------------------------------
 
     fn r013_island_serialization(&mut self) {
         let Some(zone) = self.doc.zone(ZoneKind::Manifest).cloned() else {
@@ -915,12 +919,12 @@ impl Findings<'_> {
         };
         let raw = zone.text(self.src());
         let Ok(m) = &self.doc.manifest else {
-            return; // invalid JSON is OD-R005's finding
+            return; // invalid JSON is ODOC-R005's finding
         };
 
         if let Some(off) = raw.find("</") {
             self.error(
-                "OD-R013",
+                "ODOC-R013",
                 zone.inner.start + off,
                 "island must not contain the byte sequence `</`; escape `<` as \\u003C",
             );
@@ -929,7 +933,7 @@ impl Findings<'_> {
 
         let Some(body) = raw.strip_prefix('\n').and_then(|r| r.strip_suffix('\n')) else {
             self.error(
-                "OD-R013",
+                "ODOC-R013",
                 zone.inner.start,
                 "island content must have exactly one LF after the opening tag and before the closing tag",
             );
@@ -953,14 +957,14 @@ impl Findings<'_> {
                 "content must be the canonical serialization (LF, two-space indent, sorted keys)"
             };
             self.error(
-                "OD-R013",
+                "ODOC-R013",
                 at,
                 format!("island is not canonically serialized: {detail}"),
             );
         }
     }
 
-    // ---- OD-R014 ------------------------------------------------------
+    // ---- ODOC-R014 ------------------------------------------------------
 
     fn r014_void_form(&mut self) {
         let mut findings = Vec::new();
@@ -987,16 +991,16 @@ impl Findings<'_> {
             }
         }
         for (at, msg) in findings {
-            self.error("OD-R014", at, msg);
+            self.error("ODOC-R014", at, msg);
         }
     }
 
-    // ---- OD-R015 ------------------------------------------------------
+    // ---- ODOC-R015 ------------------------------------------------------
 
     fn r015_content_whitelist(&mut self) {
         let mut findings = Vec::new();
         for el in &self.doc.content_elements {
-            // `style`/`script` belong to OD-R012 (see there).
+            // `style`/`script` belong to ODOC-R012 (see there).
             if matches!(el.name.as_str(), "style" | "script") {
                 continue;
             }
@@ -1008,7 +1012,7 @@ impl Findings<'_> {
             }
         }
         for (at, msg) in findings {
-            self.error("OD-R015", at, msg);
+            self.error("ODOC-R015", at, msg);
         }
     }
 
@@ -1085,9 +1089,9 @@ fn is_semver(s: &str) -> bool {
 }
 
 /// §3.2 permits exactly three selector shapes. A prefix test is not enough
-/// for any of them: `#od-contentious` merely *starts with* `#od-content`,
-/// and `:root p` / `.od-lead p` bury an element selector — the very thing
-/// OD-R006 exists to keep out of the theme zone — behind a permitted head.
+/// for any of them: `#odoc-contentious` merely *starts with* `#odoc-content`,
+/// and `:root p` / `.odoc-lead p` bury an element selector — the very thing
+/// ODOC-R006 exists to keep out of the theme zone — behind a permitted head.
 fn is_permitted_selector(sel: &str) -> bool {
     let sel = sel.trim();
     if sel.is_empty() {
@@ -1102,17 +1106,17 @@ fn is_permitted_selector(sel: &str) -> bool {
 
     let head = first_compound(sel);
 
-    // 2. Selectors beginning with `#od-content`. Descendants are explicitly
-    //    allowed here (`#od-content h1`) because they are content-scoped.
-    if let Some(rest) = head.strip_prefix("#od-content")
+    // 2. Selectors beginning with `#odoc-content`. Descendants are explicitly
+    //    allowed here (`#odoc-content h1`) because they are content-scoped.
+    if let Some(rest) = head.strip_prefix("#odoc-content")
         && !rest.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_')
     {
         return true;
     }
 
-    // 3. A single compound of `od-` classes, unscoped (`.od-lead`,
-    //    `.od-note.od-lead`). Scoped forms are covered by case 2.
-    head == sel && is_od_class_compound(sel)
+    // 3. A single compound of `odoc-` classes, unscoped (`.odoc-lead`,
+    //    `.odoc-note.odoc-lead`). Scoped forms are covered by case 2.
+    head == sel && is_odoc_class_compound(sel)
 }
 
 /// The selector text up to the first combinator or descendant space.
@@ -1123,8 +1127,8 @@ fn first_compound(sel: &str) -> &str {
     &sel[..end]
 }
 
-fn is_od_class_compound(compound: &str) -> bool {
-    // Allow a trailing pseudo-class/element (`.od-note::before`).
+fn is_odoc_class_compound(compound: &str) -> bool {
+    // Allow a trailing pseudo-class/element (`.odoc-note::before`).
     let base = match compound.find(':') {
         Some(i) => &compound[..i],
         None => compound,
@@ -1134,7 +1138,7 @@ fn is_od_class_compound(compound: &str) -> bool {
     };
     !classes.is_empty()
         && classes.split('.').all(|c| {
-            c.strip_prefix("od-").is_some_and(|name| {
+            c.strip_prefix("odoc-").is_some_and(|name| {
                 !name.is_empty()
                     && name
                         .bytes()
@@ -1187,7 +1191,7 @@ fn scan_css_into(css: &str, base: usize, out: &mut Vec<CssFound>) {
         }
         // A brace inside a string is not a block delimiter. Without this,
         // a legitimate `content: "}"` desynchronizes the scanner and
-        // OD-R006 fires on valid theme CSS.
+        // ODOC-R006 fires on valid theme CSS.
         if b[i] == b'"' || b[i] == b'\'' {
             i = skip_css_string(css, i);
             continue;
@@ -1307,14 +1311,14 @@ mod tests {
     fn permitted_selectors() {
         for ok in [
             ":root",
-            "#od-content",
-            "#od-content h1",
-            "#od-content>h1",
-            "#od-content:hover",
-            "#od-content .od-lead",
-            ".od-lead",
-            ".od-note.od-lead",
-            ".od-note::before",
+            "#odoc-content",
+            "#odoc-content h1",
+            "#odoc-content>h1",
+            "#odoc-content:hover",
+            "#odoc-content .odoc-lead",
+            ".odoc-lead",
+            ".odoc-note.odoc-lead",
+            ".odoc-note::before",
         ] {
             assert!(is_permitted_selector(ok), "{ok:?} should be permitted");
         }
@@ -1326,18 +1330,18 @@ mod tests {
             "p",
             "body > main",
             // Extends the id rather than matching it.
-            "#od-contentious",
-            "#od-content-wrapper",
+            "#odoc-contentious",
+            "#odoc-content-wrapper",
             // An element selector hiding behind a permitted head — exactly
-            // what OD-R006 exists to forbid.
+            // what ODOC-R006 exists to forbid.
             ":root p",
-            ".od-lead p",
-            ".od-lead p em",
-            ".od-lead > span",
-            // Not an od- token.
+            ".odoc-lead p",
+            ".odoc-lead p em",
+            ".odoc-lead > span",
+            // Not an odoc- token.
             ".lead",
-            ".od-",
-            ".od-lead.other",
+            ".odoc-",
+            ".odoc-lead.other",
         ] {
             assert!(!is_permitted_selector(bad), "{bad:?} should be rejected");
         }
@@ -1346,8 +1350,8 @@ mod tests {
     #[test]
     fn css_strings_do_not_desynchronize_brace_matching() {
         // `content: "}"` is legitimate CSS; treating that brace as a block
-        // delimiter made OD-R006 fire on a valid theme.
-        let css = r#"#od-content h1::before { content: "}" } :root { --x: 1 }"#;
+        // delimiter made ODOC-R006 fire on a valid theme.
+        let css = r#"#odoc-content h1::before { content: "}" } :root { --x: 1 }"#;
         let found = scan_css(css);
         let sels: Vec<&str> = found
             .iter()
@@ -1356,7 +1360,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert_eq!(sels, vec!["#od-content h1::before", ":root"]);
+        assert_eq!(sels, vec!["#odoc-content h1::before", ":root"]);
         assert!(sels.iter().all(|s| is_permitted_selector(s)));
     }
 
@@ -1379,7 +1383,7 @@ mod tests {
         let doc = Document::parse(include_str!("../../../spec/fixtures/doc-minimal.html"));
         let zone = doc.zone(ZoneKind::Runtime).expect("runtime zone");
         let stored = doc.tokens[zone.token]
-            .attr("data-od-hash")
+            .attr("data-odoc-hash")
             .expect("hash attr")
             .value
             .clone();

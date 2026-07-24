@@ -33,7 +33,7 @@ impl DocType {
         }
     }
 
-    /// OD-R003: every type but `web` carries the runtime zone.
+    /// ODOC-R003: every type but `web` carries the runtime zone.
     pub fn requires_runtime(self) -> bool {
         self != Self::Web
     }
@@ -72,7 +72,7 @@ impl Manifest {
     }
 
     /// The raw `type` string even when it is not a valid enum member, so
-    /// OD-R005 can name what it actually found.
+    /// ODOC-R005 can name what it actually found.
     pub fn type_str(&self) -> Option<&str> {
         self.get("type")?.as_str()
     }
@@ -146,7 +146,7 @@ pub fn schema_errors(value: &Value) -> Vec<String> {
             Some(map) => {
                 for (name, v) in map {
                     if !is_token_name(name) {
-                        errs.push(format!("style token {name:?} must match ^od-[a-z0-9-]+$"));
+                        errs.push(format!("style token {name:?} must match ^odoc-[a-z0-9-]+$"));
                     }
                     if !v.is_object() {
                         errs.push(format!("style token {name:?} must map to an object"));
@@ -208,7 +208,7 @@ fn is_format_string(s: &str) -> bool {
 }
 
 fn is_token_name(s: &str) -> bool {
-    s.strip_prefix("od-").is_some_and(|rest| {
+    s.strip_prefix("odoc-").is_some_and(|rest| {
         !rest.is_empty()
             && rest
                 .bytes()
@@ -216,7 +216,7 @@ fn is_token_name(s: &str) -> bool {
     })
 }
 
-/// OD-R013 canonical serialization: LF newlines, two-space indent, keys
+/// ODOC-R013 canonical serialization: LF newlines, two-space indent, keys
 /// sorted by Unicode code point at every level, minimal escaping plus `<`
 /// escaped as `<`, non-ASCII raw. Does not include the surrounding
 /// newlines that separate the island from its tags.
@@ -286,7 +286,7 @@ fn write_string(out: &mut String, s: &str) {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
-            // The whole point of OD-R013: `</script>` inside a string would
+            // The whole point of ODOC-R013: `</script>` inside a string would
             // otherwise truncate the island the moment a browser reads it.
             '<' => out.push_str("\\u003C"),
             c if (c as u32) < 0x20 => {

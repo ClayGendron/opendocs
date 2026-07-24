@@ -35,7 +35,7 @@ Four common circumlocutions and their replacements. The light bar is the padded 
 
 ## About this file
 
-This document is an opendocs fixture. The prose is from [the 1918 Elements of Style](https://www.gutenberg.org/ebooks/37134); the file itself demonstrates the v0.1 content model — every heading, paragraph, list item, quote, and figure above carries a stable `data-od` id, and appearance comes only from the theme tokens in the head.
+This document is an opendocs fixture. The prose is from [the 1918 Elements of Style](https://www.gutenberg.org/ebooks/37134); the file itself demonstrates the v0.1 content model — every heading, paragraph, list item, quote, and figure above carries a stable `data-odoc` id, and appearance comes only from the theme tokens in the head.
 
 ### Structure at a glance
 

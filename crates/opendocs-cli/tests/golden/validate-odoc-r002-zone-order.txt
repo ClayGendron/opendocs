@@ -1,0 +1,1 @@
+error	ODOC-R002	54	1	zones must appear in the order runtime → theme → manifest → agent-prompt → content; manifest zone is out of order

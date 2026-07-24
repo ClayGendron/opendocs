@@ -176,7 +176,7 @@ fn inline(doc: &Document, block: &Block) -> String {
                 return;
             }
             if &stack.last().expect("checked len").0 != name {
-                return; // mismatched nesting is OD-R010's problem, not ours
+                return; // mismatched nesting is ODOC-R010's problem, not ours
             }
             let (tag, body) = stack.pop().expect("checked len");
             let href = hrefs.pop().flatten();
@@ -375,7 +375,7 @@ mod tests {
 
     fn md(content: &str) -> String {
         let src = include_str!("../../../spec/fixtures/web-minimal.html").replace(
-            "<p data-od=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>",
+            "<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>",
             content,
         );
         to_markdown(&Document::parse(src))
@@ -383,14 +383,14 @@ mod tests {
 
     #[test]
     fn headings_use_atx() {
-        assert_eq!(md("<h2 data-od=\"aaaaaa\">Title</h2>"), "## Title\n");
+        assert_eq!(md("<h2 data-odoc=\"aaaaaa\">Title</h2>"), "## Title\n");
     }
 
     #[test]
     fn emphasis_and_links() {
         assert_eq!(
             md(
-                r#"<p data-od="aaaaaa">a <em>b</em> <strong>c</strong> <a href="https://x.dev">d</a></p>"#
+                r#"<p data-odoc="aaaaaa">a <em>b</em> <strong>c</strong> <a href="https://x.dev">d</a></p>"#
             ),
             "a *b* **c** [d](https://x.dev)\n"
         );
@@ -399,7 +399,7 @@ mod tests {
     #[test]
     fn code_spans_are_not_escaped_inside() {
         assert_eq!(
-            md(r#"<p data-od="aaaaaa">use <code>a_b*c</code> here</p>"#),
+            md(r#"<p data-odoc="aaaaaa">use <code>a_b*c</code> here</p>"#),
             "use `a_b*c` here\n"
         );
     }
@@ -407,7 +407,7 @@ mod tests {
     #[test]
     fn text_outside_code_is_escaped() {
         assert_eq!(
-            md(r#"<p data-od="aaaaaa">a * b _ c [d]</p>"#),
+            md(r#"<p data-odoc="aaaaaa">a * b _ c [d]</p>"#),
             "a \\* b \\_ c \\[d\\]\n"
         );
     }
@@ -416,13 +416,13 @@ mod tests {
     fn unordered_and_ordered_lists() {
         assert_eq!(
             md(
-                r#"<ul data-od="aaaaaa"><li data-od="bbbbbb">one</li><li data-od="cccccc">two</li></ul>"#
+                r#"<ul data-odoc="aaaaaa"><li data-odoc="bbbbbb">one</li><li data-odoc="cccccc">two</li></ul>"#
             ),
             "- one\n- two\n"
         );
         assert_eq!(
             md(
-                r#"<ol data-od="aaaaaa"><li data-od="bbbbbb">one</li><li data-od="cccccc">two</li></ol>"#
+                r#"<ol data-odoc="aaaaaa"><li data-odoc="bbbbbb">one</li><li data-odoc="cccccc">two</li></ol>"#
             ),
             "1. one\n2. two\n"
         );
@@ -431,7 +431,7 @@ mod tests {
     #[test]
     fn nested_lists_indent_under_their_item() {
         let out = md(
-            r#"<ul data-od="aaaaaa"><li data-od="bbbbbb">one<ul data-od="cccccc"><li data-od="dddddd">deep</li></ul></li></ul>"#,
+            r#"<ul data-odoc="aaaaaa"><li data-odoc="bbbbbb">one<ul data-odoc="cccccc"><li data-odoc="dddddd">deep</li></ul></li></ul>"#,
         );
         assert_eq!(out, "- one\n\n  - deep\n");
     }
@@ -440,7 +440,7 @@ mod tests {
     fn blockquotes_prefix_every_line() {
         assert_eq!(
             md(
-                r#"<blockquote data-od="aaaaaa"><p data-od="bbbbbb">one</p><p data-od="cccccc">two</p></blockquote>"#
+                r#"<blockquote data-odoc="aaaaaa"><p data-odoc="bbbbbb">one</p><p data-odoc="cccccc">two</p></blockquote>"#
             ),
             "> one\n>\n> two\n"
         );
@@ -449,7 +449,7 @@ mod tests {
     #[test]
     fn pre_keeps_whitespace_verbatim() {
         assert_eq!(
-            md("<pre data-od=\"aaaaaa\">a   b\n  c</pre>"),
+            md("<pre data-odoc=\"aaaaaa\">a   b\n  c</pre>"),
             "```\na   b\n  c\n```\n"
         );
     }
@@ -457,30 +457,33 @@ mod tests {
     #[test]
     fn images_carry_alt_and_src() {
         assert_eq!(
-            md(r#"<img data-od="aaaaaa" alt="A cat" src="data:image/png;base64,AAA">"#),
+            md(r#"<img data-odoc="aaaaaa" alt="A cat" src="data:image/png;base64,AAA">"#),
             "![A cat](data:image/png;base64,AAA)\n"
         );
     }
 
     #[test]
     fn hr_becomes_a_thematic_break() {
-        assert_eq!(md("<hr data-od=\"aaaaaa\">"), "---\n");
+        assert_eq!(md("<hr data-odoc=\"aaaaaa\">"), "---\n");
     }
 
     #[test]
     fn leading_markdown_characters_are_escaped() {
         assert_eq!(
-            md(r#"<p data-od="aaaaaa">- not a list</p>"#),
+            md(r#"<p data-odoc="aaaaaa">- not a list</p>"#),
             "\\- not a list\n"
         );
         assert_eq!(
-            md(r#"<p data-od="aaaaaa">1. not a list</p>"#),
+            md(r#"<p data-odoc="aaaaaa">1. not a list</p>"#),
             "1\\. not a list\n"
         );
     }
 
     #[test]
     fn br_becomes_a_hard_break() {
-        assert_eq!(md(r#"<p data-od="aaaaaa">one<br>two</p>"#), "one\\\ntwo\n");
+        assert_eq!(
+            md(r#"<p data-odoc="aaaaaa">one<br>two</p>"#),
+            "one\\\ntwo\n"
+        );
     }
 }

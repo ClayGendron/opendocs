@@ -1,1 +1,0 @@
-error	OD-R012	64	21	<p> carries a style attribute; appearance comes from theme tokens only

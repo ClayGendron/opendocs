@@ -5,7 +5,7 @@
 //! - [`scan`] — byte-level tokens that preserve the source shape
 //! - [`doc`] — zones and the content-zone block tree
 //! - [`manifest`] — manifest schema and canonical JSON serialization
-//! - [`validate`] — the OD-R rule table from `spec/format-v0.1.md` §8
+//! - [`validate`] — the ODOC-R rule table from `spec/format-v0.1.md` §8
 //! - [`markdown`] — the GFM projection behind `read` (D-0006)
 //! - [`output`] — the envelope, exit ladder, and stream discipline (D-0003)
 

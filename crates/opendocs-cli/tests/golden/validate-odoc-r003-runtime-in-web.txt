@@ -1,0 +1,1 @@
+error	ODOC-R003	7	1	web-type documents are pageless and must not carry a runtime zone

@@ -19,19 +19,6 @@ answers).
   `--media=inline|elide` flag, or leaving it. Surfaced by S-0002; needs
   a call before `read` output is treated as stable.
 
-- **Three small spec-amendment candidates from S-0002** (each edits
-  normative text, so each is a decision; S-0005 edits the spec anyway
-  and could carry them if decided): (1) §3.2 says "selectors beginning
-  with `#od-content`", which literally permits `#od-contentious` — the
-  code reads it as "`#od-content` + end/combinator/whitespace/pseudo";
-  tighten wording or loosen code. (2) Non-rule diagnostic codes
-  (`BUDGET`, `UNSUPPORTED_TYPE`) are a public surface with no spec
-  line documenting the namespace split. (3) `MAX_NESTING_DEPTH = 256`
-  is a tool-side limit with no spec basis (now enforced at parse
-  time); either the spec grows a nesting bound or documents the tool
-  limit. D-0009 (S-0004's corpus-format record) is a natural home for
-  all three.
-
 - **`04_code` review policy is unwritten.** The two-pass evidence memo
   (01_research/2026-07-24-two-pass-adversarial-review.md) recommends:
   parser/validator specs need two independent adversarial passes, or

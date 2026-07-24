@@ -6,7 +6,7 @@ use crate::manifest::Manifest;
 use crate::scan::{self, Span, Token, is_void};
 use std::ops::Range;
 
-/// Block elements carry a `data-od` ID (OD-R007).
+/// Block elements carry a `data-odoc` ID (ODOC-R007).
 pub const BLOCK_ELEMENTS: &[&str] = &[
     "h1",
     "h2",
@@ -76,7 +76,7 @@ impl ZoneKind {
         }
     }
 
-    /// The element name and `type` attribute OD-R002 demands.
+    /// The element name and `type` attribute ODOC-R002 demands.
     pub fn expected(self) -> (&'static str, Option<&'static str>) {
         match self {
             Self::Runtime => ("script", None),
@@ -89,15 +89,15 @@ impl ZoneKind {
 
     pub fn id(self) -> &'static str {
         match self {
-            Self::Runtime => "od-runtime",
-            Self::Theme => "od-theme",
-            Self::Manifest => "od-manifest",
-            Self::AgentPrompt => "od-agent-prompt",
-            Self::Content => "od-content",
+            Self::Runtime => "odoc-runtime",
+            Self::Theme => "odoc-theme",
+            Self::Manifest => "odoc-manifest",
+            Self::AgentPrompt => "odoc-agent-prompt",
+            Self::Content => "odoc-content",
         }
     }
 
-    /// Canonical order (OD-R002). Theme precedes manifest inside zone 2.
+    /// Canonical order (ODOC-R002). Theme precedes manifest inside zone 2.
     pub const ORDER: [ZoneKind; 5] = [
         ZoneKind::Runtime,
         ZoneKind::Theme,
@@ -145,7 +145,7 @@ pub struct Block {
 }
 
 /// A place where the source relies on HTML's implied-close rules, or
-/// otherwise fails to nest explicitly. OD-R010's evidence.
+/// otherwise fails to nest explicitly. ODOC-R010's evidence.
 #[derive(Debug, Clone)]
 pub struct NestingIssue {
     pub kind: NestingKind,
@@ -163,7 +163,7 @@ pub enum NestingKind {
     SelfClosedNonVoid,
 }
 
-/// An element found in the content zone, whitelist check included (OD-R015).
+/// An element found in the content zone, whitelist check included (ODOC-R015).
 #[derive(Debug, Clone)]
 pub struct ContentElement {
     pub name: String,
@@ -285,7 +285,7 @@ impl Document {
         let Some(content) = self.zone(ZoneKind::Content).cloned() else {
             return;
         };
-        // Token range strictly inside `<main id="od-content">…</main>`.
+        // Token range strictly inside `<main id="odoc-content">…</main>`.
         let start = content.token + 1;
         let end = self
             .tokens
@@ -339,7 +339,7 @@ impl Document {
                         let idx = self.blocks.len();
                         let id = attrs
                             .iter()
-                            .find(|a| a.name == "data-od")
+                            .find(|a| a.name == "data-odoc")
                             .map(|a| a.value.clone());
                         let classes = attrs
                             .iter()
@@ -380,7 +380,7 @@ impl Document {
                         continue;
                     };
                     // Anything still open above the match was closed
-                    // implicitly — precisely what OD-R010 forbids. Close
+                    // implicitly — precisely what ODOC-R010 forbids. Close
                     // them here too: leaving an implicitly-closed block on
                     // `stack` would misparent everything that follows, so
                     // an already-invalid document would also get a wrong
@@ -437,13 +437,13 @@ fn locate_zones(src: &str, tokens: &[Token]) -> Vec<Zone> {
             continue;
         };
         // Identify by id, not by element name: a zone written with the
-        // wrong element is still that zone, and OD-R002 needs to say so
+        // wrong element is still that zone, and ODOC-R002 needs to say so
         // rather than report the zone as missing.
         let Some(kind) = ZoneKind::ORDER.iter().copied().find(|k| k.id() == id.value) else {
             continue;
         };
         if zones.iter().any(|z: &Zone| z.kind == kind) {
-            continue; // OD-R002 "at most once"; the duplicate is reported there.
+            continue; // ODOC-R002 "at most once"; the duplicate is reported there.
         }
         let inner = zone_inner(src, tokens, i, name);
         zones.push(Zone {
@@ -571,12 +571,12 @@ mod tests {
     #[test]
     fn depth_cap_makes_deep_trees_unconstructible() {
         let deep = format!(
-            "{}<p data-od=\"zzzzzz\">bottom</p>{}",
-            "<blockquote data-od=\"aaaaaa\">".repeat(MAX_NESTING_DEPTH + 50),
+            "{}<p data-odoc=\"zzzzzz\">bottom</p>{}",
+            "<blockquote data-odoc=\"aaaaaa\">".repeat(MAX_NESTING_DEPTH + 50),
             "</blockquote>".repeat(MAX_NESTING_DEPTH + 50),
         );
         let src = MIN.replace(
-            "<p data-od=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>",
+            "<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>",
             &deep,
         );
         let doc = Document::parse(src);
@@ -591,12 +591,12 @@ mod tests {
     #[test]
     fn depth_at_the_cap_is_still_accepted() {
         let deep = format!(
-            "{}<p data-od=\"zzzzzz\">bottom</p>{}",
-            "<blockquote data-od=\"aaaaaa\">".repeat(MAX_NESTING_DEPTH),
+            "{}<p data-odoc=\"zzzzzz\">bottom</p>{}",
+            "<blockquote data-odoc=\"aaaaaa\">".repeat(MAX_NESTING_DEPTH),
             "</blockquote>".repeat(MAX_NESTING_DEPTH),
         );
         let src = MIN.replace(
-            "<p data-od=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>",
+            "<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>",
             &deep,
         );
         let doc = Document::parse(src);
@@ -608,8 +608,8 @@ mod tests {
     #[test]
     fn nested_blocks_get_depth_and_parentage() {
         let src = MIN.replace(
-            "<p data-od=\"a7k2mq\">Hello, opendocs.",
-            "<ul data-od=\"aaaaaa\"><li data-od=\"bbbbbb\">one</li></ul>\n<p data-od=\"a7k2mq\">Hello, opendocs.",
+            "<p data-odoc=\"a7k2mq\">Hello, opendocs.",
+            "<ul data-odoc=\"aaaaaa\"><li data-odoc=\"bbbbbb\">one</li></ul>\n<p data-odoc=\"a7k2mq\">Hello, opendocs.",
         );
         let doc = Document::parse(&src);
         let ul = doc.blocks.iter().find(|b| b.tag == "ul").expect("ul");

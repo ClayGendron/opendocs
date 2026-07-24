@@ -9,7 +9,7 @@ are exactly the class these targets exist to catch first.
 | Target | Exercises |
 |---|---|
 | `fuzz_scan` | the byte-level scanner alone (UTF-8 boundary handling) |
-| `fuzz_validate` | `Document::parse` + the full OD-R rule table |
+| `fuzz_validate` | `Document::parse` + the full ODOC-R rule table |
 | `fuzz_read` | `Document::parse` + the GFM projection (recursive tree walk) |
 
 ## Running (local, ad hoc)
@@ -22,12 +22,12 @@ root:
 # the first dir is where libFuzzer writes what it discovers):
 cargo +nightly fuzz run fuzz_validate \
   fuzz/corpus/fuzz_validate fuzz/seeds spec/fixtures spec/fixtures/invalid \
-  -- -dict=fuzz/od.dict -max_total_time=300
+  -- -dict=fuzz/odoc.dict -max_total_time=300
 ```
 
 Same shape for `fuzz_scan` and `fuzz_read`. The dictionary matters:
 coverage-guided mutation takes a long time to synthesize `<script
-id="od-manifest"` from bit flips; the dictionary splices whole tokens.
+id="odoc-manifest"` from bit flips; the dictionary splices whole tokens.
 
 `fuzz/seeds/` is checked in — hand-made hostile inputs, including
 minimized forms of every crash a review or fuzzer has found. When a run
