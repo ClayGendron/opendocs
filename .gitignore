@@ -1,0 +1,6 @@
+# IDE / editor
+.idea/
+.vscode/
+
+# OS
+.DS_Store
