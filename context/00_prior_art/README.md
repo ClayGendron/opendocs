@@ -53,6 +53,10 @@ the first column.
 | `pandoc` | https://github.com/jgm/pandoc | Document-tool CLI conventions: stdin/stdout defaults, format inference, -o semantics |
 | `bat` | https://github.com/sharkdp/bat | TTY awareness: pretty for humans, plain bytes when piped; NO_COLOR handling |
 | `officecli` | https://github.com/iOfficeAI/OfficeCLI | Closest prior art: agent-first office CLI; verb taxonomy, MCP parity pattern, "validate is not delivery" gate. NB: the similarly-named `officecli/officecli` on GitHub is a different (npm-based) project — iOfficeAI is the single-binary suite our study covers |
+| `commonmark-spec` | https://github.com/commonmark/commonmark-spec | Executable normative spec: embedded examples auto-extracted into a conformance runner — the model for making `spec/format-v0.1.md` executable instead of hand-mirrored in fixtures |
+| `html5lib-tests` | https://github.com/html5lib/html5lib-tests | Language-agnostic conformance corpus shared across HTML parser implementations; the pattern for a fixture set denser than one-file-per-rule |
+| `pulldown-cmark-to-cmark` | https://github.com/Byron/pulldown-cmark-to-cmark | Markdown serializer facing our exact escaping problem; round-trip testing as the core strategy for the `read` projection |
+| `serde_json` | https://github.com/serde-rs/json | Untrusted-input hardening: codebase-wide recursion limit, closed-world deserialization, fuzz targets — the discipline our scanner/validator needs |
 
 ## Rules
 
