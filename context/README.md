@@ -61,11 +61,58 @@ When authoring any document here, mark uncertainty explicitly:
 Never silently guess. The marker is a first-class citizen and should be
 surfaced in reviews.
 
+## Document headers and IDs
+
+Every document starts with a plain-text header block (PEP-style, no YAML)
+with a **closed** status vocabulary — each directory's README defines its
+exact fields and enum. Two rules apply everywhere:
+
+- **Stable IDs are grep-able tokens.** Decisions are `D-NNNN`, specs are
+  `S-NNNN` — zero-padded so lexical sort equals numeric sort, and used
+  verbatim in filenames, headers, and every cross-reference, so
+  `grep -r "D-0042"` finds the record and everything that cites it.
+- **Every document carries a one-line `Summary:`** near the top so grep
+  hits and generated indexes get a human-readable gloss.
+
+## Indexes — the entry point, especially for agents
+
+Each pipeline directory gets a generated index (`INDEX.md` in
+`01_research/` and `02_decision/`; the append-only ledger `LOG.md` in
+`03_specs/`) listing ID, title, status, owner, superseded-by, and the
+one-line summary. Indexes are **never hand-edited** — they are built from
+document headers, so they cannot drift from the files. (The generator +
+CI checks are planned tooling; until they exist, regenerate by hand as
+part of the change that adds or restatuses a document.)
+
+Readers — human or agent — start at the index, not by scanning the
+corpus. The iron rule for agents: **never treat a superseded, obsolete,
+or withdrawn document as current.** Status banners in the index and
+`Superseded-by:` headers exist precisely so a search hit on an old
+document cannot be mistaken for the current position.
+
+## Maintenance
+
+- **Quarterly true-up** (owner: whoever tends `context/`, agent-assisted):
+  expire `proposed` decisions and `open` specs that have gone stale
+  (→ withdrawn / abandoned, never silent rot); sample accepted decisions
+  against the code for silent reversals; mark obsolete research memos
+  with a status change + pointer instead of deleting them.
+- **CI checks, in priority order** (to be built; the contract holds
+  regardless): header-schema lint incl. bidirectional supersession links,
+  index regeneration fail-if-dirty, internal link check, spec-deletion
+  residue gate. See `04_code/context-maintenance.md` (planned) for the
+  procedures.
+
+These practices come from studying systems that survived decades at the
+scale we expect (PEPs, IETF RFCs, KEPs, Oxide RFDs) — see
+`01_research/2026-07-24-maintaining-context-systems-at-scale.md`.
+
 ## Conventions
 
 - Plain Markdown, no proprietary formats
-- Each document has a simple header: title, status, date, owner
-- Cross-reference liberally with relative links
+- Cross-reference liberally with relative links, always naming IDs in text
 - Prefer small, focused documents over monoliths
 - `01_research/` is append-mostly; `02_decision/` is append-only
   (supersede, don't rewrite)
+- Records live here, in git, next to the code they govern — never in a
+  wiki

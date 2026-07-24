@@ -1,5 +1,11 @@
 # opendocs: Development Proposal for an Open-Source, AI-Native Single-File HTML Office Suite
 
+Title: opendocs development proposal — format, market, stack, and roadmap
+Status: complete
+Date: 2026-07-24
+Owner: Clay Gendron
+Summary: Full day-0 proposal — single-file HTML format thesis, prior art, market wedge, three-zone spec, CLI/MCP design, Rust stack, and phased roadmap.
+
 ## TL;DR
 - **Build it, leading with the document type — format spec + CLI/MCP and the Svelte desktop app developed in parallel from day 0, sheets last.** The single-file semantic-HTML thesis is sound and directly validated by TiddlyWiki's 20-year track record, the AGENTS.md/SKILL.md convergence, and OfficeCLI (the closest prior art, which proves the agent-CLI verb model works). The wedge is developer/agent workflows, not general office users.
 - **The three biggest weaknesses are real and must be designed around, not hidden:** (1) HTML token overhead for LLMs (mitigate with a markdown `read` verb and stable short block IDs so agents never round-trip full HTML); (2) webview rendering inconsistency across WebView2/WKWebView/WebKitGTK means pixel-identical rendering everywhere is not achievable without bundling a browser engine — which opendocs explicitly refuses to do (no Chromium, small bundle). The promise is therefore "viewable anywhere, minor per-engine differences accepted": the semantic HTML + theme tokens + `@page` CSS are the fidelity contract, and verification screenshots come from the app's OS webview (or an optional system-installed browser), never a bundled one; (3) spreadsheet scaling — HTML `<table>` cannot stay both greppable and performant past a few thousand rows, forcing a hybrid (canonical data in a JSON/CSV island + virtualized render).

@@ -27,13 +27,15 @@ Prefer one topic per file. Expected shape as the project grows:
 
 ```
 04_code/
-  contributing.md       # how to make a strong contribution
-  code-review.md        # how we conduct reviews
-  quality-rubric.md     # how we evaluate our code
+  contributing.md         # how to make a strong contribution
+  code-review.md          # how we conduct reviews
+  quality-rubric.md       # how we evaluate our code
   rust-style.md
   svelte-style.md
   testing.md
   commits-and-prs.md
+  context-maintenance.md  # index generation, CI lint of headers/links,
+                          # residue gate, quarterly true-up procedure
 ```
 
 A convention that matters enough to write down matters enough to have its

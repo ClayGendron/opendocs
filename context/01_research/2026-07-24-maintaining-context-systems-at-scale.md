@@ -4,6 +4,7 @@ Title: Maintaining context/knowledge pipeline systems at scale (research → dec
 Status: complete
 Date: 2026-07-24
 Owner: research agent (for Clay Gendron)
+Summary: How PEPs, RFCs, KEPs, RFDs, and ADR practice stay coherent for decades — generated validated indexes, bidirectional supersession, separate implementation tracking, delete-with-residue-gate; recommendations R1–R9.
 
 ## Question
 
