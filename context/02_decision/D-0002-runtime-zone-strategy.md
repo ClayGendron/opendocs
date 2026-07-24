@@ -1,7 +1,7 @@
 # D-0002. Runtime zone: trimmed Paged.js-derived paginator, hash-pinned
 
 ID: D-0002
-Status: proposed
+Status: accepted
 Date: 2026-07-24
 Owner: Clay Gendron
 Decided-by: AI-with-approval

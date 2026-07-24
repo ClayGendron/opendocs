@@ -1,7 +1,7 @@
 # D-0001. Three-zone single-file HTML format with stable block IDs
 
 ID: D-0001
-Status: proposed
+Status: accepted
 Date: 2026-07-24
 Owner: Clay Gendron
 Decided-by: AI-with-approval

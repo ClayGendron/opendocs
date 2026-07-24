@@ -1,12 +1,12 @@
 # D-0003. CLI surface, JSON contract, and single-tool MCP
 
 ID: D-0003
-Status: proposed
+Status: accepted
 Date: 2026-07-24
 Owner: Clay Gendron
 Decided-by: AI-with-approval
-Summary: Adopt OfficeCLI's proven agent-CLI patterns — stable-ID-only mutations with a mutation guard, {success,data,warnings} envelope, 0/1/2/3 exit ladder, single in-process MCP tool, three-layer delivery gate, no-bundled-browser render chain — with opendocs adaptations and a flush-every-mutation v1.
-Informed-by: ../01_research/2026-07-24-officecli-study.md, ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-opendocs-proposal.md
+Summary: Adopt OfficeCLI's proven agent-CLI patterns — stable-ID-only mutations with a mutation guard, {success,data,warnings} envelope, single in-process MCP tool, three-layer delivery gate, no-bundled-browser render chain — under Unix filter discipline: Unix-aligned exit codes (0 incl. warnings / 1 error / 2 usage / 3 busy), strict stream separation, NDJSON query output, filter mode, git-style format stability, SIGPIPE-as-success, and advisory locking.
+Informed-by: ../01_research/2026-07-24-officecli-study.md, ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-unix-cli-conventions.md, ../01_research/2026-07-24-opendocs-proposal.md
 Supersedes:
 Superseded-by:
 Implemented-by:
@@ -22,6 +22,17 @@ positional paths proved fragile, and its screenshot code embodies our
 no-bundled-browser constraint verbatim ("No embedded browser engine;
 binary stays small"). The lol-html study confirms every planned verb is
 implementable and adds one batch-semantics requirement.
+
+The CLI also serves humans in shells, not only agents — it must compose
+with `|`, `xargs`, `jq`, and git workflows. The Unix CLI conventions
+study (clig.dev, POSIX/GNU, and the git/gh/jq/sqlite/pandoc/bat/ripgrep
+exemplars) stress-tested this draft and found one real collision: the
+original exit ladder used 2 for "applied with caveats," while bash,
+grep, jq, and clap (our likely argument parser, which exits 2 on any
+parse error by default) all reserve 2 for usage errors — making
+"nothing happened" indistinguishable from "the file changed." It also
+supplied the composability requirements adopted below; no surveyed tool
+encodes partial success in an exit code.
 
 ## Options considered
 
@@ -40,8 +51,10 @@ implementable and adds one batch-semantics requirement.
 
 We choose **A**:
 
-- **Verbs (document type first):** read — `outline`, `read
-  [--as markdown|html|json]`, `get`, `query`, `stats`, `issues`; write —
+- **Verbs (document type first):** read — `outline`, `read` (markdown
+  to stdout by default — the useful projection needs zero flags; `--as
+  html|json` is the explicit escape), `get`, `query`, `stats`,
+  `issues`; write —
   `insert --before/--after`, `edit`, `remove`, `move`, `restyle`; escape
   — `raw`, `raw-set --force`; safety — `validate`, `repair`, `render`;
   meta — `batch`, `help`, `load-skill`. Sheet verbs (`set`, `set-range`)
@@ -56,15 +69,50 @@ We choose **A**:
   multi-match selectors on writes (OfficeCLI's asymmetric guard,
   adopted; its positional-first addressing and mixed index bases,
   rejected).
-- **Output contract:** every verb supports `--json` returning
-  `{success, data, warnings}` where `success` is the business verdict;
-  errors carry `code`, `suggestion`, and `validValues`. Exit ladder:
-  0 success, 1 error, 2 applied-with-caveats (stdout still valid),
-  3 busy/locked.
+- **Output contract:** every verb supports `--json` returning exactly
+  one JSON value on stdout — the `{success, data, warnings}` envelope,
+  where `success` is the business verdict; errors carry `code`,
+  `suggestion`, and `validValues`, and in `--json` mode the error
+  envelope IS the data and goes to stdout (paired with a nonzero exit).
+  Exit ladder (Unix-aligned): **0 success — including applied-with-
+  caveats, with `warnings[]` as the caveat channel; 1 error; 2
+  usage/parse error (clap/bash/grep convention — always means nothing
+  was applied); 3 busy/locked.** `--fail-on-warning` upgrades warnings
+  to exit 1 for CI (pandoc precedent). 64+ and 128+N stay untouched.
+- **Stream discipline:** data on stdout; errors, progress, and chat on
+  stderr — always, in text mode. Bare `query` emits NDJSON (one object
+  per line, streamed — the jq/ripgrep filter shape, composing with
+  `head`, `wc -l`, `xargs`, bare `jq`); `query --json` wraps the same
+  objects as an array inside the single envelope. SIGPIPE is success:
+  `BrokenPipe` is caught and exits 0 (ripgrep/bat pattern), so
+  `opendocs query … | head -1` never errors.
+- **Filter mode:** `-` as the document operand reads the document from
+  stdin — mutation result to stdout, envelope/diagnostics to stderr,
+  verdict in the exit code (in-place is impossible with stdin input).
+  `-o FILE` writes aside instead of in-place; `-o -` forces the
+  document to stdout past the TTY guard (pandoc's exact idiom).
+  In-place temp + atomic-rename stays the default for file operands.
+- **Format stability (git's three-part practice):** human/TTY output is
+  explicitly unstable; `--json` and `--plain` are stable across
+  versions **and regardless of user configuration** — config/env may
+  never alter their bytes; envelope evolution is additive-only and
+  consumers must ignore unknown keys; any breaking change requires an
+  opt-in version selector (`--json=v2`) — bare `--json` is frozen at
+  v1. `--plain` (line-oriented stable fields) ships alongside, and
+  piped output is byte-identical to it; TTY prettiness (color, boxes,
+  pager) is decoration only, never semantics, with explicit overrides
+  both ways (`--color`, `--plain`, `NO_COLOR`).
+- **Locking:** an advisory lock guards the read-mutate-rename cycle;
+  on contention the CLI waits up to `--timeout MS` (env-configurable,
+  sqlite's busy_timeout precedent) then exits 3 with
+  `{code: "file_locked", suggestion: "retry with --timeout …"}`. The
+  desktop app must respect the same lock.
 - **MCP:** a single `opendocs` tool with one `command` parameter typed
   `string | string[]`, dispatched through the same in-process command
   tree as the CLI (parity by construction, no subprocess, no shell
   tokenization); `render` output returned as base64 image content.
+  Exit-code mapping: 0 → success (warnings surfaced in the envelope);
+  2 always means nothing was applied.
 - **Render chain (no bundled browser, ever):** desktop-app OS webview
   when present → system-installed browser (attach-only CDP, auto-download
   disabled) → graceful degrade in which output and `--json` carry an
@@ -83,15 +131,33 @@ We choose **A**:
   inside another op's target** (lol-html requirement). v1 has no
   resident process: every mutation flushes; OfficeCLI's resident/watch
   machinery is deferred until latency data justifies it.
+- **Accepted implementation constraints** (detail in the Unix CLI
+  conventions memo, amendments 5-6 and 10-14): TTY probe once at
+  startup with explicit overrides; `-0/--null` for ID/path lists;
+  POSIX `--` end-of-options and GNU long names for every flag; clig's
+  standard flag vocabulary (`-o`, `-q`, `-f`, `-n/--dry-run`,
+  `--no-input`); help/man/completions generated from the clap
+  definitions; gh-style valid-field listings on bad `--json` fields;
+  XDG config dirs with flags > env > project > user precedence and
+  `OPENDOCS_*` env names; prompting only when stdin and stdout are both
+  TTYs, with exact-flags-to-pass errors otherwise.
 
 ## Consequences
 
 - Easier: agents get deterministic machine-readable behavior from the
   first release; MCP and CLI cannot drift; delivery-gate language ships
-  everywhere an agent might enter; render degradation is honest.
+  everywhere an agent might enter; render degradation is honest; the
+  CLI is a first-class Unix citizen — pipelines, `jq`, `xargs`, and CI
+  compose without surprises, and human output can evolve freely because
+  the machine formats carry the compatibility burden.
 - Harder: the mutation guard and batch nesting checks need careful
   implementation and tests; flush-every-mutation may need revisiting for
-  interactive-app latency (that data will come from the app track).
-- Committed to: the JSON envelope and exit ladder as a stable public
-  contract; single-tool MCP; stable-ID-only mutations; no bundled
+  interactive-app latency (that data will come from the app track);
+  the stability contract makes every `--json`/`--plain` field a
+  permanent commitment — additions need the same care as API design.
+- Committed to: the JSON envelope, `--plain`, and the Unix-aligned exit
+  ladder (0 incl. warnings / 1 error / 2 usage / 3 busy) as a stable
+  public contract immune to config; NDJSON for bare `query`; SIGPIPE as
+  success; filter mode via `-` and `-o`; advisory locking shared with
+  the app; single-tool MCP; stable-ID-only mutations; no bundled
   browser in any distributable, permanently.

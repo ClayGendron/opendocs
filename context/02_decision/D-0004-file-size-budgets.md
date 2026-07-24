@@ -1,7 +1,7 @@
 # D-0004. File size budgets and honest docx positioning
 
 ID: D-0004
-Status: proposed
+Status: accepted
 Date: 2026-07-24
 Owner: Clay Gendron
 Decided-by: AI-with-approval
