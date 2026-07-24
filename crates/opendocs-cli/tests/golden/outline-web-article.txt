@@ -1,0 +1,30 @@
+m3q7ka	0	h1	Omit Needless Words
+v8t2ne	0	p	A century ago, William Strunk Jr. compressed the whole discipline of revision into three words. His little book was written for Cornell undergraduates; it survives because the advice is mechanical enough to act on and true enough to keep. This article reprints the heart of Rule 13, from the 1918 edition, now in the public domain.
+q9zf3b	0	blockquote	
+u2kr8d	1	p	Vigorous writing is concise. A sentence should contain no unnecessary words, a paragraph no unnecessary sentences, for the same reason that a drawing should have no unnecessary lines and a machine no unnecessary parts. This requires not that the writer make all his sentences short, or that he avoid all detail and treat his subjects only in outline, but that every word tell.
+n7cv4t	1	p	— William Strunk Jr., The Elements of Style (1918)
+c6wp0s	0	h2	Common violations
+y1hm5x	0	p	Many expressions in common use violate this principle. The offenders are not exotic; they are the polite, padded phrases that reach for the pen first. Each has a shorter form that says the same thing with more force:
+t3xs6m	0	ul	
+k8pn1f	1	li	the question as to whether — write whether
+d2qj7r	1	li	there is no doubt but that — write no doubt
+w6ly9c	1	li	used for fuel purposes — write used for fuel
+h4mz3v	1	li	he is a man who — write he
+b9rt5k	1	li	in a hasty manner — write hastily
+f7dk2q	0	h2	The fact that
+z3wn8j	0	p	An expression that is especially debilitating is the fact that. It should be revised out of every sentence in which it occurs. The revision is almost always a straight substitution, performed in order of increasing surgery:
+g5vb1p	0	ol	
+s1fq6y	1	li	owing to the fact that becomes since or because
+x9hc4m	1	li	in spite of the fact that becomes though
+p2tk7w	1	li	call your attention to the fact that becomes remind you
+l6jm0d	1	li	the fact that he had not succeeded becomes his failure
+a4yr9g	0	p	The same knife trims relative clauses. Who is, which was, and the like are often superfluous: his brother, who is a member of the same firm tightens to his brother, a member of the same firm; trafficking in illegal goods, which is a criminal act tightens to trafficking in illegal goods, a criminal act. Nothing is lost but the padding.
+j8sw3e	0	figure	
+o5nd7u	1	img	
+i2gx5b	1	figcaption	Four common circumlocutions and their replacements. The light bar is the padded phrase, the dark bar what survives revision.
+r0he6t	0	hr	
+mm4x2p	0	h2	About this file
+dd7f3q	0	p	This document is an opendocs fixture. The prose is from the 1918 Elements of Style; the file itself demonstrates the v0.1 content model — every heading, paragraph, list item, quote, and figure above carries a stable data-od id, and appearance comes only from the theme tokens in the head.
+nn5v8w	0	h3	Structure at a glance
+ee9c1r	0	p	Running opendocs outline against this file prints the block tree an agent would navigate:
+ww1z9s	0	pre	h1 m3q7ka Omit Needless Words p v8t2ne A century ago, William Strunk Jr. compressed… blockquote q9zf3b h2 c6wp0s Common violations ul t3xs6m (5 items) h2 f7dk2q The fact that ol g5vb1p (4 items) figure j8sw3e h2 mm4x2p About this file h3 nn5v8w Structure at a glance pre ww1z9s

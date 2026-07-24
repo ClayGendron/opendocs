@@ -1,0 +1,25 @@
+[package]
+name = "opendocs-cli"
+description = "The opendocs command-line interface"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "opendocs"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+opendocs-core = { path = "../opendocs-core", version = "0.1.0" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
+
+[lints]
+workspace = true

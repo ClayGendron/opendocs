@@ -1,0 +1,45 @@
+# Fuzz harness for opendocs-core. Not a workspace member: cargo-fuzz
+# builds it with its own profile and sanitizer flags.
+#
+# The targets assert one invariant — opendocs-core is a total function
+# over bytes: any input produces a value or an `Err`, never a panic,
+# abort, or overflow. That is the library half of D-0003's exit ladder.
+#
+# See fuzz/README.md for how to run; CI only compile-checks this crate
+# so it cannot bit-rot (the lol-html / serde_json pattern).
+
+[package]
+name = "opendocs-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+opendocs-core = { path = "../crates/opendocs-core" }
+
+[[bin]]
+name = "fuzz_scan"
+path = "fuzz_targets/fuzz_scan.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_validate"
+path = "fuzz_targets/fuzz_validate.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_read"
+path = "fuzz_targets/fuzz_read.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

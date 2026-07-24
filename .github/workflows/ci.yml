@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  check:
+    name: fmt, clippy, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features
+
+      - name: Test
+        run: cargo test --all-features
+
+      # Compile-check only — the lol-html / serde_json pattern: fuzzing
+      # itself is a developer-run tool (see fuzz/README.md), but the
+      # harness must never bit-rot against the current API.
+      - name: Fuzz harness compiles
+        run: cargo check --manifest-path fuzz/Cargo.toml
+
+      # `cargo test` compares against the committed goldens and fails on
+      # any drift; only UPDATE_GOLDEN=1 rewrites them, and it is never set
+      # here. A `git diff` check after a plain test run would therefore
+      # always pass — so instead, prove the recorded output is genuinely
+      # reproducible by regenerating it and requiring no change.
+      - name: Goldens are reproducible
+        run: |
+          UPDATE_GOLDEN=1 cargo test --all-features
+          git diff --exit-code -- crates/opendocs-cli/tests/golden

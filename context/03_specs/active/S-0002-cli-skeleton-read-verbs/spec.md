@@ -6,7 +6,7 @@ Status: open
 Date: 2026-07-24
 Owner: Clay Gendron
 Summary: Stand up the Rust workspace and the opendocs binary with the accepted output/exit/stream contracts and the read-only verbs (outline, read, validate) running against the S-0001 fixtures.
-Decisions: D-0003, D-0001
+Decisions: D-0003, D-0001, D-0006
 
 ## What
 
@@ -27,7 +27,9 @@ Decisions: D-0003, D-0001
    - `-` stdin operand; `--` end-of-options
 3. Verbs, against S-0001 fixtures:
    - `outline` — structure tree with data-od IDs, depth, block kind
-   - `read` — markdown to stdout by default; `--as html|json`
+   - `read` — GFM markdown to stdout by default (D-0006; v0.1 emits
+     only the CommonMark subset, since the content model has no
+     GFM-only construct yet); `--as html|json`
    - `validate` — checks the OD-R rules the fixtures encode; reports
      rule IDs; exit 1 on violations
 4. Test suite: golden-file tests per verb per fixture (including the
@@ -54,9 +56,9 @@ daily drivers) with zero risk of corrupting files.
 - Contract tests pass: usage error exits 2 with clap message on
   stderr; `outline … | head -1` exits 0; `--json` output parses as
   exactly one JSON value; piped output is byte-identical to `--plain`
+- `read` output parses under a GFM parser and, for every v0.1 fixture,
+  is also valid CommonMark (no GFM-only construct emitted — D-0006)
 - `cargo clippy` clean; CI runs fmt+clippy+test on push
-- [NEEDS CLARIFICATION: markdown dialect for `read` — CommonMark only,
-  or GFM (tables will matter for sheets later)?]
 
 ## Out of scope
 

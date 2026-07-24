@@ -1,0 +1,23 @@
+[package]
+name = "opendocs-core"
+description = "Parse, model, and validate opendocs single-file HTML documents"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[dependencies]
+base64.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+# Only ever a test dependency. D-0006 declares GFM as `read`'s output
+# contract, so the suite needs a real GFM parser to hold the projection to
+# it; the projection itself stays hand-rolled (see src/markdown.rs).
+pulldown-cmark = { version = "0.13", default-features = false }
+
+[lints]
+workspace = true

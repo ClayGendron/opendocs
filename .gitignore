@@ -4,3 +4,14 @@
 
 # OS
 .DS_Store
+
+# Rust
+/target/
+
+# Fuzzing — grown corpus and crash artifacts are machine-local;
+# only fuzz/seeds/ (curated inputs) is tracked
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/coverage/
+/fuzz/Cargo.lock
