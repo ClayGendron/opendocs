@@ -97,18 +97,13 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 Decisions D-0001..D-0008 accepted (D-0006: GFM for `read`; D-0007:
 odoc prefix rename + 2× ratio ceiling, partially superseding
 D-0001/D-0004/D-0005 spellings; D-0008: four CLI contract calls from
-the owner review — D-0009 is reserved for S-0004's corpus format). **S-0001 landed** (format spec v0.1 +
-fixtures). **S-0002 code-complete**: `opendocs` CLI with
-outline/read/validate on a DOM-free byte scanner; two independent
-adversarial review passes fixed 10 defects; fold-in added the
-parse-time depth cap (`Document.depth_exceeded`) and the `fuzz/`
-harness (3 targets, smoke-run clean, CI compile-checks it). 108 tests
-green; awaiting owner review of output shapes + 4 deferred contract
-calls (S-0002 tasks.md), then residue gate. Research memo
-`2026-07-24-correctness-engineering-prior-art.md` (5 repos studied)
-drove the fold-in and **S-0004** (executable conformance corpus; first
-task drafts D-0008, blocked on S-0005). **S-0005** (od → odoc rename,
-blocked on S-0002 archiving) is specced with the measured budget
-numbers. S-0003 (context index tooling) still open. Desktop-app track
-still unspecified — see `context/open-questions.md`. Nothing committed
-this session yet.
+the owner review — D-0009 is reserved for S-0004's corpus format). **S-0001 and S-0002 landed**: `opendocs`
+CLI (outline/read/validate) on a DOM-free byte scanner (D-0010,
+proposed — needs owner accept), hardened by two adversarial passes +
+the correctness fold-in (parse-time depth cap, `fuzz/` harness), 110
+tests green, owner review done (output shapes accepted; four contract
+calls → D-0008). Memos: correctness-engineering prior-art (5 repos),
+two-pass-adversarial-review. Open specs: **S-0005** (od → odoc rename
+— now unblocked, next up), **S-0004** (conformance corpus; first task
+drafts D-0009; blocked on S-0005), S-0003 (context index tooling).
+Desktop-app track still unspecified — see `context/open-questions.md`.

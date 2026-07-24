@@ -2,7 +2,7 @@
 
 Title: CLI skeleton with read-only verbs
 ID: S-0002
-Status: open
+Status: landed
 Date: 2026-07-24
 Owner: Clay Gendron
 Summary: Stand up the Rust workspace and the opendocs binary with the accepted output/exit/stream contracts and the read-only verbs (outline, read, validate) running against the S-0001 fixtures.

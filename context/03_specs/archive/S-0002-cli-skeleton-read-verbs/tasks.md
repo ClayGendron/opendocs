@@ -19,7 +19,11 @@
       shapes accepted as delivered)
 - [x] Owner call on the four deferred review items → D-0008; items 3–4
       implemented with regression tests
-- [ ] Residue gate + ledger close-out on landing (incl. Implemented-by on D-0001/D-0003/D-0006)
+- [x] Residue gate + ledger close-out on landing (2026-07-24):
+      Implemented-by filled on D-0001/D-0003/D-0004/D-0006; residue →
+      D-0008 (contract calls), D-0010 proposed (shared DOM-free
+      scanner), memo 2026-07-24-two-pass-adversarial-review.md, four
+      parked entries in open-questions.md
 
 ## Review pass, 2026-07-24
 

@@ -9,7 +9,7 @@ Summary: Adopt OfficeCLI's proven agent-CLI patterns — stable-ID-only mutation
 Informed-by: ../01_research/2026-07-24-officecli-study.md, ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-unix-cli-conventions.md, ../01_research/2026-07-24-opendocs-proposal.md
 Supersedes:
 Superseded-by: D-0008 (scope of "--json = exactly one envelope" only: --help/--version exempt; all else stands)
-Implemented-by:
+Implemented-by: crates/opendocs-core/src/output.rs + crates/opendocs-cli (S-0002: exit ladder, envelope, stream split, SIGPIPE-as-success, piped==plain, --json usage-error envelope; contract-tested). MCP single-tool dispatch and mutation verbs not yet implemented.
 
 ## Context
 
