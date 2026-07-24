@@ -1,0 +1,1 @@
+warning	UNSUPPORTED_TYPE	1	1	type "slide" is valid but unsupported in v0.1: its content model and runtime are unspecified, and mutation is refused

@@ -1,12 +1,14 @@
-//! Conformance against the S-0001 fixture set.
+//! The valid fixtures plus the regression cases the fixture model earned.
 //!
-//! `spec/fixtures/invalid/README.md` states the contract this enforces:
-//! each invalid fixture violates **exactly one** rule, and a conforming
-//! validator must report that rule and no other. That "no other" half is
-//! the load-bearing part — it is what keeps rules from quietly overlapping.
+//! The per-rule invalid fixture suite retired with S-0004: the corpus
+//! (`tests/corpus.rs`, `spec/corpus/`) is the conformance surface now,
+//! and its exhaustive expected-findings sets subsume the old "exactly one
+//! rule and no other" assertion. What stays here: the valid fixtures'
+//! zero-findings check (they are also the corpus skeletons), and the
+//! S-0002 review regressions that need inputs a JSON case can't express
+//! well (20k-deep nesting) or that guard core behavior directly.
 
 use opendocs_core::{Document, validate};
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 fn fixtures_dir() -> PathBuf {
@@ -17,14 +19,6 @@ fn read(path: &Path) -> Document {
     let src =
         std::fs::read_to_string(path).unwrap_or_else(|e| panic!("reading {}: {e}", path.display()));
     Document::parse(src)
-}
-
-fn rules_reported(findings: &[validate::Finding]) -> BTreeSet<&'static str> {
-    findings
-        .iter()
-        .filter(|f| f.severity == validate::Severity::Error)
-        .map(|f| f.code)
-        .collect()
 }
 
 #[test]
@@ -41,51 +35,6 @@ fn valid_fixtures_report_nothing() {
 }
 
 #[test]
-fn each_invalid_fixture_reports_exactly_its_own_rule() {
-    let dir = fixtures_dir().join("invalid");
-    let mut checked = 0;
-
-    let mut entries: Vec<PathBuf> = std::fs::read_dir(&dir)
-        .expect("invalid fixtures dir")
-        .map(|e| e.expect("dir entry").path())
-        .filter(|p| p.extension().is_some_and(|e| e == "html"))
-        .collect();
-    entries.sort();
-
-    for path in entries {
-        let stem = path
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .expect("fixture stem");
-        // `odoc-r007-missing-id` → `ODOC-R007`
-        let expected = stem
-            .split('-')
-            .nth(1)
-            .map(|r| r.to_uppercase())
-            .map(|r| format!("ODOC-{r}"))
-            .expect("rule id in fixture name");
-
-        let doc = read(&path);
-        let findings = validate::validate(&doc);
-        let reported = rules_reported(&findings);
-
-        assert_eq!(
-            reported.iter().copied().collect::<Vec<_>>(),
-            vec![expected.as_str()],
-            "{stem} must report exactly {expected}; findings: {findings:#?}"
-        );
-        checked += 1;
-    }
-
-    // Every document-state rule has a fixture; only the op rule does not.
-    let state_rules = validate::RULES.iter().filter(|r| !r.op_rule).count();
-    assert_eq!(
-        checked, state_rules,
-        "fixture count should match the number of document-state rules"
-    );
-}
-
-#[test]
 fn valid_fixtures_are_within_their_budgets() {
     for name in ["web-minimal.html", "web-article.html", "doc-minimal.html"] {
         let doc = read(&fixtures_dir().join(name));
@@ -97,9 +46,9 @@ fn valid_fixtures_are_within_their_budgets() {
 
 // ---- regressions -------------------------------------------------------
 //
-// Each of these was a false negative or a crash found in review. The
-// fixture set is necessarily one-file-per-rule; these cover the cases a
-// minimal single-rule corruption cannot express.
+// Each of these was a false negative or a crash found in review. Most now
+// also exist as corpus cases (spec/corpus/); they stay here as direct
+// core-level guards, and for inputs a JSON case can't express well.
 
 fn web_minimal() -> String {
     std::fs::read_to_string(fixtures_dir().join("web-minimal.html")).expect("fixture reads")
@@ -222,11 +171,48 @@ fn slide_and_sheet_types_warn_as_valid_but_unsupported() {
 }
 
 #[test]
+fn newer_version_files_get_the_advisory_not_closed_world_errors() {
+    // §5/§12 (D-0009): closed-world manifest checks are scoped to the
+    // version the file declares. A file claiming a version this tool does
+    // not implement gets UNSUPPORTED_VERSION, and its unknown keys are NOT
+    // ODOC-R017 findings — a v0.1 tool cannot know v0.2's key table.
+    let src = web_minimal()
+        .replace(
+            "\"format\": \"opendocs/0.1\"",
+            "\"format\": \"opendocs/0.2\"",
+        )
+        .replace(
+            "  \"styles\": {},",
+            "  \"futureKey\": 7,\n  \"styles\": {},",
+        );
+    let doc = Document::parse(src);
+    let findings = validate::validate(&doc);
+    assert!(
+        findings
+            .iter()
+            .any(|f| f.code == "UNSUPPORTED_VERSION" && f.severity == validate::Severity::Warning),
+        "{findings:#?}"
+    );
+    assert!(
+        !findings.iter().any(|f| f.code == "ODOC-R017"),
+        "{findings:#?}"
+    );
+}
+
+#[test]
+fn typoed_manifest_key_under_v01_is_a_closed_world_error() {
+    // The reviews' open-world lesson applied to the manifest: `pages` for
+    // `page` used to validate clean while silently doing nothing.
+    let src = web_minimal().replace("  \"styles\": {},", "  \"pages\": {},\n  \"styles\": {},");
+    assert_eq!(codes(&src), vec!["ODOC-R017"]);
+}
+
+#[test]
 fn advisory_codes_never_squat_on_the_rule_namespace() {
     // §1: a rule id "never changes meaning once published". Advisories are
     // not rules, so they must not look like one.
     let published: Vec<&str> = validate::RULES.iter().map(|r| r.id).collect();
-    for code in ["BUDGET", "UNSUPPORTED_TYPE"] {
+    for code in ["BUDGET", "UNSUPPORTED_TYPE", "UNSUPPORTED_VERSION"] {
         assert!(
             !code.starts_with("ODOC-"),
             "{code} squats on the rule namespace"

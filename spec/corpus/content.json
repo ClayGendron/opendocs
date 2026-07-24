@@ -1,0 +1,161 @@
+[
+  {
+    "id": "cta1b2",
+    "desc": "block element missing data-odoc",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<p>Where is my id?</p>\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R007",
+        "line": 65,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "ctc3d4",
+    "desc": "data-odoc value in the wrong form",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<p data-odoc=\"ABC123\">bad form</p>\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R008",
+        "line": 65,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "cte5f6",
+    "desc": "duplicate data-odoc values (hard error)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<p data-odoc=\"aaaaaa\">one</p>\n<p data-odoc=\"aaaaaa\">two</p>\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R009",
+        "line": 66,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "ctg7h8",
+    "desc": "implied close instead of explicit end tag",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<ul data-odoc=\"l1a2b3\">\n<li data-odoc=\"l4c5d6\">first\n<li data-odoc=\"l7e8f9\">second</li>\n</ul>\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R010",
+        "line": 66,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "cti9j0",
+    "desc": "single-quoted attribute value",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<p data-odoc='q1a2b3'>single</p>\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R011",
+        "line": 65,
+        "col": 4
+      }
+    ]
+  },
+  {
+    "id": "ctk1l2",
+    "desc": "inline style attribute in the content zone",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<p data-odoc=\"s1a2b3\" style=\"color: red\">styled</p>\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R012",
+        "line": 65,
+        "col": 23
+      }
+    ]
+  },
+  {
+    "id": "ctm3n4",
+    "desc": "void element written with a trailing slash",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<hr data-odoc=\"h1a2b3\" />\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R014",
+        "line": 65,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "cto5p6",
+    "desc": "element outside the §6 whitelist",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<div data-odoc=\"d1a2b3\">a div</div>\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R015",
+        "line": 65,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "ctq7r8",
+    "desc": "two rules broken in one block (combination: R007 + R012)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<p style=\"color: red\">both wrong</p>\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R007",
+        "line": 65,
+        "col": 1
+      },
+      {
+        "rule": "ODOC-R012",
+        "line": 65,
+        "col": 4
+      }
+    ]
+  },
+  {
+    "id": "cts9t0",
+    "desc": "well-formed block (validity)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "content",
+      "content": "\n<p data-odoc=\"a7k2mq\">Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>\n<p data-odoc=\"v1a2b3\">A valid paragraph.</p>\n"
+    },
+    "findings": []
+  }
+]

@@ -4,8 +4,9 @@ Status: normative (landed with S-0001, 2026-07-24)
 Format version string: `opendocs/0.1`
 Governing decisions: D-0001 (zones, types, authoring constraints),
 D-0002 (runtime zone), D-0004 (size budgets), D-0005 (ID scheme)
-Fixtures: `fixtures/` (valid) and `fixtures/invalid/` (one rule
-violation each)
+Fixtures: `fixtures/` (valid; also the corpus skeletons).
+Conformance suite: `corpus/` plus the executable `odoc-case` examples
+embedded in this document (D-0009)
 
 An opendocs document is a single `.html` file that any browser renders
 with no toolchain, that humans and agents can grep, diff, and read raw,
@@ -201,8 +202,33 @@ the agent-prompt `type:` line — nothing else. Same blocks, same
 | `page.orientation` | no | `"portrait"` (default) `\| "landscape"` |
 | `styles` | no | the style registry: map of token name → `{}` (object reserved for future per-token metadata). Keys MUST match `^odoc-[a-z0-9-]+$`. Tokens listed here are what `restyle` may apply; the theme zone SHOULD define each. |
 
-Readers MUST ignore unknown keys (§11). Writers MUST NOT emit keys not
-defined by the format version they declare.
+Writers MUST NOT emit keys not defined by the format version they
+declare; in a file declaring `"opendocs/0.1"`, a manifest key this
+table does not define — at any level of the schema (top level,
+`page.*`, or inside a `styles` entry's reserved `{}` value) — is a
+violation (ODOC-R017). Readers MUST still ignore unknown keys in files
+declaring a **newer** format version (§12's append-only contract): a
+v0.1 tool cannot know v0.2's key table, so it reports such files with
+the `UNSUPPORTED_VERSION` advisory (§8) instead of applying ODOC-R017.
+(D-0009: a file that claims v0.1 and carries undefined keys was
+written by a broken writer — a typo'd key like `pages` must not
+validate clean while silently doing nothing.)
+
+This example is executable — the conformance runner extracts every
+`odoc-case` fence in this document and asserts its findings exactly
+(spliced here into the `web-minimal` skeleton's manifest zone;
+`spec/corpus/README.md` documents the form):
+
+```odoc-case spc5r7 splice web-minimal manifest
+{
+  "columns": 2,
+  "format": "opendocs/0.1",
+  "styles": {},
+  "type": "web"
+}
+.
+ODOC-R017 24:1
+```
 
 ## 6. Content model v0.1
 
@@ -282,6 +308,7 @@ rule to the decision's seven authoring constraints.
 | ODOC-R014 | Void elements (`img`, `hr`, `br`) written with no end tag and no trailing `/` | yes (strip `/`) | C6 |
 | ODOC-R015 | Content-zone elements only from the §6 whitelist | no | — |
 | ODOC-R016 | *(op rule)* A batch MUST reject any op whose target is nested inside another op's edit/remove/replace target | n/a | C7 |
+| ODOC-R017 | In a file declaring `"opendocs/0.1"`, every manifest key is one §5 defines, at every schema level | no | — |
 
 Why the load-bearing ones exist (each traces to measured rewriter
 behavior in the lol-html capability study):
@@ -318,10 +345,12 @@ does not preserve it); all writes go through temp-file + atomic rename.
 **Diagnostic namespaces.** Rule ids (`ODOC-RNNN`) are the only codes in
 this table's namespace, and a rule id never changes meaning once
 published (§1). Tools also emit **advisory codes** — unprefixed
-identifiers such as `BUDGET` (§11 tripwires) and `UNSUPPORTED_TYPE`
-(§4) — for findings that are not conformance rules. Advisory codes MUST
-NOT use the `ODOC-R` prefix, and tools MAY add new ones without a spec
-change; only the rule table is frozen.
+identifiers such as `BUDGET` (§11 tripwires), `UNSUPPORTED_TYPE`
+(§4), and `UNSUPPORTED_VERSION` (§5: the file declares a format
+version this tool does not implement; version-scoped checks like
+ODOC-R017 are suppressed) — for findings that are not conformance
+rules. Advisory codes MUST NOT use the `ODOC-R` prefix, and tools MAY
+add new ones without a spec change; only the rule table is frozen.
 
 ## 9. The `data-odoc` ID scheme
 
@@ -442,7 +471,8 @@ SHOULD warn. The on-disk format is never compressed.
 | `fixtures/web-minimal.html` | web | smallest valid file; the hand-authoring floor |
 | `fixtures/web-article.html` | web | realistic prose exercising every v0.1 block kind |
 | `fixtures/doc-minimal.html` | doc | smallest valid paged file, stub runtime (§3.1), hash-pinned |
-| `fixtures/invalid/odoc-rNNN-*.html` | — | one file per document-state rule, each violating exactly that rule (see `fixtures/invalid/README.md`) |
+| `corpus/*.json` + embedded `odoc-case` blocks | — | the conformance corpus (D-0009): exhaustive expected-findings cases, spliced into the valid fixtures as hash-pinned skeletons (see `corpus/README.md`) |
+| `fixtures/invalid/*.html` | — | CLI presentation anchors only — no longer the conformance surface (see `fixtures/invalid/README.md`) |
 
 Verification results are appended below when fixtures change.
 

@@ -1,0 +1,124 @@
+[
+  {
+    "id": "mfa1b2",
+    "desc": "manifest type is not a defined value",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"styles\": {},\n  \"type\": \"pdf\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R005",
+        "line": 24,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfc3d4",
+    "desc": "forgotten closing quote is plain invalid JSON (R005, not R013)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"styles\": {},\n  \"type\": \"web\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R005",
+        "line": 24,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfe5f6",
+    "desc": "</script> inside a manifest string truncates the island (R013 owns it)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"styles\": {},\n  \"type\": \"web</script>x\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R013",
+        "line": 28,
+        "col": 15
+      }
+    ]
+  },
+  {
+    "id": "mfg7h8",
+    "desc": "raw < in a defined string key is non-canonical serialization",
+    "skeleton": "doc-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"page\": {\n    \"margins\": \"25mm < 30mm\",\n    \"size\": \"a4\"\n  },\n  \"styles\": {},\n  \"type\": \"doc\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R013",
+        "line": 62,
+        "col": 22
+      }
+    ]
+  },
+  {
+    "id": "mfi9j0",
+    "desc": "unknown top-level manifest key under declared v0.1",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"columns\": 2,\n  \"format\": \"opendocs/0.1\",\n  \"styles\": {},\n  \"type\": \"web\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R017",
+        "line": 24,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfk1l2",
+    "desc": "unknown keys at nested schema levels (page.*, styles token)",
+    "skeleton": "doc-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"page\": {\n    \"color\": \"red\",\n    \"margins\": \"25mm\",\n    \"size\": \"a4\"\n  },\n  \"styles\": {\n    \"odoc-lead\": {\n      \"weight\": \"bold\"\n    }\n  },\n  \"type\": \"doc\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R017",
+        "line": 58,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfm3n4",
+    "desc": "newer declared version gets the advisory, not closed-world errors",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.2\",\n  \"futureKey\": 7,\n  \"styles\": {},\n  \"type\": \"web\"\n}\n"
+    },
+    "findings": [
+      {
+        "rule": "UNSUPPORTED_VERSION",
+        "line": 24,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "mfo5p6",
+    "desc": "canonical minimal web manifest (validity)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "manifest",
+      "content": "\n{\n  \"format\": \"opendocs/0.1\",\n  \"styles\": {},\n  \"type\": \"web\"\n}\n"
+    },
+    "findings": []
+  }
+]

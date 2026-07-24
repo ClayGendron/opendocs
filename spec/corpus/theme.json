@@ -1,0 +1,91 @@
+[
+  {
+    "id": "tha1b2",
+    "desc": "bare element selector in the theme zone",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "theme",
+      "content": "\np { color: red }\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R006",
+        "line": 8,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "thc3d4",
+    "desc": "#odoc-contentious only looks content-scoped (S-0002 review false negative)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "theme",
+      "content": "\n#odoc-contentious { color: red }\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R006",
+        "line": 8,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "the5f6",
+    "desc": "trailing @import is seen (S-0002 review false negative)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "theme",
+      "content": "\n:root { --odoc-ink: #111111; }\n@import url(\"https://evil/x.css\");\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R006",
+        "line": 9,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "thg7h8",
+    "desc": "statement at-rule does not mask the next selector",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "theme",
+      "content": "\n@charset \"utf-8\";\np { color: red }\n"
+    },
+    "findings": [
+      {
+        "rule": "ODOC-R006",
+        "line": 8,
+        "col": 1
+      },
+      {
+        "rule": "ODOC-R006",
+        "line": 9,
+        "col": 1
+      }
+    ]
+  },
+  {
+    "id": "thi9j0",
+    "desc": "64 nested @media survive without a crash (S-0002 review crash class)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "theme",
+      "content": "\n@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{@media screen{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n"
+    },
+    "findings": []
+  },
+  {
+    "id": "thk1l2",
+    "desc": "tokens-only theme (validity)",
+    "skeleton": "web-minimal",
+    "splice": {
+      "zone": "theme",
+      "content": "\n:root { --odoc-ink: #111111; }\n"
+    },
+    "findings": []
+  }
+]

@@ -3,7 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minimal opendocs web file</title>
+<title>Valid but unsupported: slide type warns (UNSUPPORTED_TYPE)</title>
+<script id="odoc-runtime" data-odoc-version="0.1.0-stub" data-odoc-hash="sha256-1FTAQ3w5ByZuJ9WDniTTLDdQXEkAo6D/kAY/yRApHQw=">
+/* opendocs runtime stub 0.1.0-stub — format-shape placeholder only.
+   The real doc-type paginator (trimmed Paged.js-derived chunker,
+   MIT banner retained) ships under a later spec; see D-0002. */
+(function () {
+  "use strict";
+  function paginate(content) {
+    /* TODO(paginator spec): chunk #odoc-content into .odoc-page
+       containers driven by the odoc-manifest page geometry.
+       Intentionally a no-op in the stub. */
+  }
+  function boot() {
+    var content = document.getElementById("odoc-content");
+    if (!content) { return; }
+    var snapshot = content.innerHTML;
+    try {
+      paginate(content);
+    } catch (err) {
+      /* Crash-restore guard (D-0002): a pagination failure must
+         never leave a blank page — restore the source content. */
+      content.innerHTML = snapshot;
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
 <style id="odoc-theme">
 :root {
   --odoc-font-body: Georgia, "Times New Roman", serif;
@@ -20,18 +50,26 @@
   max-width: var(--odoc-measure);
   padding: 2rem 1rem;
 }
+@page {
+  margin: 25mm;
+  size: a4;
+}
 </style>
 <script type="application/json" id="odoc-manifest">
 {
   "format": "opendocs/0.1",
+  "page": {
+    "margins": "25mm",
+    "size": "a4"
+  },
   "styles": {},
-  "type": "web"
+  "type": "slide"
 }
 </script>
 <script type="text/llms" id="odoc-agent-prompt">
 # opendocs agent instructions
 format: opendocs/0.1
-type: web
+type: slide
 ## Editing this file
 - Do not hand-edit the HTML. Use the opendocs CLI (the opendocs MCP
   tool runs the same commands).
@@ -61,7 +99,7 @@ raw raw-set validate repair render batch help load-skill
 </head>
 <body>
 <main id="odoc-content">
-<p data-odoc='a7k2mq'>Hello, opendocs. This is the smallest valid web-type file: no runtime zone, a minimal theme, a manifest, an agent prompt, and one content block with a stable id.</p>
+<p data-odoc="a7k2mq">Hello, opendocs. This is the smallest valid doc-type file: the pinned runtime stub above satisfies the format shape (version, hash, crash-restore guard) until the real paginator ships; with JavaScript disabled this paragraph is still exactly what you read.</p>
 </main>
 </body>
 </html>

@@ -5,9 +5,10 @@
 //! vocabulary and a rule can never drift into meaning something else.
 //!
 //! Each rule owns a disjoint slice of the document. That is a hard
-//! requirement, not tidiness: every fixture in `spec/fixtures/invalid/`
-//! violates exactly one rule and a conforming validator must report that
-//! rule and no other. Where two rules could both fire on the same markup
+//! requirement, not tidiness: corpus cases (`spec/corpus/`, D-0009)
+//! assert their expected-findings sets exhaustively, so a rule firing
+//! outside its slice is a test failure, not noise. Where two rules
+//! could both fire on the same markup
 //! (a `<style>` in the content zone is both "not in the whitelist" and
 //! "no style elements"), ownership is assigned once, here, and the other
 //! rule steps aside.
@@ -136,6 +137,12 @@ pub const RULES: &[Rule] = &[
         statement: "A batch must reject any op whose target is nested inside another op's edit/remove/replace target",
         repair: Repair::NotApplicable,
         op_rule: true,
+    },
+    Rule {
+        id: "ODOC-R017",
+        statement: "In a file declaring opendocs/0.1, every manifest key is one §5 defines, at every schema level",
+        repair: Repair::No,
+        op_rule: false,
     },
 ];
 
@@ -680,9 +687,29 @@ impl Findings<'_> {
                 );
             }
             Ok(m) => {
+                // §5/§12 (D-0009): a file declaring a version this tool does
+                // not implement gets the advisory instead of version-scoped
+                // checks — we cannot know that version's key table or schema.
+                if let Some(v) = m.declares_other_version() {
+                    self.warn(
+                        "UNSUPPORTED_VERSION",
+                        zone.span.start,
+                        format!(
+                            "file declares \"{v}\" but this tool implements \"{}\"; \
+                             §5 schema detail and ODOC-R017 checks are suppressed \
+                             for other versions (§12 append-only contract)",
+                            manifest::FORMAT_V01
+                        ),
+                    );
+                    return;
+                }
                 let errs = manifest::schema_errors(&m.value);
                 for e in errs {
                     self.error("ODOC-R005", zone.span.start, e);
+                }
+                // ODOC-R017 (D-0009): closed world for the declared version.
+                for e in manifest::unknown_key_errors(&m.value) {
+                    self.error("ODOC-R017", zone.span.start, e);
                 }
             }
         }

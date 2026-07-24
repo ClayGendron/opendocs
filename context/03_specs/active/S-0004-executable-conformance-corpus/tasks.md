@@ -1,13 +1,28 @@
 # S-0004 tasks
 
-Blocked until: S-0005 lands (see spec.md Sequencing).
+Blocked until: ~~S-0005 lands~~ (landed 2026-07-24).
 
-- [ ] Draft D-0009 (corpus format) per spec.md scope item 1; owner
-      accepts before proceeding
-- [ ] Corpus linter (incl. unspliced-skeleton validation)
-- [ ] Corpus runner with set-equality findings comparison
-- [ ] Rule-coverage meta-test
-- [ ] Author the five S-0002-review regression cases
-- [ ] Migrate/retire existing fixtures per D-0009's call
-- [ ] Wire linter + runner into CI
+- [x] Draft D-0009 (corpus format) per spec.md scope item 1; owner
+      accepts before proceeding — accepted 2026-07-24 (four owner calls
+      via structured Q&A: both placements, splice + full-document,
+      ODOC-R017 as error + UNSUPPORTED_VERSION advisory, JSON with
+      base64 hatch)
+- [x] Corpus linter (incl. unspliced-skeleton validation and the
+      SHA-256 skeleton pins in `spec/corpus/skeletons.json`)
+- [x] Corpus runner with set-equality findings comparison (dumps the
+      composed document on failure) + embedded `odoc-case` scanner
+      over `spec/format-v0.1.md`
+- [x] Rule-coverage meta-test (op rule ODOC-R016 exempt)
+- [x] Author the five S-0002-review regression cases (zones-in-body,
+      rogue script, @import masking, `#odoc-contentious`, deep @media)
+- [x] Migrate/retire existing fixtures per D-0009's call: 34 corpus
+      cases across shell/manifest/theme/content; 10 fixtures retired;
+      5 kept as CLI presentation anchors + new warning anchor
+      (`odoc-warn-unsupported-type.html`); valid fixtures now double
+      as skeletons
+- [x] ODOC-R017 + UNSUPPORTED_VERSION implemented in `opendocs-core`
+      (rode this spec per D-0009 §6, incl. spec §5/§8 edits and the
+      §11→§12 cross-reference fix)
+- [x] Wire linter + runner into CI — they are `cargo test` tests;
+      CI's `cargo test --all-features` runs them
 - [ ] Residue gate + ledger close-out

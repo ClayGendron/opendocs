@@ -87,11 +87,22 @@ impl Manifest {
             .map(|m| m.keys().cloned().collect())
             .unwrap_or_default()
     }
+
+    /// The declared format version when it is well-formed but not v0.1 —
+    /// the `UNSUPPORTED_VERSION` path (§5, §12): this tool cannot know
+    /// another version's schema, so version-scoped checks (ODOC-R017 and
+    /// §5 detail) are suppressed for such files.
+    pub fn declares_other_version(&self) -> Option<&str> {
+        self.format()
+            .filter(|f| is_format_string(f) && *f != FORMAT_V01)
+    }
 }
 
 /// Schema violations, as human-readable messages. Empty means the manifest
-/// conforms to §5. Unknown keys are deliberately not reported: §12's
-/// append-only reader contract requires ignoring them.
+/// conforms to §5. Unknown keys are not this function's job: they are
+/// ODOC-R017's ([`unknown_key_errors`]), applied only to files declaring
+/// v0.1 — §12's append-only reader contract requires ignoring unknown keys
+/// in files declaring newer versions.
 pub fn schema_errors(value: &Value) -> Vec<String> {
     let mut errs = Vec::new();
     let Some(obj) = value.as_object() else {
@@ -151,6 +162,58 @@ pub fn schema_errors(value: &Value) -> Vec<String> {
                     if !v.is_object() {
                         errs.push(format!("style token {name:?} must map to an object"));
                     }
+                }
+            }
+        }
+    }
+
+    errs
+}
+
+/// ODOC-R017 (D-0009): the manifest is closed-world for the version the
+/// file declares. Every level of the §5 schema is covered — top level,
+/// `page.*`, `page.size.*`, and the reserved `{}` values in `styles`.
+/// Callers gate on the declared version; this function assumes v0.1.
+pub fn unknown_key_errors(value: &Value) -> Vec<String> {
+    let mut errs = Vec::new();
+    let Some(obj) = value.as_object() else {
+        return errs; // not-an-object is ODOC-R005's finding
+    };
+
+    for key in obj.keys() {
+        if !matches!(key.as_str(), "format" | "type" | "page" | "styles") {
+            errs.push(format!(
+                "unknown manifest key `{key}` (§5 defines: format, page, styles, type)"
+            ));
+        }
+    }
+
+    if let Some(page) = obj.get("page").and_then(Value::as_object) {
+        for key in page.keys() {
+            if !matches!(key.as_str(), "size" | "margins" | "orientation") {
+                errs.push(format!(
+                    "unknown manifest key `page.{key}` (§5 defines: margins, orientation, size)"
+                ));
+            }
+        }
+        if let Some(size) = page.get("size").and_then(Value::as_object) {
+            for key in size.keys() {
+                if !matches!(key.as_str(), "height" | "width") {
+                    errs.push(format!(
+                        "unknown manifest key `page.size.{key}` (§5 defines: height, width)"
+                    ));
+                }
+            }
+        }
+    }
+
+    if let Some(styles) = obj.get("styles").and_then(Value::as_object) {
+        for (token, v) in styles {
+            if let Some(meta) = v.as_object() {
+                for key in meta.keys() {
+                    errs.push(format!(
+                        "unknown manifest key `styles.{token}.{key}` (the token object is reserved and MUST be empty in v0.1)"
+                    ));
                 }
             }
         }
@@ -351,6 +414,55 @@ mod tests {
     fn unknown_keys_are_ignored_per_the_append_only_reader_contract() {
         let v = json!({"format": "opendocs/0.2", "type": "web", "futureKey": 7});
         assert_eq!(schema_errors(&v), Vec::<String>::new());
+    }
+
+    #[test]
+    fn unknown_keys_are_reported_at_every_schema_level() {
+        let v = json!({
+            "format": "opendocs/0.1",
+            "type": "doc",
+            "pages": {},
+            "page": {
+                "size": {"height": "10in", "width": "8in", "depth": "1in"},
+                "margins": "25mm",
+                "color": "red"
+            },
+            "styles": {"odoc-lead": {"weight": "bold"}}
+        });
+        let errs = unknown_key_errors(&v);
+        assert!(errs.iter().any(|e| e.contains("`pages`")), "{errs:#?}");
+        assert!(errs.iter().any(|e| e.contains("`page.color`")), "{errs:#?}");
+        assert!(
+            errs.iter().any(|e| e.contains("`page.size.depth`")),
+            "{errs:#?}"
+        );
+        assert!(
+            errs.iter().any(|e| e.contains("`styles.odoc-lead.weight`")),
+            "{errs:#?}"
+        );
+        assert_eq!(errs.len(), 4, "{errs:#?}");
+    }
+
+    #[test]
+    fn conforming_manifest_has_no_unknown_keys() {
+        let v = json!({
+            "format": "opendocs/0.1",
+            "page": {"margins": "25mm", "orientation": "portrait", "size": "a4"},
+            "styles": {"odoc-lead": {}},
+            "type": "doc"
+        });
+        assert_eq!(unknown_key_errors(&v), Vec::<String>::new());
+    }
+
+    #[test]
+    fn other_version_detection_requires_a_well_formed_format_string() {
+        let other = Manifest::parse(r#"{"format": "opendocs/0.2", "type": "web"}"#).unwrap();
+        assert_eq!(other.declares_other_version(), Some("opendocs/0.2"));
+        let v01 = Manifest::parse(r#"{"format": "opendocs/0.1", "type": "web"}"#).unwrap();
+        assert_eq!(v01.declares_other_version(), None);
+        // A malformed format string is ODOC-R005's finding, not a version claim.
+        let junk = Manifest::parse(r#"{"format": "odocs/9", "type": "web"}"#).unwrap();
+        assert_eq!(junk.declares_other_version(), None);
     }
 
     #[test]
