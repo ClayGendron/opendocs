@@ -94,16 +94,17 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 
 ## State at last session (2026-07-24, day 1)
 
-Decisions D-0001..D-0008 accepted (D-0006: GFM for `read`; D-0007:
-odoc prefix rename + 2× ratio ceiling, partially superseding
-D-0001/D-0004/D-0005 spellings; D-0008: four CLI contract calls from
-the owner review — D-0009 is reserved for S-0004's corpus format). **S-0001 and S-0002 landed**: `opendocs`
-CLI (outline/read/validate) on a DOM-free byte scanner (D-0010,
-proposed — needs owner accept), hardened by two adversarial passes +
-the correctness fold-in (parse-time depth cap, `fuzz/` harness), 110
-tests green, owner review done (output shapes accepted; four contract
-calls → D-0008). Memos: correctness-engineering prior-art (5 repos),
-two-pass-adversarial-review. Open specs: **S-0005** (od → odoc rename
-— now unblocked, next up), **S-0004** (conformance corpus; first task
-drafts D-0009; blocked on S-0005), S-0003 (context index tooling).
-Desktop-app track still unspecified — see `context/open-questions.md`.
+Decisions D-0001..D-0008, D-0010, D-0011 accepted (D-0007: odoc
+rename + 2× ceiling; D-0008: four CLI contract calls; D-0010: shared
+DOM-free scanner; D-0011: three spec clarifications; **D-0009 is
+reserved** for S-0004's corpus format). **S-0001, S-0002, S-0005
+landed**: `opendocs` CLI (outline/read/validate) on the byte scanner,
+hardened by two adversarial passes + the correctness fold-in
+(parse-time depth cap, `fuzz/` harness); the whole tree now spells
+`odoc` (Appendix A re-measured: web-article 1.51 vs the 2× ceiling;
+stub-runtime hashes re-pinned). 110 tests green. Memos:
+correctness-engineering prior-art (5 repos),
+two-pass-adversarial-review. Open specs: **S-0004** (conformance
+corpus — now unblocked, next up; first task drafts D-0009 for owner
+accept), S-0003 (context index tooling). Desktop-app track still
+unspecified — see `context/open-questions.md`.
