@@ -5,17 +5,22 @@ A spec is a small, scoped development effort — small enough to hand to a
 single developer (human or agent) to complete, and self-contained enough
 to serve as a handoff artifact.
 
-## Naming
+## Naming and layout
 
 ```
-S-NNNN-kebab-case-slug/
+active/S-NNNN-kebab-case-slug/    # open specs — the current work
+archive/S-NNNN-kebab-case-slug/   # landed/abandoned specs — history
 ```
 
 - `S-NNNN` is the spec's stable ID: zero-padded, sequential across all
-  specs, never reused — even after the folder is deleted, the ID lives on
-  in `LOG.md` and in any `Implemented-by:` headers that cite it
+  specs, never reused; `LOG.md` preserves the number space and any
+  `Implemented-by:` headers cite it
 - Slug is git-branch-friendly; the feature branch (when one exists) is
   named `S-NNNN-slug` as well
+- **`archive/` is historical record, never current guidance.** The iron
+  rule applies: a landed spec's content has either flowed backward into
+  decisions/research or landed as code and normative documents (e.g.
+  `spec/`); read those, not the archived folder.
 
 ## Contents
 
@@ -52,22 +57,25 @@ it goes to `../01_research/` as a dated memo, and the spec links to it.
 A small fix can live as `spec.md` alone. The folder groups artifacts, it
 doesn't require them.
 
-## Lifecycle — specs are ephemeral
+## Lifecycle
 
 1. A spec is born from a decision (or directly from the roadmap for small
-   work); its `Decisions:` header cites the D-records it stands on
+   work) into `active/`; its `Decisions:` header cites the D-records it
+   stands on
 2. Draft `spec.md` with `[NEEDS CLARIFICATION]` markers; review until
    markers are resolved and acceptance criteria are testable
 3. Write `plan.md` against the spec, following `../04_code/`; generate
    `tasks.md` from the plan
 4. Execute; update plan/spec if reality disagrees
-5. On landing (or abandonment), run the **residue gate** below, then
-   delete the folder. Git history is the archive.
+5. On landing (or abandonment), run the **residue gate** below, set
+   `Status: landed` (or `abandoned`) in `spec.md`, then `git mv` the
+   folder to `archive/`.
 
-## The residue gate — deletion is earned, not free
+## The residue gate — archival is earned, not free
 
-Nobody extracts residue voluntarily at spec #900, so it is a gate: the
-commit/PR that deletes a spec folder MUST:
+Retiring a spec must not silently retire what it learned. Nobody
+extracts residue voluntarily at spec #900, so it is a gate: the
+commit/PR that moves a spec folder to `archive/` MUST:
 
 1. **Update `Implemented-by:`** on every decision listed in the spec's
    `Decisions:` header (this is how implementation status stays true)
@@ -77,7 +85,7 @@ commit/PR that deletes a spec folder MUST:
    ledger line and commit message
 3. **Append one line to `LOG.md`** (see below)
 
-A spec-folder deletion that does none of these is an incomplete change.
+A spec-folder archival that does none of these is an incomplete change.
 (A CI check enforcing this is planned tooling.)
 
 ## LOG.md — the append-only spec ledger
@@ -89,8 +97,9 @@ closes:
 S-NNNN | title | opened YYYY-MM-DD | landed/abandoned YYYY-MM-DD | landing PR/commit | residue → D-NNNN / memo / none
 ```
 
-The ledger is what makes deletion safe at scale: it preserves the number
-space, answers "was there ever a spec about X?" in one file read (for
-humans and agents alike), and gives archaeologists the commit to start
-from in git history. ~1000 specs is still one readable, greppable file.
-Append-only: never rewrite existing lines except to fill in a close-out.
+The ledger is what keeps the spec space navigable at scale: it
+preserves the number space, answers "was there ever a spec about X?" in
+one file read (for humans and agents alike) without scanning
+`archive/`, and points at the landing commit. ~1000 specs is still one
+readable, greppable file. Append-only: never rewrite existing lines
+except to fill in a close-out.

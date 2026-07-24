@@ -7,9 +7,6 @@ answers).
 
 ## Blocking open specs
 
-- `data-od` ID length (4 vs 6 chars base-36) and collision-on-insert
-  policy — blocks S-0001 execution (`[NEEDS CLARIFICATION]` in its
-  spec.md)
 - Markdown dialect for `read` — CommonMark vs GFM (tables matter once
   sheets exist) — blocks S-0002's `read` verb
 
@@ -25,7 +22,9 @@ answers).
   scope; needed before Phase 2/3.
 - D-0004 benchmark spike: real docx-vs-opendocs pairs (bytes + tokens,
   incl. the proposal's markdown-read ≥3×-cheaper tripwire). Must run
-  before size positioning is published anywhere public.
+  before size positioning is published anywhere public. Early data
+  point from S-0001: list-heavy prose fixture measures a 1.48 markup
+  ratio — 2% under the 1.5× ceiling (spec/format-v0.1.md Appendix A).
 - Webview divergence audit (WebView2/WKWebView/WebKitGTK + browsers) —
   needs rendered documents, so it follows S-0001 fixtures + a runtime.
 - Sheets JSON-island performance spike (10k+ rows virtualized in a

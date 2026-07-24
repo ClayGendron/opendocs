@@ -9,7 +9,7 @@ Summary: Budgets, not promises — fixed overhead ≤100 KB for doc-type files (
 Informed-by: ../01_research/2026-07-24-pagedjs-runtime-viability.md, ../01_research/2026-07-24-tiddlywiki-lessons.md, ../01_research/2026-07-24-opendocs-proposal.md
 Supersedes:
 Superseded-by:
-Implemented-by:
+Implemented-by: ../../spec/format-v0.1.md (S-0001; §11 measurement contract + Appendix A first measurements — benchmark spike still pending)
 
 ## Context
 

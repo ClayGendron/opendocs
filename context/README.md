@@ -37,19 +37,21 @@ The directory names matter less than the flow contract between them:
 - **`02_decision/`** — append-only decision records. Each cites the
   research it stands on and names what it supersedes. Where "we studied X"
   becomes "we will do Y."
-- **`03_specs/`** — **ephemeral by design.** Born from decisions, small
-  enough for one developer (human or agent), self-contained enough to hand
-  off. When a spec lands, its durable residue flows *backward* — decisions
-  made during implementation → `02_decision/`, research done along the way
-  → `01_research/` — and then the spec is deleted. Git history is the
-  archive.
+- **`03_specs/`** — working documents, not durable memory. Born from
+  decisions, small enough for one developer (human or agent),
+  self-contained enough to hand off. Open specs live in `active/`. When
+  a spec lands, its durable residue flows *backward* — decisions made
+  during implementation → `02_decision/`, research done along the way
+  → `01_research/` — and then the folder moves to `archive/`, which is
+  historical record only, never current guidance.
 - **`04_code/`** — versioned, rarely changed, and the directory the other
   three must obey when work turns into code. Holds how to make strong
   contributions, how to conduct code reviews, and how we evaluate our code.
 
-The backward-flow rule is the key design point: it is what makes specs
-safely deletable and keeps `02_decision/` and `01_research/` as the
-permanent memory.
+The backward-flow rule is the key design point: it is what lets specs
+retire without taking knowledge with them, and keeps `02_decision/` and
+`01_research/` as the permanent memory — an archived spec is never the
+place to learn the current position.
 
 ## Clarification over guessing
 
@@ -100,7 +102,7 @@ document cannot be mistaken for the current position.
   with a status change + pointer instead of deleting them.
 - **CI checks, in priority order** (to be built; the contract holds
   regardless): header-schema lint incl. bidirectional supersession links,
-  index regeneration fail-if-dirty, internal link check, spec-deletion
+  index regeneration fail-if-dirty, internal link check, spec-archival
   residue gate. See `04_code/context-maintenance.md` (planned) for the
   procedures.
 

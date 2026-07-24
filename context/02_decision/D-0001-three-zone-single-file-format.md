@@ -9,7 +9,7 @@ Summary: opendocs files are single .html files with four ordered zones (runtime,
 Informed-by: ../01_research/2026-07-24-opendocs-proposal.md, ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-tiddlywiki-lessons.md
 Supersedes:
 Superseded-by:
-Implemented-by:
+Implemented-by: ../../spec/format-v0.1.md (S-0001; ID length/collision refined by D-0005)
 
 ## Context
 

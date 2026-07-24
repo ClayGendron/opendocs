@@ -2,7 +2,7 @@
 
 Title: Format spec v0.1 and reference fixtures
 ID: S-0001
-Status: open
+Status: landed
 Date: 2026-07-24
 Owner: Clay Gendron
 Summary: Write the normative opendocs format specification from D-0001/D-0002 and hand-author reference files (web + doc types) that double as the first test fixtures.
@@ -55,8 +55,11 @@ contract made concrete: S-0002's read verbs run against them.
 - Each invalid fixture violates exactly one named rule
 - A reader who has only `spec/format-v0.1.md` can hand-author a valid
   web-type file
-- [NEEDS CLARIFICATION: data-od ID length — 4 chars base-36 (~1.7M ids)
-  or 6 chars? Collision policy on insert must be specified either way]
+- Resolved 2026-07-24 (owner): `data-od` IDs are fixed 6-char lowercase
+  base-36, randomly minted by the CLI with re-roll against the
+  document's ID set. Rationale: cross-branch/cross-document independent
+  generation at 4 chars gives ~0.6% duplicate odds per 100-block merge;
+  6 chars (36^6 ≈ 2.2B) makes it negligible for +2 bytes/block.
 
 ## Out of scope
 

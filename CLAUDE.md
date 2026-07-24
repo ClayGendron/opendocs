@@ -42,8 +42,9 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
     fresh machine)
   - `01_research/` — dated memos (proposal + seven studies so far)
   - `02_decision/` — D-NNNN records, append-only once accepted
-  - `03_specs/` — S-NNNN work packages, ephemeral; `LOG.md` is the
-    permanent ledger
+  - `03_specs/` — S-NNNN work packages: open ones in `active/`,
+    landed/abandoned ones in `archive/` (historical record only);
+    `LOG.md` is the permanent ledger
   - `04_code/` — contribution/review/quality standards (mostly TBD)
   - `open-questions.md` — parked unknowns and undecided calls
 - `spec/` — (created by S-0001) normative format spec + fixtures
@@ -57,17 +58,20 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   supersession (bidirectional, same commit).
 - **Never treat a superseded/obsolete document as current.**
 - Mark uncertainty `[NEEDS CLARIFICATION: …]` — never silently guess.
-- Specs are deleted when they land, but only after the residue gate in
-  `context/03_specs/README.md` (backward-flow of durable knowledge,
-  `Implemented-by:` updates, ledger close-out).
+- Specs move to `context/03_specs/archive/` when they land, but only
+  after the residue gate in `context/03_specs/README.md` (backward-flow
+  of durable knowledge, `Implemented-by:` updates, ledger close-out).
+  Archived specs are never current guidance.
 - Commit only when Clay asks. Keep prior-art clones read-only.
 
-## State at last session (2026-07-24, day 0)
+## State at last session (2026-07-24, day 1)
 
-Format/CLI decisions D-0001..D-0004 accepted. Specs open:
-**S-0001** (format spec + fixtures — start here; blocks S-0002),
-**S-0002** (CLI skeleton + read verbs), **S-0003** (context index
-tooling). Two `[NEEDS CLARIFICATION]` markers await the owner:
-`data-od` ID length/collision policy, and `read`'s markdown dialect.
-The desktop-app track is committed but not yet specified — see
-`context/open-questions.md`.
+Decisions D-0001..D-0005 accepted (D-0005: 6-char data-od IDs,
+mint-with-re-roll). **S-0001 landed**: `spec/format-v0.1.md` is
+normative (rules OD-R001..R016) with 3 valid + 15 invalid fixtures
+under `spec/fixtures/`; verification results in its Appendix A — note
+the markup ratio measured 1.48 against the 1.5× ceiling. Specs open:
+**S-0002** (CLI skeleton + read verbs — now unblocked except `read`'s
+markdown dialect, still `[NEEDS CLARIFICATION]`), **S-0003** (context
+index tooling). The desktop-app track is committed but not yet
+specified — see `context/open-questions.md`.
