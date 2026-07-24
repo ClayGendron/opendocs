@@ -103,3 +103,9 @@ one file read (for humans and agents alike) without scanning
 `archive/`, and points at the landing commit. ~1000 specs is still one
 readable, greppable file. Append-only: never rewrite existing lines
 except to fill in a close-out.
+
+The landing-commit field is filled in an immediate follow-up commit
+(a commit cannot know its own hash); write `commit TBD` in the landing
+commit and replace it right after. This is the one sanctioned edit to
+an existing ledger line. (First exercised at S-0001: affb6c8, filled by
+its successor commit.)

@@ -34,6 +34,13 @@ answers).
 
 ## Parked ideas
 
+- Fixture regeneration: `spec/fixtures/` is hand-authored (accepted
+  trade-off at S-0001 landing), and the agent-prompt block is
+  duplicated near-verbatim across the valid fixtures — a drift risk
+  once the template evolves. When S-0002+ ships `new`/`repair`,
+  regenerate fixtures from tooling and diff against the hand-authored
+  versions.
+
 - `dump` and `convert` verbs (recorded in D-0003 as later additions)
 - Machine-readable index export (CSV/JSON per Oxide) once INDEX.md
   tooling (S-0003) lands

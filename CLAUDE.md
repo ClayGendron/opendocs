@@ -52,6 +52,20 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 
 ## Working rules
 
+- **No external session memory.** Do not read from or write to the
+  Claude memory directory (`~/.claude/projects/...`) or any store
+  outside this repo. Everything worth remembering lives in the repo:
+  project state in this file's "State at last session" section,
+  durable knowledge in `context/`, parked unknowns in
+  `context/open-questions.md`. If it isn't in the repo, it didn't
+  happen. Update those files instead of memory — they are versioned,
+  reviewable, and shared with every contributor, human or agent.
+- Working with Clay: challenge assumptions with real numbers (that is
+  how "50% smaller than docx" was correctly killed in D-0004); when
+  asked for input, voice an opinion from a user's perspective; on
+  naming and product calls, offer options with a recommendation —
+  Clay decides.
+
 - Code is a build artifact of `context/`. Substantive choices need a
   decision record citing research memos; drafts are `Status: proposed`
   until the owner accepts them; accepted records change only by
