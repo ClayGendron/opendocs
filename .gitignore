@@ -26,3 +26,6 @@ node_modules/
 /desktop/src-tauri/icons/android/
 /desktop/src-tauri/icons/Square*
 /desktop/src-tauri/icons/StoreLogo.png
+
+/.venv/
+/opendocs-demo/

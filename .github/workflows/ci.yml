@@ -32,9 +32,7 @@ jobs:
       - name: Test
         run: cargo test --all-features
 
-      # Compile-check only — the lol-html / serde_json pattern: fuzzing
-      # itself is a developer-run tool (see fuzz/README.md), but the
-      # harness must never bit-rot against the current API.
+      # Keep a stable API check independent of the nightly smoke job.
       - name: Fuzz harness compiles
         run: cargo check --manifest-path fuzz/Cargo.toml
 
@@ -54,6 +52,29 @@ jobs:
           "$RUNNER_TEMP/client/bin/pip" install mcp==1.26.0
           cargo build --locked -p opendocs-cli
           "$RUNNER_TEMP/client/bin/python" scripts/mcp_contract.py target/debug/opendocs
+
+      - name: First report and standalone browser
+        run: |
+          "$RUNNER_TEMP/client/bin/python" scripts/demo.py --binary target/debug/opendocs --no-open --require-capture
+          google-chrome --headless --no-first-run --dump-dom "file://$PWD/opendocs-demo/report.html" > "$RUNNER_TEMP/dom"
+          grep -F 'We counted 21 nesting pairs' "$RUNNER_TEMP/dom"
+
+  fuzz:
+    name: Fuzz smoke
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install nightly --profile minimal
+      - uses: taiki-e/install-action@cargo-fuzz
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz -> target
+      - name: Run each target on seeds and fixtures
+        run: |
+          for target in fuzz_scan fuzz_validate fuzz_read; do
+            mkdir -p "fuzz/corpus/$target"
+            cargo +nightly fuzz run "$target" "fuzz/corpus/$target" fuzz/seeds spec/fixtures -- -runs=256 -seed=12 -dict=fuzz/odoc.dict
+          done
 
   browsers:
     name: Readability, pinned runtime and line breaks
