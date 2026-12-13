@@ -3,6 +3,7 @@ pub mod session;
 mod ui;
 
 use crate::session::Session;
+use std::io::{self, Write};
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
@@ -21,7 +22,8 @@ fn run() -> Result<(), String> {
         [flag, path] if flag == "--inspect" => {
             let editor = Session::open(path)?;
             let first = editor.current();
-            println!(
+            let result = writeln!(
+                io::stdout().lock(),
                 "{}\t{}\t{}\t{}\t{}",
                 editor.kind,
                 editor.items.len(),
@@ -29,7 +31,11 @@ fn run() -> Result<(), String> {
                 first.label,
                 editor.title
             );
-            Ok(())
+            match result {
+                Ok(()) => Ok(()),
+                Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+                Err(error) => Err(error.to_string()),
+            }
         }
         #[cfg(feature = "desktop")]
         [path] if !path.starts_with("--") => ui::open(Session::open(path)?),

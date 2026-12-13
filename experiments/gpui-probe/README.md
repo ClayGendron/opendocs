@@ -52,7 +52,7 @@ A conflict preserves the draft. Copy it with Ctrl+C before discarding
 and reopening the changed file.
 
 The outline exposes plain text leaves and populated cells, plus A1 and B1
-on every tab. It omits rich text, ambiguous character references and images.
+on every tab. It omits rich text, numeric or ambiguous references and images.
 It does not execute the HTML runtime, render a paginated preview, present slides or draw a spreadsheet
 grid. Input is a keyboard probe without cursor placement, IME composition
 or undo. Load, save, validation and recalculation run synchronously.

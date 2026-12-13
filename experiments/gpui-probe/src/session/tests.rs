@@ -131,11 +131,10 @@ fn sparse_sheet_selection_uses_tab_identity_beyond_html_preview() {
 
 #[test]
 fn rich_text_is_excluded_from_plain_edits() {
-    assert_eq!(
-        plain_text("A &amp; B &#x3c; C").as_deref(),
-        Some("A & B < C")
-    );
-    assert_eq!(plain_text("A &copy; B"), None);
+    assert_eq!(plain_text("A &amp; B &lt; C").as_deref(), Some("A & B < C"));
+    for entity in ["&#128;", "&#x+41;", "&#0;", "&#x3c;", "&copy;"] {
+        assert_eq!(plain_text(entity), None);
+    }
     assert_eq!(plain_text("&copy &amp;"), None);
     assert_eq!(plain_text("&amp;copy;").as_deref(), Some("&copy;"));
     let (_dir, path) = sample(web());
@@ -145,4 +144,52 @@ fn rich_text_is_excluded_from_plain_edits() {
     let doc = Document::parse(source);
     mutation::check(&doc).unwrap();
     assert!(items(&doc).unwrap().is_empty());
+}
+
+#[test]
+fn selecting_another_block_updates_only_that_id() {
+    let (_dir, path) = sample(web());
+    let first = Session::open(&path).unwrap().current().id.clone();
+    apply(
+        &path,
+        Change::Batch(vec![Op::Insert {
+            before: None,
+            after: Some(first.clone()),
+            tag: "p".into(),
+            text: "Original".into(),
+        }]),
+    );
+    let mut session = Session::open(&path).unwrap();
+    session.select(1).unwrap();
+    let second = session.current().id.clone();
+    session.draft = "Revised".into();
+    session.save().unwrap();
+    assert_eq!(session.current().id, second);
+    let reopened = Session::open(&path).unwrap();
+    assert_eq!(reopened.items.len(), 2);
+    assert_eq!(reopened.items[0].id, first);
+    assert_eq!(reopened.items[0].text, "First");
+    assert_eq!(reopened.items[1].id, second);
+    assert_eq!(reopened.items[1].text, "Revised");
+}
+
+#[test]
+fn adjacent_text_tokens_keep_comparisons_editable() {
+    let (_dir, path) = sample(web());
+    let input = fs::read_to_string(&path).unwrap();
+    for text in ["Temperature < 10 degrees", "Temperature &lt; 10 degrees"] {
+        fs::write(
+            &path,
+            input.replace(">First</h1>", &format!(">{text}</h1>")),
+        )
+        .unwrap();
+        let mut session = Session::open(&path).unwrap();
+        assert_eq!(session.draft, "Temperature < 10 degrees");
+        session.draft.push_str(" Celsius");
+        session.save().unwrap();
+        assert_eq!(
+            Session::open(&path).unwrap().draft,
+            "Temperature < 10 degrees Celsius"
+        );
+    }
 }

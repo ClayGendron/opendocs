@@ -30,8 +30,13 @@ def package(tmp, binary):
         "Maintainer: opendocs contributors\n"
         "Description: Temporary package for measuring the native experiment\n"
     )
+    # Keep the package layout independent of the caller's umask.
+    for path in [stage, stage / "DEBIAN", stage / "usr", stage / dest.parent, stage / dest]:
+        path.chmod(0o755)
+    (stage / "DEBIAN/control").chmod(0o644)
     deb = tmp / "probe.deb"
-    run("env", "SOURCE_DATE_EPOCH=1", "dpkg-deb", "--root-owner-group", "-Zxz", "-z9", "--build", stage, deb)
+    run("env", "SOURCE_DATE_EPOCH=1", "dpkg-deb", "--root-owner-group",
+        "-Zxz", "-z9", "--build", stage, deb)
     size = deb.stat().st_size
     print(f"ELF {binary.stat().st_size:,} bytes, DEB {size:,} bytes, "
           f"delta from cap {size - 5_000_000:+,} bytes", flush=True)
@@ -86,20 +91,35 @@ def replace(value):
     key("ctrl+s")
 
 
+def blocks(file):
+    return json.loads(run(CLI, "--json", "outline", file))["data"]["blocks"]
+
+
 def test_windows(binary, tmp, capture):
     for name in ["fixtures/web-minimal", "fixtures/doc-minimal", "examples/estuary-slides"]:
         file = tmp / (Path(name).name + ".html")
         shutil.copyfile(ROOT / "spec" / (name + ".html"), file)
-        initial = run(binary, "--inspect", file).split(b"\t")
+        expected = blocks(file)
+        target = expected[0]["children"][1] if name.endswith("slides") else expected[0]
+        target["text"] = "field observations"
         with window(binary, file) as win:
             if capture and name.endswith("slides"):
                 with capture.open("xb") as out:
                     out.write(run("import", "-silent", "-window", win, "png:-"))
+            if name.endswith("slides"):
+                before = file.read_bytes()
+                key("x", "ctrl+q")
+                time.sleep(0.25)
+                focus = run("xdotool", "getwindowfocus").strip()
+                if file.read_bytes() != before or focus != win.encode():
+                    raise RuntimeError("Quit wrote or closed an unsaved draft")
+                key("Escape", "Down")
             replace("field observations")
             wait_for(lambda: b">field observations<" in file.read_bytes(), "text save")
         run(CLI, "validate", file)
-        if run(binary, "--inspect", file).split(b"\t")[:4] != initial[:4]:
-            raise RuntimeError(f"Selection changed in {name}")
+        run(binary, "--inspect", file)
+        if blocks(file) != expected:
+            raise RuntimeError(f"Wrong edit or changed identity in {name}")
 
     book = tmp / "book.html"
     run(CLI, "create", book, "--type", "sheet", "--title", "Book")
@@ -137,6 +157,11 @@ def test_windows(binary, tmp, capture):
     print("Jump, edit and recalculate in a 20,000-cell sheet passed")
 
 
+def private_display():
+    capture = Path(sys.argv[3]) if sys.argv[3] else None
+    test_windows(Path(sys.argv[1]), Path(sys.argv[2]), capture)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=HERE / "target/release/opendocs-gpui")
@@ -147,8 +172,6 @@ if __name__ == "__main__":
         # Always send keys in a private X server. Never use the caller's display.
         cmd = ["xvfb-run", "-a", "-s", "-screen 0 1440x1000x24 -nolisten tcp",
                "dbus-run-session", "--", "env", "-u", "WAYLAND_DISPLAY",
-               sys.executable, "-c", "import sys; from pathlib import Path; from measure import test_windows; "
-               "test_windows(Path(sys.argv[1]), Path(sys.argv[2]), "
-               "Path(sys.argv[3]) if sys.argv[3] else None)",
+               sys.executable, "-c", "import measure; measure.private_display()",
                payload, folder, args.capture.resolve() if args.capture else ""]
         sp.run(cmd, cwd=HERE, check=True, timeout=180)

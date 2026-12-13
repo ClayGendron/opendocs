@@ -41,7 +41,12 @@ fn row_order(key: &str) -> (usize, &str, usize, &str) {
 fn plain_text(raw: &str) -> Option<String> {
     for (start, _) in raw.match_indices('&') {
         let tail = &raw[start + 1..];
-        if tail.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '#') {
+        // HTML remaps some numeric references (e.g. &#128; to €).
+        // Keep this probe conservative until core has a lossless text projection.
+        if tail.starts_with('#') {
+            return None;
+        }
+        if tail.starts_with(|c: char| c.is_ascii_alphanumeric()) {
             let end = tail.find(';')?;
             let reference = &raw[start..start + end + 2];
             if reference[1..].contains('&') || decode_entities(reference) == reference {
@@ -72,19 +77,19 @@ fn items(doc: &Document) -> Result<Vec<Item>, String> {
             }
         }
     } else {
-        for block in doc.blocks.iter().filter(|b| b.editable_text()) {
+        'blocks: for block in doc.blocks.iter().filter(|b| b.editable_text()) {
             let Some(id) = &block.id else { continue };
             // Op::Edit replaces the entire inner HTML. Skip rich text, comments
             // and other structures rather than silently flattening them.
-            let text = match &doc.tokens[block.inner_tokens.clone()] {
-                [] => String::new(),
-                [Token::Text { span }] => {
-                    let Some(plain) = plain_text(span.slice(&doc.src)) else {
-                        continue;
-                    };
-                    plain
-                }
-                _ => continue,
+            let mut raw = String::new();
+            for token in &doc.tokens[block.inner_tokens.clone()] {
+                let Token::Text { span } = token else {
+                    continue 'blocks;
+                };
+                raw.push_str(span.slice(&doc.src));
+            }
+            let Some(text) = plain_text(&raw) else {
+                continue;
             };
             items.push(Item {
                 id: id.clone(),
