@@ -5,6 +5,16 @@
   let selected=$derived(doc?.blocks.find(b=>b.id===id));
   let dirty=$derived(Boolean(selected && selected.text!==draft));
 
+  // Let the native HTML engine resolve named references once. Only
+  // scanner text enters this detached field. Literal tags stay text.
+  function decode(view){
+    const field=document.createElement('textarea');
+    for(const block of view.blocks){
+      field.innerHTML=block.encoded.replaceAll('<','&lt;');
+      block.text=field.value;
+    }
+    return view;
+  }
   function select(block){
     if (dirty || pending) return;
     id=block.id; draft=block.text; error='';
@@ -14,7 +24,7 @@
     pending=true; error='';
     try{
       const result=await invoke('open_document');
-      if(result){doc=result; id=doc.blocks[0]?.id??'';draft=doc.blocks[0]?.text??'';}
+      if(result){doc=decode(result); id=doc.blocks[0]?.id??'';draft=doc.blocks[0]?.text??'';}
     }catch(e){error=String(e)}
     finally{pending=false}
   }
@@ -22,7 +32,7 @@
     if(!dirty || pending) return;
     pending=true; error='';
     try{
-      doc=await invoke('save_document',{id,text:draft});
+      doc=decode(await invoke('save_document',{id,text:draft}));
       draft=doc.blocks.find(b=>b.id===id).text;
     }catch(e){error=String(e)}
     finally{pending=false}

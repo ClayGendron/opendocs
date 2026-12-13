@@ -11,20 +11,25 @@ try{
   for(const kind of ['web','doc']){
     const page=await browser.newPage({viewport:{width:1220,height:840}});
     page.setDefaultTimeout(4000);
-    const html=read('spec/fixtures/'+kind+'-minimal.html','utf8');
+    const encoded='Caf&eacute; &mdash; 21';
+    const spacer='<div style="height:1700px"></div>';
+    const html=read('spec/fixtures/'+kind+'-minimal.html','utf8').replace('</main>',
+      spacer+'<p data-odoc="b12345">'+encoded+'</p></main>');
     const [,id,text]=html.match(/<p data-odoc="(\w+)">([^<]+)<\/p>/);
     await page.addInitScript(doc=>{
       let conflict=true;
       window.__TAURI_INTERNALS__={async invoke(command,args){
         if(command==='open_document')return structuredClone(doc);
-        const block=doc.blocks[0];
+        const block=doc.blocks[1];
         if(command!=='save_document'||args.id!==block.id)throw Error(command);
         if(conflict){conflict=false;throw Error('Document changed')}
-        doc.html=doc.html.replace(block.text,args.text);
-        block.text=args.text;
+        doc.html=doc.html.replace(block.encoded,args.text)
+          .replace('</head>','<script data-selection="'+args.id+'">'+doc.focus+'</script></head>');
+        block.encoded=args.text;
         return structuredClone(doc);
       }};
-    },{name:kind+'.html',kind,html,blocks:[{id,tag:'p',text}]});
+    },{name:kind+'.html',kind,html,focus:read('crates/opendocs-core/src/focus.js','utf8'),
+      blocks:[{id,tag:'p',encoded:text},{id:'b12345',tag:'p',encoded}]});
     await page.goto(server.resolvedUrls.local[0]);
     await page.keyboard.press('Control+o');
     const edit=page.locator('textarea');
@@ -33,19 +38,24 @@ try{
     assert.equal(await page.locator('iframe').getAttribute('sandbox'),'allow-scripts');
     const block=page.frameLocator('iframe').locator('[data-odoc="'+id+'"]');
     assert.equal(await block.innerText(),text);
+    await page.locator('nav button').nth(1).click();
+    assert.equal(await edit.inputValue(),'Café — 21');
     await edit.fill('Draft');
-    assert(await page.locator('nav button').isDisabled());
+    assert(await page.locator('nav button').first().isDisabled());
     await page.getByText('Discard edit').click();
-    assert.equal(await edit.inputValue(),text);
-    await edit.fill('Updated paragraph');
+    assert.equal(await edit.inputValue(),'Café — 21');
+    await edit.fill('Café — 22');
     await page.keyboard.press('Control+s');
     await page.getByText(/Document changed/).waitFor();
-    assert.equal(await edit.inputValue(),'Updated paragraph');
+    assert.equal(await edit.inputValue(),'Café — 22');
     assert.equal(await block.innerText(),text);
     await page.keyboard.press('Meta+s');
     await page.getByText('Saved · '+kind).waitFor();
-    await page.frameLocator('iframe').getByText('Updated paragraph').waitFor();
-    assert.equal(await block.innerText(),'Updated paragraph');
+    await page.frameLocator('iframe').getByText('Café — 22').waitFor();
+    assert.equal(await block.innerText(),text);
+    const saved=page.frameLocator('iframe').locator('[data-odoc="b12345"]');
+    await saved.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert(await saved.evaluate(el=>el.getBoundingClientRect().top<innerHeight && scrollY>0));
     await page.close();
   }
   console.log('Desktop web and doc keyboard, conflict, discard and preview passed');

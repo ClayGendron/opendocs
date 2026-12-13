@@ -241,7 +241,21 @@ fn is_help(e: &clap::Error) -> bool {
 /// command schema handles joined values and flags before the operand.
 fn filter_usage() -> bool {
     use clap::CommandFactory;
-    let Ok(parsed) = Cli::command().ignore_errors(true).try_get_matches() else {
+    // A malformed timeout or enum can stop clap before the file. Only
+    // for routing an already-rejected command, accept raw option values.
+    let relax = |arg: clap::Arg| {
+        if arg.get_action().takes_values() {
+            arg.value_parser(clap::builder::StringValueParser::new())
+        } else {
+            arg
+        }
+    };
+    let Ok(parsed) = Cli::command()
+        .mut_args(relax)
+        .mut_subcommands(|c| c.mut_args(relax))
+        .ignore_errors(true)
+        .try_get_matches()
+    else {
         return false;
     };
     let Some((_, args)) = parsed.subcommand() else {

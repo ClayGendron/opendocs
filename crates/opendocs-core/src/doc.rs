@@ -144,6 +144,16 @@ pub struct Block {
     pub span: Span,
 }
 
+impl Block {
+    /// Desktop selection and text mutation must agree about which blocks
+    /// can be replaced without removing structure or child identities.
+    pub fn editable_text(&self) -> bool {
+        self.children.is_empty()
+            && !is_void(&self.tag)
+            && !matches!(self.tag.as_str(), "ul" | "ol" | "figure" | "blockquote")
+    }
+}
+
 /// A place where the source relies on HTML's implied-close rules, or
 /// otherwise fails to nest explicitly. ODOC-R010's evidence.
 #[derive(Debug, Clone)]

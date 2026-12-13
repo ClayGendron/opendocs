@@ -6,7 +6,6 @@ use crate::{
     doc::{Block, ZoneKind},
     manifest::FORMAT_V01,
     output::{CliError, Warning},
-    scan::is_void,
     validate::{is_valid_id, validate},
 };
 use lol_html::{RewriteStrSettings, element, html_content::ContentType, rewrite_str};
@@ -322,10 +321,7 @@ fn apply(doc: &Document, op: Op, used: &mut HashSet<String>) -> Result<(String, 
     match op {
         Op::Edit { id, text } => {
             let b = block(doc, &id)?;
-            if !b.children.is_empty()
-                || is_void(&b.tag)
-                || matches!(b.tag.as_str(), "ul" | "ol" | "figure" | "blockquote")
-            {
+            if !b.editable_text() {
                 return Err(CliError::new(
                     "NOT_TEXT",
                     "edit a leaf text block to preserve child ids",

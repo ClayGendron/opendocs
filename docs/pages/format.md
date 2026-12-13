@@ -5,7 +5,7 @@ An opendocs file is UTF-8 HTML. A browser can display the content directly. Edit
 ## Four zones in order
 
 1. **Runtime** — the pinned pagination script for doc files. A web file omits it.
-2. **Theme and manifest** — CSS tokens followed by JSON describing the format, type, title, registered styles and optional page settings.
+2. **Theme and manifest** — CSS tokens followed by JSON describing the format, type, registered styles and optional page settings. The document title lives in the HTML head.
 3. **Agent prompt** — non-executing `text/llms` instructions about safe edits and verification.
 4. **Content** — a single semantic `main` in the body. Headings, paragraphs and lists here are the actual document.
 
@@ -25,7 +25,7 @@ Each block carries a unique six-character ID drawn from lowercase letters and di
 
 ## Writing a compatible file
 
-Start with `opendocs create`. Keep tags explicit, quote attributes with double quotes, escape literal text and encode less-than signs in JSON as `\u003c`. Register style tokens in the manifest and define their CSS in the theme. Keep media inline and provide alternative text. Changing runtime bytes breaks the pin.
+Start with `opendocs create`. Keep tags explicit, quote attributes with double quotes, escape literal text and encode less-than signs in JSON as `\u003C`. Register style tokens in the manifest and define their CSS in the theme. Keep media inline and provide alternative text. Changing runtime bytes breaks the pin.
 
 The scanner records byte spans before a write. A targeted mutation can preserve the rest of the file, including whitespace. The validator checks source structure, which may expose errors that a browser silently corrects.
 

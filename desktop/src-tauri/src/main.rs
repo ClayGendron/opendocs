@@ -1,11 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
 use opendocs_core::{
     Document,
     mutation::{Change, Op, Options, save},
     preview,
-    scan::{Token, decode_entities},
+    scan::Token,
 };
 use serde::Serialize;
 use std::{fs, sync::Mutex};
@@ -27,7 +26,7 @@ struct View {
 struct Leaf {
     id: String,
     tag: String,
-    text: String,
+    encoded: String,
     formatted: bool,
 }
 
@@ -36,36 +35,20 @@ impl OpenFile {
         let source = fs::read_to_string(&path).map_err(|e| e.to_string())?;
         Ok(Self { source, path })
     }
-    fn view(&self) -> Result<View, String> {
+    fn view(&self, selected: Option<&str>) -> Result<View, String> {
         let doc = Document::parse(self.source.clone());
-        let mut html = preview::html(&doc).map_err(|e| e.to_string())?;
-        let font = STANDARD.encode(include_bytes!("../fonts/body.woff2"));
-        let face = format!(
-            "<style>@font-face{{font-family:'Source Sans 3';src:url(data:font/woff2;base64,{font});font-weight:200 900}}</style>"
-        );
-        let at = doc
-            .zone(opendocs_core::doc::ZoneKind::Theme)
-            .ok_or("missing theme")?;
-        // Use a scanner boundary, adjusted only by the preview policy.
-        html.insert_str(at.span.start + html.len() - doc.src.len(), &face);
+        let html = preview::editor(&doc, selected, include_bytes!("../fonts/body.woff2"))
+            .map_err(|e| e.to_string())?;
         let blocks = doc
             .blocks
             .iter()
-            .filter(|b| {
-                b.children.is_empty()
-                    && !matches!(
-                        b.tag.as_str(),
-                        "hr" | "img" | "ul" | "ol" | "figure" | "blockquote"
-                    )
-            })
+            .filter(|b| b.editable_text())
             .map(|b| {
                 let mut text = String::new();
                 let mut formatted = false;
                 for t in &doc.tokens[b.inner_tokens.clone()] {
                     match t {
-                        Token::Text { span } => {
-                            text.push_str(&decode_entities(span.slice(&doc.src)))
-                        }
+                        Token::Text { span } => text.push_str(span.slice(&doc.src)),
                         Token::Start { name, .. } => {
                             formatted = true;
                             if name == "br" {
@@ -78,7 +61,7 @@ impl OpenFile {
                 Leaf {
                     id: b.id.clone().unwrap_or_default(),
                     tag: b.tag.clone(),
-                    text,
+                    encoded: text,
                     formatted,
                 }
             })
@@ -99,7 +82,10 @@ impl OpenFile {
             &self.path,
             None,
             None,
-            Change::Batch(vec![Op::Edit { id, text }]),
+            Change::Batch(vec![Op::Edit {
+                id: id.clone(),
+                text,
+            }]),
             Options {
                 expected: Some(&self.source),
                 ..Default::default()
@@ -107,7 +93,7 @@ impl OpenFile {
         )
         .map_err(|e| format!("{} ({})", e, e.payload.code))?;
         self.source = result.data.document;
-        self.view()
+        self.view(Some(&id))
     }
 }
 
@@ -126,7 +112,7 @@ async fn open_document(state: tauri::State<'_, Session>) -> Result<Option<View>,
         .ok_or("Use a UTF-8 filename")?
         .to_owned();
     let doc = OpenFile::open(path)?;
-    let view = doc.view()?;
+    let view = doc.view(None)?;
     *state.lock().map_err(|_| "Session unavailable")? = Some(doc);
     Ok(Some(view))
 }
@@ -162,16 +148,27 @@ mod tests {
             let path = file.to_str().unwrap();
             let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join(format!("../../spec/fixtures/{kind}-minimal.html"));
-            fs::copy(fixture, &file).unwrap();
+            let src = fs::read_to_string(fixture).unwrap();
+            fs::write(
+                &file,
+                src.replace(
+                    "</main>",
+                    r#"<p data-odoc="b12345">Caf&eacute; &mdash; 21</p>
+</main>"#,
+                ),
+            )
+            .unwrap();
             let mut doc = OpenFile::open(path.to_owned()).unwrap();
-            let view = doc.view().unwrap();
+            let view = doc.view(None).unwrap();
             assert_eq!(view.kind, kind);
             assert!(view.html.contains("Content-Security-Policy"));
             assert_eq!(
                 view.html.contains("odoc-runtime\" data-odoc-version"),
                 kind == "doc"
             );
-            let id = view.blocks[0].id.clone();
+            let first = &view.blocks[0];
+            let id = view.blocks[1].id.clone();
+            assert_eq!(view.blocks[1].encoded, "Caf&eacute; &mdash; 21");
             let lock = fs::File::create(dir.path().join(".sample.html.odoc-lock")).unwrap();
             fs2::FileExt::lock_exclusive(&lock).unwrap();
             assert!(
@@ -183,9 +180,13 @@ mod tests {
             drop(lock);
             let next = doc.edit(id.clone(), "A & B".into()).unwrap();
             assert!(next.html.contains("A &amp; B"));
-            let reopened = OpenFile::open(path.to_owned()).unwrap().view().unwrap();
-            assert_eq!(reopened.blocks[0].id, id);
-            assert_eq!(reopened.blocks[0].text, "A & B");
+            let reopened = OpenFile::open(path.to_owned()).unwrap().view(None).unwrap();
+            assert_eq!(reopened.blocks[0].id, first.id);
+            assert_eq!(reopened.blocks[0].encoded, first.encoded);
+            assert_eq!(reopened.blocks[1].id, id);
+            assert_eq!(reopened.blocks[1].encoded, "A &amp; B");
+            assert!(next.html.contains("data-selection=\"b12345\""));
+            assert!(!doc.source.contains("data-selection="));
             fs::write(path, doc.source.replace("A &amp; B", "Agent edit")).unwrap();
             assert!(
                 doc.edit(id, "lost".into())

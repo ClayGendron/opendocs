@@ -274,6 +274,10 @@ fn subtree_moves_preserve_descendants_and_nested_batches_fail() {
 fn option_order_cannot_redirect_usage_into_the_document() {
     for args in [
         vec!["edit", "--json", "-"],
+        vec!["edit", "--json", "--timeout", "x", "-"],
+        vec!["edit", "--json", "-", "--timeout", "x"],
+        vec!["create", "--json", "--type", "unknown", "-"],
+        vec!["--json", "--color", "unknown", "edit", "file", "-o-"],
         vec!["edit", "file", "--output=-", "--json"],
         vec!["edit", "file", "-o", "-", "--json"],
     ] {

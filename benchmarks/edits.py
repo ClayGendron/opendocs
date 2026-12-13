@@ -110,7 +110,14 @@ def measure(name, expected):
         nonlocal failures
         request=[verb,name,*args]
         try:
-            result=(docx_tool(*request) if name.endswith('docx') else json.loads(cli("--json",*request)))
+            if name.endswith('docx'):
+                result=docx_tool(*request)
+            else:
+                # A nonzero process exit still carries the tool's JSON response.
+                completed=subprocess.run([BIN,"--json",*request],capture_output=True,text=True)
+                result=json.loads(completed.stdout)
+                if result["success"] != (completed.returncode==0):
+                    raise RuntimeError("process and response disagree")
         except Exception as ex:
             result={"success":False,"error":str(ex)}
         transcript.append((request,result))
@@ -127,7 +134,8 @@ def measure(name, expected):
         call("remove",c)
         final=call("outline")["blocks"]
         assert [p.get("text","") for p in final]==[TITLE,EXTRA,REVISED,expected[2],*expected[4:]]
-        assert [p["id"] for p in final[1:4]]==[new,a,b]
+        original=[p["id"] for p in blocks]
+        assert [p["id"] for p in final]==[original[0],new,a,b,*original[4:]]
     except (AssertionError,KeyError,RuntimeError):
         failures=max(1,failures)
     return transcript,failures
