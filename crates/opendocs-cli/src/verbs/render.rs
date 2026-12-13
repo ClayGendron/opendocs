@@ -157,28 +157,39 @@ fn installed() -> Vec<String> {
     names
 }
 fn capture(html: &str, paged: bool) -> Result<String> {
+    let mut failure = "no supported system browser".to_owned();
+    for program in installed() {
+        match capture_in(&program, html, paged) {
+            Ok(s) => return Ok(s),
+            Err(e)
+                if e.downcast_ref::<std::io::Error>()
+                    .is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound) =>
+            {
+                continue;
+            }
+            Err(e) => failure = format!("{program}: {e}"),
+        }
+    }
+    Err(failure.into())
+}
+fn capture_in(program: &str, html: &str, paged: bool) -> Result<String> {
     let profile = tempfile::tempdir()?;
-    let mut browser = installed()
-        .into_iter()
-        .find_map(|program| {
-            Command::new(program)
-                .args([
-                    "--headless",
-                    "--disable-gpu",
-                    "--no-first-run",
-                    "--disable-background-networking",
-                    "--remote-debugging-port=0",
-                ])
-                .arg(format!("--user-data-dir={}", profile.path().display()))
-                .arg("about:blank")
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .spawn()
-                .ok()
-                .map(Browser)
-        })
-        .ok_or("no supported system browser")?;
+    let mut browser = Browser(
+        Command::new(program)
+            .args([
+                "--headless",
+                "--disable-gpu",
+                "--no-first-run",
+                "--disable-background-networking",
+                "--remote-debugging-port=0",
+            ])
+            .arg(format!("--user-data-dir={}", profile.path().display()))
+            .arg("about:blank")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?,
+    );
     let start = Instant::now();
     let (port, path) = loop {
         if let Ok(info) = fs::read_to_string(profile.path().join("DevToolsActivePort")) {
