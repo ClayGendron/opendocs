@@ -390,8 +390,8 @@ impl Findings<'_> {
     fn direct_children(&self, parent: usize, parent_name: &str) -> Vec<usize> {
         let mut out = Vec::new();
         let mut depth = 0usize;
-        for i in parent + 1..self.doc.tokens.len() {
-            match &self.doc.tokens[i] {
+        for (i, token) in self.doc.tokens.iter().enumerate().skip(parent + 1) {
+            match token {
                 Token::Start {
                     name, self_closing, ..
                 } => {
