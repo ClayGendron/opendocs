@@ -18,15 +18,17 @@ Printing includes all fragments and omits notes and controls. Author to
 fit the slide. Recheck layout after changing the browser or fonts.
 The file in [examples](examples/estuary-slides.html) exercises both
 the slide and child identities.
+
 ## Sheet
 
 Use `type: "sheet"` and `workbook: 1`. Each tab is a section with a
 stable data-odoc id and data-odoc-tab name. A single inert JSON script
 of class odoc-sheet-data stores the canonical object. Its keys are
 cells (address to raw input), id, name, names (workbook-scoped names
-to local ranges), numbers (unformatted numeric results for scratch calculations, an empty object when all cells are text, absent on older readers),
-and results (formula values and any other display
-text that differs from the input). Use sorted keys, LF, two spaces
+to local ranges), numbers (unformatted numeric results for scratch
+calculations) and results (formula values and any other display text
+that differs from the input). A text-only tab has an empty numbers
+object. Earlier files can omit it until the first recalculation. Use sorted keys, LF, two spaces
 per level and escaped less-than signs. A1 coordinates are uppercase,
 from A1 through IV10000. Empty cells are absent. Names live with their
 tab so the manifest stays immutable.

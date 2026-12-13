@@ -32,6 +32,8 @@
   Evidence from PR #1 covers stable writes, the MCP demo, rendering, distribution, documentation and the cost of a paired workload.
 - [One editor for four formats](2026-12-13-interactive-desktop.md) · 2026-12-13 · complete · Codex
   Share the workbook grid and the application save protocol, including conflict checks.
+- [Evidence for slides, sheets and agent image delivery](2026-12-13-interactive-results.md) · 2026-12-13 · complete · Codex
+  The desktop matrix stayed under 5 MB on three operating systems. The new examples pass strict validation and run offline.
 - [How much does a stable-id edit cost?](2026-12-13-paired-edit-cost.md) · 2026-12-13 · complete · Codex
   Across four scripted pairs, opendocs took 22,021 tokens and DOCX took 22,446. Both needed 24 calls with zero observed failures.
 - [Extending the four-type model](2026-12-13-presentation-workbook.md) · 2026-12-13 · complete · Codex

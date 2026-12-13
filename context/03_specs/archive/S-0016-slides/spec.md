@@ -1,6 +1,6 @@
 Title: Single-file presentations
 ID: S-0016
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Author decks with stable sections, notes, fragments, images and browser presentation.

@@ -30,7 +30,8 @@ If the CLI is writing, wait for the lock to clear and try again. If another edit
 
 ## How the window works
 
-Rust keeps the path and last saved bytes. Svelte displays editable leaves and sends an ID and new text back to Rust. Selection changes leave the saved HTML preview alone. Saving checks the source under the same advisory lock used by the CLI. The preview adds a local reader font without changing the stored theme.
+Rust keeps the path and last saved bytes. Svelte displays editable leaves and sends an ID and new text back to Rust. Selecting a slide centers it in the preview. Selecting another text block in a report leaves the saved preview alone. Saving checks the source under the same advisory lock used by the CLI. The preview adds a local reader font without changing the stored theme.
+
 ## Build a presentation
 
 Choose **New slides**, enter a title and select 16:9 or 4:3. Pick a new HTML path. Select the numbered heading for a slide in the sidebar. Use **+ Slide** to add a slide after it, or the arrows above the list to move it.

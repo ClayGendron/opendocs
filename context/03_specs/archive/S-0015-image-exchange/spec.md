@@ -1,6 +1,6 @@
 Title: Agent image exchange
 ID: S-0015
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Insert and replace embedded images, list metadata, deliver original bytes to MCP and disk, and offer a short Markdown projection.

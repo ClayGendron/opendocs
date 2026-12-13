@@ -1,6 +1,6 @@
 Title: External validator smoke suite
 ID: S-0019
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Run the existing corpus through a separate process, including actual pre-parse refusal.

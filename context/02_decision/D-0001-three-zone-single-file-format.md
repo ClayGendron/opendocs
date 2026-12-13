@@ -9,7 +9,7 @@ Summary: opendocs files are single .html files with four ordered zones (runtime,
 Informed-by: ../01_research/2026-07-24-opendocs-proposal.md, ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-tiddlywiki-lessons.md
 Supersedes:
 Superseded-by: D-0007 (prefix spelling only: `od` → `odoc` on every surface named here; zones, constraints, and types stand)
-Implemented-by: ../../spec/format-v0.1.md (S-0001; ID length/collision refined by D-0005); crates/opendocs-core/src/validate.rs (S-0002: the seven authoring constraints enforced as OD-R rules). PR #1 (S-0006, S-0008, S-0010, S-0013).
+Implemented-by: ../../spec/format-v0.1.md (S-0001; ID length/collision refined by D-0005); crates/opendocs-core/src/validate.rs (S-0002: the seven authoring constraints enforced as OD-R rules). PR #1 (S-0006, S-0008, S-0010, S-0013). S-0016 (PR #1) S-0017 (PR #1)
 
 ## Context
 

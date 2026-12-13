@@ -98,21 +98,23 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 
 ## State at last session (2026-12-13)
 
-PR #1 on agent/compelling-v0 closes S-0004 and S-0006 through S-0013
+PR #1 on agent/compelling-v0 closes S-0004 and S-0006 through S-0019
 on the branch. S-0003 remains open. D-0001 through D-0011 are accepted.
-D-0012 remains proposed. The no-bundled-engine direction is confirmed.
-See context/open-questions.md for the desktop cap, font packaging,
-benchmark follow-up, slides deferral and public corpus decisions.
+D-0012 through D-0015 remain proposed. Clay set a decimal 5 MB cap per
+installer, ruled out bundled browser engines and requested slides and
+sheets. See context/open-questions.md for public conformance, profile
+ratification and font packaging. Do not publish a release on that basis.
 
-The Rust CLI and MCP share the mutation transaction with the native
-editor. The CLI captures with an installed Chromium-family browser.
-The web and doc reader tests use Source Sans 3. The current pinned
-paginator is 0.1.1 (3,041 bytes). Never reuse a version for new bytes.
-Standalone fonts may differ. See spec/reader-profile.md and the dated
-implementation-results and paired-edit-cost memos.
+Rust CLI and MCP share transactions with the desktop editor. All four
+formats have examples. See spec/interactive.md for explicit profile
+markers and the distinction between native IronCalc and the embedded
+scratch calculator. The CLI and app export with installed browsers.
+The viewer bundles Source Sans 3. Standalone files use available fonts.
+The paginator, slide and workbook scripts are independently pinned.
+Append a new version for changed runtime bytes.
 
-CI on a0438cf passed 136 Rust tests, native desktop session tests,
-the real MCP demo, three-engine readability, two-engine breaks, the
-offline documentation site and three fuzz smoke runs. Separate native
-matrices build the CLI and installers. See README.md to reproduce.
-Use npm ci and npm run docs to build docs/dist/index.html.
+See the 2026-12-13 interactive-results, implementation-results and
+paired-edit-cost memos. On 4d6227d CI passed 140 Rust tests, native
+round trips, CLI and installer builds, the real MCP demo, cross-engine
+checks, 48 external validator cases and three fuzz smoke targets. Use
+npm ci and npm run docs to build the 16-page site in docs/dist/.

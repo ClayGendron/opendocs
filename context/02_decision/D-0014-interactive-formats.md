@@ -9,7 +9,7 @@ Summary: Implement both newly requested formats with explicit profiles, separate
 Informed-by: ../01_research/2026-12-13-presentation-workbook.md, ../01_research/2026-07-24-opendocs-proposal.md
 Supersedes:
 Superseded-by:
-Implemented-by:
+Implemented-by: S-0016 (PR #1) S-0017 (PR #1) S-0018 (PR #1)
 
 ## Proposal
 

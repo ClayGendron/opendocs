@@ -73,6 +73,7 @@ construction; hostile bytes belong here in the sidecar.
 Generated sweeps go in `generated/` with their generators checked into
 `generators/`; the linter treats generated files identically. (None
 yet.)
+
 ## External adapter
 
 Build the CLI and run `python3 scripts/conformance.py target/debug/opendocs --json validate`.

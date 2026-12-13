@@ -9,7 +9,7 @@ Summary: Exercise actual validator output through an independent adapter and pro
 Informed-by: ../01_research/2026-12-13-external-runner.md
 Supersedes:
 Superseded-by:
-Implemented-by:
+Implemented-by: S-0019 (PR #1)
 
 ## Proposed rules for publication
 

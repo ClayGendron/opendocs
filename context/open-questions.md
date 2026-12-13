@@ -67,13 +67,11 @@ diagnostic positions is performance work and requires no format change.
     UNSUPPORTED_VERSION/UNSUPPORTED_TYPE/BUDGET are warnings, and the
     corpus case format is severity-blind. Cheapest closure: name
     advisory severities in §8.
-- **`read` emits `data:` URI payloads in full.** The markdown projection
-  is faithful, so `web-article.html`'s figure becomes a ~3 KB base64
-  blob in the output — in a verb whose entire purpose is sparing agents
-  the token cost of raw HTML. Faithfulness and token efficiency are in
-  direct tension here; options are eliding to a placeholder, a
-  `--media=inline|elide` flag, or leaving it. Surfaced by S-0002; needs
-  a call before `read` output is treated as stable.
+- **Default Markdown image behavior.** [NEEDS CLARIFICATION: retain
+  full data URIs by default or make references the default?] Recommend
+  keeping full output for fidelity and using `read --image-refs` for
+  agent reads. Blocks freezing the default projection only. Native MCP
+  and disk delivery already work either way.
 
 - **`04_code` review policy is unwritten.** The two-pass evidence memo
   (01_research/2026-07-24-two-pass-adversarial-review.md) recommends:
@@ -93,14 +91,13 @@ diagnostic positions is performance work and requires no format change.
 
 - Default theme token set (visual design of `odoc-theme` v0.1) — S-0001
   ships a minimal set; real design pass unscheduled.
-- Slide and sheet runtime decisions — explicitly out of D-0002's
-  scope; needed before Phase 2/3.
 - Extend the reference break comparison from Playwright to native
   WebView2, WKWebView and WebKitGTK. The Tauri jobs currently exercise
   editing and packaging. D-0003's desktop-first capture provider remains
   future work. The CLI ships the installed-browser capture path.
-- Sheets JSON-island performance spike (10k+ rows virtualized in a
-  Tauri webview) — required before committing to Phase 3 (proposal).
+- Measure 10,000 rows in packaged native web views. Playwright tests
+  exercise the shared grid at that scale. Native Rust file tests and
+  simulated Svelte transport tests are separate evidence.
 - Quarterly true-up cadence: first one due ~2026-10 (see
   context/README.md Maintenance); no owner/reminder mechanism set up.
 

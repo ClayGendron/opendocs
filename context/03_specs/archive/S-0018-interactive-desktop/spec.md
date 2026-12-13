@@ -1,6 +1,6 @@
 Title: Slide and sheet desktop editing
 ID: S-0018
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Create and save presentations and multi-tab workbooks in the shared desktop editor.

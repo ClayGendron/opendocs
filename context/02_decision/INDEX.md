@@ -29,7 +29,7 @@
 - [D-0012. Rendering profile for the reference writers](D-0012-rendering-profile.md) · 2026-12-13 · proposed · Clay Gendron
   Package fonts with the viewer and test a conservative authoring profile in two engines.
 - [D-0013. First-release targets](D-0013-release-targets.md) · 2026-12-13 · proposed · Clay Gendron
-  Enforce 5 MB for each installer and include slide authoring, image delivery and an external conformance contract in v0.1.
+  Enforce 5 MB for each installer and include slide and workbook authoring, image delivery and an external conformance contract in v0.1.
 - [D-0014. Opt-in deck and workbook profiles](D-0014-interactive-formats.md) · 2026-12-13 · proposed · Clay Gendron
   Implement both newly requested formats with explicit profiles, separate trusted runtimes and stable section ids.
 - [D-0015. External conformance contract](D-0015-external-conformance.md) · 2026-12-13 · proposed · Clay Gendron

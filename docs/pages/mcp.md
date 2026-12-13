@@ -64,3 +64,17 @@ asyncio.run(main())
 ## Verify delivery
 
 Call `validate` and then `render` on the saved path. Without `--out`, a successful MCP capture returns the PNG as the second content item and leaves no image on disk. Inspect it. If `captured` is false, say **not visually verified**. Read the [verification checklist](verification.md) before handing off the file.
+
+## Presentations and workbooks over MCP
+
+Send the same command arrays for the [deck](slides.md) or [workbook](sheets.md). For example, save the two estuary examples to your working directory. Request a calculated range or a slide image.
+
+```json
+{"command":["get","estuary-sheets.html","Summary!A2:B5"]}
+```
+
+```json
+{"command":["render","estuary-slides.html","--slide","curet4"]}
+```
+
+The range response includes both values and raw inputs. The second call returns a PNG of the chart slide as image content. To inspect the original chart at its own resolution, use `images estuary-slides.html kzu6m4`. The client decides how to process the image. See [Working with images](images.md) for file extraction.

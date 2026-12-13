@@ -9,7 +9,7 @@ Summary: Package fonts with the viewer and test a conservative authoring profile
 Informed-by: ../01_research/2026-12-13-rendering-direction.md, ../01_research/2026-07-24-opendocs-proposal.md
 Supersedes:
 Superseded-by:
-Implemented-by: PR #1 (S-0008, S-0010).
+Implemented-by: PR #1 (S-0008, S-0010). S-0018 (PR #1)
 
 ## Context and options
 

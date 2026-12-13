@@ -11,6 +11,10 @@ Fixed overhead is the file size minus the content zone. The web limit is 20 KB. 
 | web-minimal | 2,297 | 2,077 | 1.35× |
 | web-article | 8,841 | 3,198 | 1.51× |
 | doc-minimal | 6,490 | 6,194 | 1.24× |
+| [Estuary deck](../../spec/examples/estuary-slides.html) | 10,224 | 7,658 | 1.65× |
+| [Estuary workbook](../../spec/examples/estuary-sheets.html) | 18,358 | 15,067 | 1.51× |
+
+The workbook measurement counts the literal JSON island as content under the [proposed profile](../../spec/interactive.md). Its table repeats up to 200 rows and 16 columns. Small and sparse sheets can exceed the markup target and still validate with a warning.
 
 A title alone can exceed the markup ratio. Check the complete report again with `opendocs --fail-on-warning validate report.html`. Base64 images add storage and can dominate the Markdown projection.
 
@@ -40,3 +44,9 @@ python benchmarks/edits.py target/debug/opendocs
 ```
 
 See [recorded results](../../benchmarks/results.jsonl) and the [research memo](../../context/01_research/2026-12-13-paired-edit-cost.md) for workload details.
+
+## Read images separately
+
+The default Markdown output includes original image data. On the reference web article, replacing image payloads with IDs reduced the text from 1,627 to 782 tokens. The field briefing went from 754 to 257. These are o200k_base counts for the CLI's text output, including its final newline. A later vision request costs additional tokens that depend on the model and image.
+
+Use `read FILE --image-refs`, then [fetch the original](images.md) by ID for visual inspection. For long sheets, `get FILE A1:F10` returns just one rectangle.

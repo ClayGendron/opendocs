@@ -1,6 +1,6 @@
 Title: Single-file workbooks
 ID: S-0017
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Create and edit formula workbooks by tab and range, and read them offline.
