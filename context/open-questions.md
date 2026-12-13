@@ -47,11 +47,6 @@ answers).
     advisory citation guard, and the full newline-index fix for
     `line_col` (the landed memo only covers co-located findings).
 
-- **contract.rs uses fixed filenames in the shared system temp dir**
-  (S-0004 review lead, pre-existing): `quiet_suppresses_warnings_but_not
-  _data` flaked 2 of 9 full-suite runs when two runs overlapped on one
-  machine. Unique-per-process temp names would end it.
-
 - **`read` emits `data:` URI payloads in full.** The markdown projection
   is faithful, so `web-article.html`'s figure becomes a ~3 KB base64
   blob in the output — in a verb whose entire purpose is sparing agents

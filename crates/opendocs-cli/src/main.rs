@@ -4,6 +4,7 @@
 //! `opendocs_core::output::emit`, which owns the exit ladder, the stream
 //! split, and the single-JSON-envelope guarantee (D-0003).
 
+mod mcp;
 mod verbs;
 
 use clap::{Parser, Subcommand, ValueEnum};
@@ -67,6 +68,8 @@ enum ReadAs {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Serve the opendocs MCP tool over stdio.
+    Mcp,
     #[command(flatten)]
     Write(verbs::write::Write),
     /// Print the block tree with stable ids, depth, and block kind
@@ -106,57 +109,85 @@ fn main() -> ExitCode {
     };
 
     let (mode, style) = output::resolve(cli.json, cli.plain, cli.color.into());
+    let quiet = cli.quiet;
 
-    let exit = match cli.command {
-        Command::Write(command) => {
-            let filter = command.filter();
-            let result = command.run(cli.fail_on_warning);
-            if filter {
-                return ExitCode::from(
-                    output::emit_filter(result, mode, cli.quiet, |r| &r.0.document).code(),
-                );
-            }
-            emit(result, mode, &style, cli.quiet)
-        }
-        Command::Outline { file } => emit(verbs::outline::run(&file), mode, &style, cli.quiet),
-        Command::Read { file, format } => match format {
-            ReadAs::Markdown => emit(
-                verbs::read::run(&file, verbs::read::Projection::Markdown),
-                mode,
-                &style,
-                cli.quiet,
-            ),
-            ReadAs::Html => emit(
-                verbs::read::run(&file, verbs::read::Projection::Html),
-                mode,
-                &style,
-                cli.quiet,
-            ),
-            ReadAs::Json => emit(
-                verbs::read::run(&file, verbs::read::Projection::Json),
-                mode,
-                &style,
-                cli.quiet,
-            ),
-        },
-        Command::Validate { file } => {
-            let mut r = verbs::validate::run(&file);
-            if cli.fail_on_warning && !r.warnings.is_empty() && r.exit == Exit::Ok {
-                r.exit = Exit::Error;
-                r.error = Some(CliError::new("WARNINGS", "validation has warnings").payload);
-            }
-            emit(r, mode, &style, cli.quiet)
-        }
-    };
-
-    ExitCode::from(exit.code())
+    if matches!(cli.command, Command::Mcp) {
+        return mcp::serve();
+    }
+    ExitCode::from(cli.dispatch(Terminal { mode, style, quiet }).code())
 }
 
-fn emit<T>(response: Response<T>, mode: Mode, style: &Style, quiet: bool) -> Exit
-where
-    T: serde::Serialize + output::Render,
-{
-    output::emit(response, mode, style, quiet)
+trait Sink {
+    type Output;
+    const MCP: bool;
+    fn send<T: serde::Serialize + output::Render>(self, response: Response<T>) -> Self::Output;
+    fn write(self, r: Response<verbs::write::Written>, _filter: bool) -> Self::Output
+    where
+        Self: Sized,
+    {
+        self.send(r)
+    }
+}
+struct Terminal {
+    mode: Mode,
+    style: Style,
+    quiet: bool,
+}
+impl Sink for Terminal {
+    type Output = Exit;
+    const MCP: bool = false;
+    fn send<T: serde::Serialize + output::Render>(self, r: Response<T>) -> Exit {
+        output::emit(r, self.mode, &self.style, self.quiet)
+    }
+    fn write(self, r: Response<verbs::write::Written>, filter: bool) -> Exit {
+        if filter {
+            output::emit_filter(r, self.mode, self.quiet, |r| &r.0.document)
+        } else {
+            self.send(r)
+        }
+    }
+}
+
+impl Cli {
+    fn dispatch<S: Sink>(self, sink: S) -> S::Output {
+        let stream = match &self.command {
+            Command::Write(w) => w.stdin() || w.filter(),
+            Command::Read { file, .. } | Command::Outline { file } | Command::Validate { file } => {
+                file == "-"
+            }
+            Command::Mcp => true,
+        };
+        if S::MCP && stream {
+            return sink.send(Response::<()>::from(Err(CliError::usage(
+                "MCP_TRANSPORT",
+                "use file operands and do not start another server",
+            ))));
+        }
+        match self.command {
+            Command::Mcp => unreachable!("server handled before dispatch"),
+            Command::Write(w) => {
+                let filter = w.filter();
+                sink.write(w.run(self.fail_on_warning), filter)
+            }
+            Command::Outline { file } => sink.send(verbs::outline::run(&file)),
+            Command::Read { file, format } => sink.send(verbs::read::run(
+                &file,
+                match format {
+                    ReadAs::Markdown => verbs::read::Projection::Markdown,
+                    ReadAs::Html => verbs::read::Projection::Html,
+                    ReadAs::Json => verbs::read::Projection::Json,
+                },
+            )),
+            Command::Validate { file } => {
+                let mut r = verbs::validate::run(&file);
+                if self.fail_on_warning && !r.warnings.is_empty() && r.exit == Exit::Ok {
+                    r.exit = Exit::Error;
+                    r.error = Some(CliError::new("WARNINGS", "validation has warnings").payload);
+                }
+                sink.send(r)
+            }
+        }
+    }
 }
 
 /// clap's own errors, mapped onto the exit ladder: help and version are a

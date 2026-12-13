@@ -12,6 +12,8 @@ name = "opendocs"
 path = "src/main.rs"
 
 [dependencies]
+rmcp = { version = "3.13", features = ["transport-io"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
 clap.workspace = true
 opendocs-core = { path = "../opendocs-core", version = "0.1.0" }
 serde.workspace = true

@@ -47,3 +47,10 @@ jobs:
         run: |
           UPDATE_GOLDEN=1 cargo test --all-features
           git diff --exit-code -- crates/opendocs-cli/tests/golden
+
+      - name: MCP client contract
+        run: |
+          python3 -m venv "$RUNNER_TEMP/client"
+          "$RUNNER_TEMP/client/bin/pip" install mcp==1.26.0
+          cargo build --locked -p opendocs-cli
+          "$RUNNER_TEMP/client/bin/python" scripts/mcp_contract.py target/debug/opendocs
