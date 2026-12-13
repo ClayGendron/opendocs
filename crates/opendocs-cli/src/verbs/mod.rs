@@ -48,3 +48,4 @@ pub fn load(file: &str) -> Result<(Document, String), CliError> {
 
     Ok((doc, label))
 }
+pub mod write;

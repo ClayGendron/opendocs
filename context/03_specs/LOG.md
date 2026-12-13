@@ -13,3 +13,4 @@ S-0002 | CLI skeleton with read-only verbs | opened 2026-07-24 | landed 2026-07-
 S-0003 | Context index generator and header lint | opened 2026-07-24 | — | — | —
 S-0004 | Executable conformance corpus for the format spec | opened 2026-07-24 | landed 2026-12-13 | PR #1 (9c0b592, bc2520f, fb12e3a) | residue → D-0009, §5/§8, corpus and review questions in open-questions.md
 S-0005 | Rename every od surface to odoc | opened 2026-07-24 | landed 2026-07-24 | 925d6b1 | residue → measurements in spec Appendix A (S-0005 block; ratio 1.48→1.51 vs 2× ceiling); D-0007/D-0011 Implemented-by filled; no new records
+S-0006 | Stable block edits and atomic saves | opened 2026-12-13 | — | — | —

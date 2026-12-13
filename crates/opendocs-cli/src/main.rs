@@ -14,7 +14,7 @@ use std::process::ExitCode;
 #[command(
     name = "opendocs",
     version,
-    about = "Read, inspect, and validate opendocs single-file HTML documents",
+    about = "Create, edit, and validate opendocs single-file HTML documents",
     disable_help_subcommand = true
 )]
 struct Cli {
@@ -36,6 +36,9 @@ struct Cli {
     /// Suppress warnings on stderr
     #[arg(short, long, global = true)]
     quiet: bool,
+    /// Treat warnings as errors. Mutations roll back.
+    #[arg(long, global = true)]
+    fail_on_warning: bool,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -64,6 +67,8 @@ enum ReadAs {
 
 #[derive(Subcommand)]
 enum Command {
+    #[command(flatten)]
+    Write(verbs::write::Write),
     /// Print the block tree with stable ids, depth, and block kind
     Outline {
         /// Document to read; `-` reads stdin
@@ -102,29 +107,46 @@ fn main() -> ExitCode {
 
     let (mode, style) = output::resolve(cli.json, cli.plain, cli.color.into());
 
-    let exit = match &cli.command {
-        Command::Outline { file } => emit(verbs::outline::run(file), mode, &style, cli.quiet),
+    let exit = match cli.command {
+        Command::Write(command) => {
+            let filter = command.filter();
+            let result = command.run(cli.fail_on_warning);
+            if filter {
+                return ExitCode::from(
+                    output::emit_filter(result, mode, cli.quiet, |r| &r.0.document).code(),
+                );
+            }
+            emit(result, mode, &style, cli.quiet)
+        }
+        Command::Outline { file } => emit(verbs::outline::run(&file), mode, &style, cli.quiet),
         Command::Read { file, format } => match format {
             ReadAs::Markdown => emit(
-                verbs::read::run(file, verbs::read::Projection::Markdown),
+                verbs::read::run(&file, verbs::read::Projection::Markdown),
                 mode,
                 &style,
                 cli.quiet,
             ),
             ReadAs::Html => emit(
-                verbs::read::run(file, verbs::read::Projection::Html),
+                verbs::read::run(&file, verbs::read::Projection::Html),
                 mode,
                 &style,
                 cli.quiet,
             ),
             ReadAs::Json => emit(
-                verbs::read::run(file, verbs::read::Projection::Json),
+                verbs::read::run(&file, verbs::read::Projection::Json),
                 mode,
                 &style,
                 cli.quiet,
             ),
         },
-        Command::Validate { file } => emit(verbs::validate::run(file), mode, &style, cli.quiet),
+        Command::Validate { file } => {
+            let mut r = verbs::validate::run(&file);
+            if cli.fail_on_warning && !r.warnings.is_empty() && r.exit == Exit::Ok {
+                r.exit = Exit::Error;
+                r.error = Some(CliError::new("WARNINGS", "validation has warnings").payload);
+            }
+            emit(r, mode, &style, cli.quiet)
+        }
     };
 
     ExitCode::from(exit.code())

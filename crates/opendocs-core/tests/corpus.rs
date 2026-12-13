@@ -505,3 +505,59 @@ fn every_document_state_rule_is_cited_by_at_least_one_case() {
         "rules with no corpus case citing them: {missing:?}"
     );
 }
+
+#[test]
+fn writes_refuse_invalid_or_unsupported_corpus_inputs() {
+    use opendocs_core::mutation::{Change, Op, transform};
+    let mut covered = BTreeSet::new();
+    for (_, case) in all_cases() {
+        if let Ok(source) = compose(&case)
+            && case.findings.iter().any(|f| f.rule != "BUDGET")
+        {
+            let op = Op::Remove {
+                id: "a7k2mq".into(),
+            };
+            let err = transform(source, Change::Batch(vec![op]))
+                .err()
+                .expect("write must fail before rewriting");
+            assert!(
+                case.findings.iter().any(|f| f.rule == err.payload.code),
+                "{}: {err}",
+                case.id
+            );
+            covered.insert(err.payload.code);
+        }
+    }
+    for code in [
+        "ODOC-R009",
+        "ODOC-R017",
+        "UNSUPPORTED_VERSION",
+        "UNSUPPORTED_TYPE",
+    ] {
+        assert!(covered.contains(code), "{code}")
+    }
+}
+
+#[test]
+fn r016_checks_targets_and_anchors_in_both_orders() {
+    use opendocs_core::mutation::{Change, Op, transform};
+    let source = std::fs::read_to_string(fixtures_dir().join("web-article.html")).unwrap();
+    let parent = Op::Remove {
+        id: "q9zf3b".into(),
+    };
+    let nested = Op::Move {
+        id: "m3q7ka".into(),
+        after: Some("u2kr8d".into()),
+        before: None,
+    };
+    for ops in [vec![parent.clone(), nested.clone()], vec![nested, parent]] {
+        assert_eq!(
+            transform(source.clone(), Change::Batch(ops))
+                .err()
+                .unwrap()
+                .payload
+                .code,
+            "ODOC-R016"
+        );
+    }
+}

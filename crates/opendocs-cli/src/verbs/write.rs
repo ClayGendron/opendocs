@@ -1,0 +1,186 @@
+use super::super::*;
+use clap::{Args, Subcommand};
+use opendocs_core::mutation::{self, Change, Op, Options};
+use opendocs_core::output::Render;
+use std::{
+    io::{self, IsTerminal, Read},
+    time::Duration,
+};
+
+#[derive(Args)]
+pub struct Destination {
+    file: String,
+    /// Write aside. Use - for stdout.
+    #[arg(short = 'o', long)]
+    output: Option<String>,
+    /// Wait up to this many milliseconds for the advisory lock.
+    #[arg(long)]
+    timeout: Option<u64>,
+    #[arg(short = 'n', long)]
+    dry_run: bool,
+}
+#[derive(Args)]
+pub struct Position {
+    #[arg(long, conflicts_with = "after", required_unless_present = "after")]
+    before: Option<String>,
+    #[arg(long)]
+    after: Option<String>,
+}
+#[derive(Clone, Copy, ValueEnum)]
+pub enum Kind {
+    Web,
+    Doc,
+}
+#[derive(Subcommand)]
+pub enum Write {
+    /// Start a new document with a heading. Never overwrite.
+    Create {
+        #[command(flatten)]
+        dest: Destination,
+        #[arg(long="type",value_enum,default_value_t=Kind::Web)]
+        kind: Kind,
+        #[arg(long)]
+        title: String,
+    },
+    /// Add a sibling and return its new stable id.
+    Insert {
+        #[command(flatten)]
+        dest: Destination,
+        #[command(flatten)]
+        pos: Position,
+        #[arg(long, default_value = "p")]
+        tag: String,
+        #[arg(long)]
+        text: String,
+    },
+    /// Replace a leaf block's contents with literal text.
+    Edit {
+        #[command(flatten)]
+        dest: Destination,
+        id: String,
+        #[arg(long)]
+        text: String,
+    },
+    /// Remove this block and its descendants.
+    Remove {
+        #[command(flatten)]
+        dest: Destination,
+        id: String,
+    },
+    /// Move a subtree to a sibling position.
+    Move {
+        #[command(flatten)]
+        dest: Destination,
+        id: String,
+        #[command(flatten)]
+        pos: Position,
+    },
+    /// Apply a style token from the manifest.
+    Restyle {
+        #[command(flatten)]
+        dest: Destination,
+        id: String,
+        #[arg(long)]
+        token: String,
+    },
+    /// Apply a JSON array of operations atomically.
+    Batch {
+        #[command(flatten)]
+        dest: Destination,
+        #[arg(long)]
+        ops: String,
+    },
+}
+impl Write {
+    pub fn dest(&self) -> &Destination {
+        match self {
+            Self::Create { dest, .. }
+            | Self::Insert { dest, .. }
+            | Self::Edit { dest, .. }
+            | Self::Move { dest, .. }
+            | Self::Remove { dest, .. }
+            | Self::Restyle { dest, .. }
+            | Self::Batch { dest, .. } => dest,
+        }
+    }
+    pub fn filter(&self) -> bool {
+        let d = self.dest();
+        d.output.as_ref().unwrap_or(&d.file) == "-"
+    }
+    pub fn stdin(&self) -> bool {
+        self.dest().file == "-" && !matches!(self, Self::Create { .. })
+    }
+    fn change(self) -> Result<Change, CliError> {
+        Ok(Change::Batch(vec![match self {
+            Self::Create { kind, title, .. } => {
+                return Ok(Change::Create {
+                    paged: matches!(kind, Kind::Doc),
+                    title,
+                });
+            }
+            Self::Edit { id, text, .. } => Op::Edit { id, text },
+            Self::Move { id, pos, .. } => Op::Move {
+                id,
+                before: pos.before,
+                after: pos.after,
+            },
+            Self::Insert { tag, text, pos, .. } => Op::Insert {
+                tag,
+                text,
+                before: pos.before,
+                after: pos.after,
+            },
+            Self::Restyle { id, token, .. } => Op::Restyle { id, token },
+            Self::Remove { id, .. } => Op::Remove { id },
+            Self::Batch { ops, .. } => {
+                return serde_json::from_str(&ops)
+                    .map(Change::Batch)
+                    .map_err(|e| CliError::usage("BATCH_JSON", e.to_string()));
+            }
+        }]))
+    }
+    pub fn run(self, strict: bool) -> Response<Written> {
+        Response::from((|| {
+            let d = self.dest();
+            let file = d.file.clone();
+            let out = d.output.clone();
+            let timeout = d
+                .timeout
+                .or_else(|| std::env::var("OPENDOCS_TIMEOUT").ok()?.parse().ok())
+                .unwrap_or(0);
+            let opts = Options {
+                timeout: Duration::from_millis(timeout),
+                dry_run: d.dry_run,
+                fail_on_warning: strict,
+                expected: None,
+            };
+            if self.filter() && io::stdout().is_terminal() && out.is_none() {
+                return Err(CliError::usage(
+                    "TTY",
+                    "use -o - to print a document to a terminal",
+                ));
+            }
+            let stdin = self.stdin();
+            let change = self.change()?;
+            let mut src = String::new();
+            if stdin {
+                io::stdin()
+                    .read_to_string(&mut src)
+                    .map_err(|e| CliError::new("STDIN_READ", e.to_string()))?;
+            }
+            let outcome = mutation::save(&file, out.as_deref(), Some(src), change, opts)?;
+            Ok(output::Outcome {
+                data: Written(outcome.data),
+                warnings: outcome.warnings,
+            })
+        })())
+    }
+}
+
+#[derive(serde::Serialize)]
+pub struct Written(pub mutation::Receipt);
+impl Render for Written {
+    fn render(&self, _: Mode, _: &Style) -> String {
+        self.0.ids.join("\n")
+    }
+}

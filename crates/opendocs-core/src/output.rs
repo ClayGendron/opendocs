@@ -275,6 +275,56 @@ impl<T> From<Result<Outcome<T>, CliError>> for Response<T> {
     }
 }
 
+impl<T: Serialize> Response<T> {
+    pub fn json(&self) -> String {
+        serde_json::to_string(&Envelope {
+            success: self.exit == Exit::Ok,
+            data: self.data.as_ref(),
+            warnings: &self.warnings,
+            error: self.error.as_ref(),
+        })
+        .expect("envelope serializes")
+    }
+}
+
+/// D-0003 filter mode reserves stdout for the document, even under --json.
+pub fn emit_filter<T: Serialize>(
+    r: Response<T>,
+    mode: Mode,
+    quiet: bool,
+    document: impl FnOnce(&T) -> &str,
+) -> Exit {
+    let mut err = io::stderr().lock();
+    if let Some(data) = &r.data {
+        let mut out = io::stdout().lock();
+        if let Err(e) = out
+            .write_all(document(data).as_bytes())
+            .and_then(|_| out.flush())
+        {
+            if e.kind() == io::ErrorKind::BrokenPipe {
+                return Exit::Ok;
+            }
+            let failed: Response<()> =
+                Response::from(Err(CliError::new("STDOUT_WRITE", e.to_string())));
+            let _ = writeln!(err, "{}", failed.json());
+            return Exit::Error;
+        }
+    }
+    if mode == Mode::Json {
+        let _ = writeln!(err, "{}", r.json());
+    } else {
+        if !quiet {
+            for w in r.warnings {
+                let _ = writeln!(err, "warning: {} [{}]", w.message, w.code);
+            }
+        }
+        if let Some(e) = r.error {
+            let _ = writeln!(err, "error: {} [{}]", e.message, e.code);
+        }
+    }
+    r.exit
+}
+
 /// The single exit point for every verb.
 pub fn emit<T>(response: Response<T>, mode: Mode, style: &Style, quiet: bool) -> Exit
 where
@@ -285,17 +335,7 @@ where
 
     let write_result = match mode {
         Mode::Json => {
-            let env = Envelope {
-                success: response.exit == Exit::Ok,
-                data: response.data.as_ref(),
-                warnings: &response.warnings,
-                error: response.error.as_ref(),
-            };
-            writeln!(
-                out,
-                "{}",
-                serde_json::to_string(&env).expect("envelope serializes")
-            )
+            writeln!(out, "{}", response.json())
         }
         _ => match &response.data {
             Some(data) => {
