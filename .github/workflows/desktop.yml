@@ -1,0 +1,68 @@
+name: Desktop
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Desktop ${{ matrix.format }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            format: deb
+            folder: deb
+            pattern: "*.deb"
+          - os: macos-latest
+            format: dmg
+            folder: dmg
+            pattern: "*.dmg"
+          - os: windows-latest
+            format: nsis
+            folder: nsis
+            pattern: "*.exe"
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --release
+      - run: npm run tauri build -- --bundles ${{ matrix.format }}
+      - name: Measure every installer against the proposed 15 MB cap
+        shell: python
+        run: |
+          import os, pathlib
+          installers = list(pathlib.Path('src-tauri/target/release/bundle/${{ matrix.folder }}').glob('${{ matrix.pattern }}'))
+          assert installers, 'missing installer'
+          for path in installers:
+              size = path.stat().st_size
+              line = f'{path.name}   {size:,} bytes'
+              print(line)
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+                  print(line, file=summary)
+              assert 0 < size <= 15_000_000, line
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendocs-${{ matrix.format }}
+          path: desktop/src-tauri/target/release/bundle/${{ matrix.folder }}/${{ matrix.pattern }}
+          if-no-files-found: error

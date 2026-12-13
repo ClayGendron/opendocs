@@ -1,0 +1,28 @@
+[package]
+name = "opendocs-desktop"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.22"
+opendocs-core = { path = "../../crates/opendocs-core" }
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+
+[dev-dependencies]
+fs2 = "0.4"
+tempfile = "3"
+
+[profile.release]
+strip = true
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
