@@ -18,3 +18,4 @@ S-0007 | One tool over stdio | opened 2026-12-13 | — | — | —
 S-0008 | Pinned pages and cross-engine breaks | opened 2026-12-13 | — | — | —
 S-0009 | Browser capture and the delivery gate | opened 2026-12-13 | — | — | —
 S-0010 | Desktop editor v0.1 | opened 2026-12-13 | — | — | —
+S-0011 | Measure a paired editing workload | opened 2026-12-13 | — | — | —

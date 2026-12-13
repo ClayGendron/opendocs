@@ -18,6 +18,8 @@
   On identical briefs over identical code, two independent review passes found completely disjoint defects (10 and 4), and pass 2 found a crash of the same class pass 1 had already "fixed" — evidence that a single adversarial pass clears far less than it appears to, and that fixing an instance is not fixing a category.
 - [Unix CLI conventions and exemplary modern CLIs — what they prescribe for opendocs, and the amendments D-0003 needs](2026-07-24-unix-cli-conventions.md) · 2026-07-24 · complete · research agent (for Clay Gendron)
   clig.dev, POSIX/GNU, and six exemplary CLIs (git, gh, jq, sqlite, pandoc, bat/ripgrep) validate most of D-0003 but demand one hard change — exit 2 must mean usage error, not applied-with-caveats — plus explicit stream discipline, NDJSON for query, `-`/`-o -` filter mode, a git-style stability statement with envelope versioning rules, SIGPIPE-as-success handling, and a defined TTY behavior matrix.
+- [How much does a stable-id edit cost?](2026-12-13-paired-edit-cost.md) · 2026-12-13 · complete · Codex
+  Across four scripted pairs, opendocs took 22,021 tokens and DOCX took 22,446. Both needed 24 calls with zero observed failures.
 - [Where can fonts live under v0.1?](2026-12-13-rendering-direction.md) · 2026-12-13 · complete · Codex
   Clay confirmed the engine policy. The format currently excludes embedded font faces.
 - [How RSCode draws a window](2026-12-13-rscode-workbench.md) · 2026-12-13 · complete · Codex

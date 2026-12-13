@@ -11,6 +11,8 @@ answers).
 
 ## Owner review for PR #1
 
+- [NEEDS CLARIFICATION: add optional media elision and bounded outline fields, or keep full projections only?] Recommend opt-in controls while preserving D-0006. The [paired benchmark](01_research/2026-12-13-paired-edit-cost.md) misses the 3× threshold on two cases. Blocks efficiency positioning and changing read defaults, not the existing CLI.
+
 - [NEEDS CLARIFICATION: 15 MB per installer or platform budgets?] Recommend 15,000,000 bytes each as a provisional CI tripwire. Blocks final acceptance of installer sizes.
 - [NEEDS CLARIFICATION: keep slides deferred or add v0.1?] Recommend deferral under the founding roadmap. Blocks slides only.
 - [NEEDS CLARIFICATION: accept D-0012 or design a new format revision for embedded fonts?] Recommend viewer fonts and an opt-in CSS profile. Blocks portable font guarantees outside the viewer.
@@ -79,12 +81,6 @@ answers).
   ships a minimal set; real design pass unscheduled.
 - Slide and sheet runtime decisions — explicitly out of D-0002's
   scope; needed before Phase 2/3.
-- D-0004 benchmark spike: real docx-vs-opendocs pairs (bytes + tokens,
-  incl. the proposal's markdown-read ≥3×-cheaper tripwire). Must run
-  before size positioning is published anywhere public. Early data
-  point from S-0001: list-heavy prose fixture measures a 1.48 markup
-  ratio — 2% under the then-1.5× ceiling (spec/format-v0.1.md
-  Appendix A; D-0007 has since raised the ceiling to 2×).
 - Webview divergence audit (WebView2/WKWebView/WebKitGTK + browsers) —
   needs rendered documents, so it follows S-0001 fixtures + a runtime.
 - Sheets JSON-island performance spike (10k+ rows virtualized in a
