@@ -11,5 +11,5 @@ S-NNNN | title | opened YYYY-MM-DD | landed/abandoned YYYY-MM-DD | landing PR/co
 S-0001 | Format spec v0.1 and reference fixtures | opened 2026-07-24 | landed 2026-07-24 | affb6c8 | residue → D-0005 (ID scheme); measurements in spec/format-v0.1.md Appendix A (markup ratio 1.48 — near the 1.5 ceiling)
 S-0002 | CLI skeleton with read-only verbs | opened 2026-07-24 | landed 2026-07-24 | a6da6ea | residue → D-0008; D-0010 (proposed); memo 2026-07-24-two-pass-adversarial-review; spec-amendment candidates parked in open-questions.md
 S-0003 | Context index generator and header lint | opened 2026-07-24 | — | — | —
-S-0004 | Executable conformance corpus for the format spec | opened 2026-07-24 | — | — | —
+S-0004 | Executable conformance corpus for the format spec | opened 2026-07-24 | landed 2026-12-13 | PR #1 (9c0b592, bc2520f, fb12e3a) | residue → D-0009, §5/§8, corpus and review questions in open-questions.md
 S-0005 | Rename every od surface to odoc | opened 2026-07-24 | landed 2026-07-24 | 925d6b1 | residue → measurements in spec Appendix A (S-0005 block; ratio 1.48→1.51 vs 2× ceiling); D-0007/D-0011 Implemented-by filled; no new records

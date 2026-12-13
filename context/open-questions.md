@@ -12,7 +12,7 @@ answers).
 ## Not yet specified or decided
 
 - **S-0004 review owner calls** (full detail:
-  03_specs/active/S-0004-executable-conformance-corpus/review-2026-07-24.md,
+  03_specs/archive/S-0004-executable-conformance-corpus/review-2026-07-24.md,
   "Questions for Clay"). The substantive ones, each needing a call before
   the corpus ships publicly:
   - **Tool-refusal expectation kind.** Corpus case shs9t0 (non-UTF-8

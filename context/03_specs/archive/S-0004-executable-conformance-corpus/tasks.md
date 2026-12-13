@@ -32,4 +32,4 @@ Blocked until: ~~S-0005 lands~~ (landed 2026-07-24).
       `validate::ADVISORIES`, §8↔RULES parity meta-test, generated/
       recursion, README/§5 fixes, line-col memo, exit-0 assertion);
       owner questions lodged in ../../open-questions.md
-- [ ] Residue gate + ledger close-out
+- [x] Residue gate + ledger close-out

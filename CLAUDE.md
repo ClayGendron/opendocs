@@ -92,19 +92,13 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   Archived specs are never current guidance.
 - Commit only when Clay asks. Keep prior-art clones read-only.
 
-## State at last session (2026-07-24, day 1)
+## State at last session (2026-12-13)
 
-Decisions D-0001..D-0008, D-0010, D-0011 accepted (D-0007: odoc
-rename + 2× ceiling; D-0008: four CLI contract calls; D-0010: shared
-DOM-free scanner; D-0011: three spec clarifications; **D-0009 is
-reserved** for S-0004's corpus format). **S-0001, S-0002, S-0005
-landed**: `opendocs` CLI (outline/read/validate) on the byte scanner,
-hardened by two adversarial passes + the correctness fold-in
-(parse-time depth cap, `fuzz/` harness); the whole tree now spells
-`odoc` (Appendix A re-measured: web-article 1.51 vs the 2× ceiling;
-stub-runtime hashes re-pinned). 110 tests green. Memos:
-correctness-engineering prior-art (5 repos),
-two-pass-adversarial-review. Open specs: **S-0004** (conformance
-corpus — now unblocked, next up; first task drafts D-0009 for owner
-accept), S-0003 (context index tooling). Desktop-app track still
-unspecified — see `context/open-questions.md`.
+D-0001 through D-0011 accepted, including D-0009. S-0001, S-0002,
+S-0004 and S-0005 landed on the development line. S-0004 added
+ODOC-R017, the unsupported-version advisory, hash-pinned skeletons
+and exhaustive findings in JSON and embedded examples. The local
+suite passed 122 tests. PR #1 run 49113866698 passed on fb12e3a
+after fixing the Clippy failure on main (49112410407). See
+context/open-questions.md before publishing the corpus. S-0003
+remains open. PR #1 tracks work on agent/compelling-v0.
