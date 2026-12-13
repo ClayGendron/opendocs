@@ -26,3 +26,4 @@ S-0015 | Agent image exchange | opened 2026-12-13 | — | — | —
 S-0016 | Single-file presentations | opened 2026-12-13 | — | — | —
 S-0017 | Single-file workbooks | opened 2026-12-13 | — | — | —
 S-0018 | Slide and sheet desktop editing | opened 2026-12-13 | — | — | —
+S-0019 | External validator smoke suite | opened 2026-12-13 | — | — | —

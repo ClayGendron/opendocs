@@ -48,3 +48,13 @@ python3 -m http.server 3000 --directory docs/dist
 ```
 
 With Playwright Chromium installed, run `npm run test:docs`. The site includes its own fonts and icons. See the [font license](../../desktop/src-tauri/fonts/OFL.txt) and [icon license](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+## Test a validator
+
+Build the CLI, then run the external checks from the repository root.
+
+```sh
+cargo build -p opendocs-cli
+python3 scripts/conformance.py target/debug/opendocs --json validate
+```
+
+The adapter writes each test document to a temporary file, appends its path to the command and inspects the JSON and exit status. Replace the command after the script name to check a compatible implementation. See the [adapter contract](https://github.com/ClayGendron/opendocs/blob/agent/compelling-v0/spec/corpus/README.md). Public compatibility rules still require owner review.

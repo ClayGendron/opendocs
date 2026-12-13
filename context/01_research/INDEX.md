@@ -22,6 +22,8 @@
   Separate a short text projection from lossless per-block image access via MCP and fresh local files.
 - [Teach the file through a real edit](2026-12-13-documentation.md) · 2026-12-13 · complete · Codex
   Readers can follow the demo offline and compare commands, file structure and the resulting page.
+- [Checking public corpus behavior independently](2026-12-13-external-runner.md) · 2026-12-13 · complete · Codex
+  Compose the current 40 cases outside Rust and verify the actual CLI refusal for shs9t0.
 - [A reproducible first report](2026-12-13-first-run.md) · 2026-12-13 · complete · Codex
   Use the same stdio client as the contract test and stage a baseline in a fresh Git repository.
 - [A bounded worksheet viewport](2026-12-13-grid-window.md) · 2026-12-13 · complete · Codex

@@ -52,6 +52,7 @@ jobs:
           "$RUNNER_TEMP/client/bin/pip" install mcp==1.26.0
           cargo build --locked -p opendocs-cli
           "$RUNNER_TEMP/client/bin/python" scripts/mcp_contract.py target/debug/opendocs
+          python3 scripts/conformance.py target/debug/opendocs --json validate
 
       - name: First report and standalone browser
         run: |

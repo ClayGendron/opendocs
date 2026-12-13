@@ -32,3 +32,5 @@
   Enforce 5 MB for each installer and include slide authoring, image delivery and an external conformance contract in v0.1.
 - [D-0014. Opt-in deck and workbook profiles](D-0014-interactive-formats.md) · 2026-12-13 · proposed · Clay Gendron
   Implement both newly requested formats with explicit profiles, separate trusted runtimes and stable section ids.
+- [D-0015. External conformance contract](D-0015-external-conformance.md) · 2026-12-13 · proposed · Clay Gendron
+  Exercise actual validator output through an independent adapter and propose stable refusal, location, version and severity semantics.

@@ -73,3 +73,18 @@ construction; hostile bytes belong here in the sidecar.
 Generated sweeps go in `generated/` with their generators checked into
 `generators/`; the linter treats generated files identically. (None
 yet.)
+## External adapter
+
+Build the CLI and run `python3 scripts/conformance.py target/debug/opendocs --json validate`.
+Supply another command and its flags in place of the CLI. The adapter
+appends a path to an exact, temporary HTML file. Expect one JSON object
+with `success`, `data.valid` and `data.findings`, each finding carrying
+`code`, `severity`, `line` and `column`. A tool refusing undecodable
+bytes reports an error payload. The adapter checks the actual FILE_READ
+refusal on shs9t0 and checks advisory severities and exit codes for
+other cases. The in-process corpus still follows D-0009.
+
+This checks the current implementation. Public ratification remains
+open in [D-0015](../../context/02_decision/D-0015-external-conformance.md).
+The proposed interactive formats have separate positive and negative
+smoke cases, outside the normative sidecars.
