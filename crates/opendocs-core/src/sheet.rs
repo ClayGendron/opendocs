@@ -21,8 +21,8 @@ pub struct Tab {
     pub names: Map,
     pub results: Map,
     /// The unformatted numbers distinguish text from numbers and retain precision.
-    #[serde(default, skip_serializing_if = "Map::is_empty")]
-    pub numbers: Map,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub numbers: Option<Map>,
 }
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
@@ -148,6 +148,7 @@ fn validate_tabs(tabs: &[Tab]) -> Result<()> {
         }
         if t.numbers
             .iter()
+            .flatten()
             .any(|(k, v)| !t.cells.contains_key(k) || !v.parse::<f64>().is_ok_and(f64::is_finite))
         {
             return Err(invalid("invalid numeric cache"));
@@ -269,6 +270,7 @@ pub(crate) fn create(title: &str, id: String) -> Result<String> {
     let tab = Tab {
         id,
         name: "Sheet1".into(),
+        numbers: Some(Map::new()),
         ..Tab::default()
     };
     office::shell(
@@ -318,7 +320,7 @@ fn recalc(tabs: &mut [Tab], rename: Option<(usize, String)>) -> Result<()> {
     model.evaluate();
     for (i, t) in tabs.iter_mut().enumerate() {
         t.results.clear();
-        t.numbers.clear();
+        let numbers = t.numbers.insert(Map::new());
         for (k, v) in &mut t.cells {
             let c = coord(k)?;
             let (i, r, col) = (i as u32, c.row as i32, c.col as i32);
@@ -331,7 +333,7 @@ fn recalc(tabs: &mut [Tab], rename: Option<(usize, String)>) -> Result<()> {
             if let ironcalc_base::cell::CellValue::Number(n) =
                 model.get_cell_value_by_index(i, r, col).map_err(invalid)?
             {
-                t.numbers.insert(k.clone(), n.to_string());
+                numbers.insert(k.clone(), n.to_string());
             }
             let result = model.get_formatted_cell_value(i, r, col).map_err(invalid)?;
             if v.starts_with('=') || &result != v {
@@ -385,7 +387,9 @@ pub(crate) fn apply(
                 for (dc, v) in row.into_iter().enumerate() {
                     let key = address(a.row + dr, a.col + dc);
                     tabs[i].results.remove(&key);
-                    tabs[i].numbers.remove(&key);
+                    if let Some(nums) = &mut tabs[i].numbers {
+                        nums.remove(&key);
+                    }
                     if v.is_empty() {
                         tabs[i].cells.remove(&key);
                     } else {

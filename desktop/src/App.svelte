@@ -236,7 +236,7 @@
   </div>
 </section>
 {/if}
-<footer class:problem={error} role="status">{error || (pending?'Working…':dirty?(sheet?'Unsaved cell · Enter to save':'Unsaved text · Preview shows the saved file'):notice||(doc?'Saved · '+doc.kind:'Ready'))}<span>Ctrl / ⌘ + O &nbsp; Open　 Ctrl / ⌘ + S &nbsp; Save</span></footer>
+<footer class:problem={error} role="status">{error || (pending?'Working…':dirty?(sheet?'Unsaved cell · Enter to save':'Unsaved text · Preview shows the saved file'):notice||(doc?.earlier?'Older reader · Check calculations and numbering before sharing':doc?'Saved · '+doc.kind:'Ready'))}<span>Ctrl / ⌘ + O &nbsp; Open　 Ctrl / ⌘ + S &nbsp; Save</span></footer>
 {#if mode}
   <dialog use:show aria-label={titles[mode]} oncancel={e=>{e.preventDefault();if(!pending)mode=''}}>
     <form onsubmit={submit}>

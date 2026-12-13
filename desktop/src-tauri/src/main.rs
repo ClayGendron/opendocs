@@ -24,6 +24,7 @@ struct View {
     blocks: Vec<Leaf>,
     tabs: Vec<sheet::Tab>,
     selected: Option<String>,
+    earlier: bool,
 }
 #[derive(Serialize)]
 struct Leaf {
@@ -107,6 +108,7 @@ impl OpenFile {
                 vec![]
             },
             selected: selected.map(str::to_owned),
+            earlier: doc.earlier_reader(),
         })
     }
     fn edit(&mut self, id: String, text: String) -> Result<View, String> {

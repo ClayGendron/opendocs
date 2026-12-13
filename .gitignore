@@ -30,3 +30,5 @@ node_modules/
 /.venv/
 /opendocs-demo/
 /docs/dist/
+
+__pycache__/

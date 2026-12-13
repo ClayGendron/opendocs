@@ -15,7 +15,33 @@ pub fn runtime(doc: &Document) -> &'static str {
     }
 }
 
+fn pin(kind: &str, hash: &str) -> Option<String> {
+    let versions: Value =
+        serde_json::from_str(include_str!("../../../runtime/office-versions.json"))
+            .expect("checked version registry");
+    versions[kind]
+        .as_object()?
+        .iter()
+        .find(|(_, h)| h.as_str() == Some(hash))
+        .map(|(v, _)| v.clone())
+}
+
+/// A registered release remains readable without replacing the runtime on disk.
+pub(crate) fn trusted(doc: &Document) -> Option<&str> {
+    let Some(zone) = doc.zone(crate::doc::ZoneKind::Runtime) else {
+        return Some(runtime(doc));
+    };
+    let js = zone.text(&doc.src);
+    if !doc.book() && !doc.deck() {
+        return (js == runtime(doc)).then_some(runtime(doc));
+    }
+    let actual = pin(doc.doc_type()?.as_str(), &runtime_hash(js))?;
+    (doc.tokens[zone.token].attr("data-odoc-version")?.value == actual).then_some(js)
+}
 impl Document {
+    pub fn earlier_reader(&self) -> bool {
+        (self.deck() || self.book()) && trusted(self).is_some_and(|js| js != runtime(self))
+    }
     pub fn deck(&self) -> bool {
         self.doc_type() == Some(DocType::Slide)
             && self
@@ -52,13 +78,7 @@ pub(crate) fn shell(
     let title = crate::mutation::escape(title)?;
     let kind = manifest["type"].as_str().unwrap_or_default();
     let hash = runtime_hash(runtime);
-    let versions: Value =
-        serde_json::from_str(include_str!("../../../runtime/office-versions.json"))
-            .expect("checked version registry");
-    let version = versions[kind]
-        .as_object()
-        .and_then(|pins| pins.iter().find(|(_, h)| h.as_str() == Some(hash.as_str())))
-        .map(|(v, _)| v)
+    let version = pin(kind, &hash)
         .ok_or_else(|| CliError::new("RUNTIME_PIN", "missing interactive runtime pin"))?;
     let json = canonical_json(&manifest);
     Ok(format!(

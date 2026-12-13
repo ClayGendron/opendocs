@@ -215,6 +215,13 @@ pub fn resolve_tty(json: bool, plain: bool, color: ColorChoice, tty: bool) -> (M
 /// from `Serialize`.
 pub trait Render {
     fn render(&self, mode: Mode, style: &Style) -> String;
+    /// Let preformatted responses hand their buffer directly to stdout.
+    fn into_rendered(self, mode: Mode, style: &Style) -> String
+    where
+        Self: Sized,
+    {
+        self.render(mode, style)
+    }
 }
 
 /// For responses that carry no data — a usage error, say. Nothing renders,
@@ -339,9 +346,9 @@ where
         Mode::Json => {
             writeln!(out, "{}", response.json())
         }
-        _ => match &response.data {
+        _ => match response.data {
             Some(data) => {
-                let body = data.render(mode, style);
+                let body = data.into_rendered(mode, style);
                 if body.is_empty() {
                     Ok(())
                 } else if body.ends_with(['\n', '\0']) {

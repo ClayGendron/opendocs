@@ -159,6 +159,9 @@ pub fn check(doc: &Document) -> Result<Vec<Warning>> {
             "expected opendocs/0.1",
         ));
     }
+    if doc.earlier_reader() {
+        warnings.push(Warning::new("EARLIER_READER","This file retains an earlier embedded reader. Use the saved values for calculations and check numbering in exports."));
+    }
     Ok(warnings)
 }
 

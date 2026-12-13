@@ -149,6 +149,11 @@ async def main(binary, root):
         await call(["drop-tab",book,"June"],True)
         rows=subprocess.check_output([binary,"get",book,"D1:D10000"],cwd=root)
         assert rows==b"\n"*10000
+        values=[["a\tb",'a"b'],["one\ntwo",""]]
+        await call(["set-range",book,"D1:E2","--values",json.dumps(values)])
+        assert (await call(["get",book,"D1:E2"]))["data"]["values"]==values
+        tsv=subprocess.check_output([binary,"get",book,"D1:E2"],cwd=root)
+        assert tsv==b'"a\tb"\t"a""b"\n"one\ntwo"\t\n',tsv
         await call(["undefine",book,"costs"])
         await call(["get",book,"Costs"],True)
         literal='</script> & café'

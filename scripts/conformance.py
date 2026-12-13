@@ -20,6 +20,46 @@ def splice(src, zone, content):
     return (src[:start] + content + src[end:]).encode()
 
 
+def embedded(spec, skeletons):
+    source = iter(spec.splitlines())
+    for opening in source:
+        if not opening.strip().startswith("```odoc-case "):
+            continue
+        _, ident, kind, *args = opening.split()
+        section = []
+        for line in source:
+            if line.strip() == "```":
+                break
+            section.append(line)
+        else:
+            raise ValueError(f"unclosed embedded case {ident}")
+        if section.count(".") != 1:
+            raise ValueError(f"expected one separator in {ident}")
+        split = section.index(".")
+        text = "\n".join(section[:split])
+        lines = section[split + 1:]
+        if kind == "splice":
+            data = splice(skeletons[args[0]], args[1], "\n" + text + "\n")
+        elif kind == "document":
+            data = (text + "\n").encode()
+        else:
+            raise ValueError(opening)
+        expected = []
+        for line in lines:
+            if not line.strip():
+                continue
+            code, pos = line.split()
+            row, col = map(int, pos.split(":"))
+            expected.append(dict(rule=code, line=row, col=col))
+        yield ident, data, expected
+
+def finding(f):
+    for key in ("line", "column"):
+        if type(f[key]) is not int or f[key] < 1:
+            raise ValueError(f"invalid finding coordinate {key}")
+    return f["code"], f["line"], f["column"], f["severity"]
+
+
 def cases():
     skeletons = {}
     for name, pin in json.loads((CORPUS / "skeletons.json").read_bytes()).items():
@@ -41,22 +81,7 @@ def cases():
                 data = splice(skeletons[case["skeleton"]], **case["splice"])
             yield case["id"], data, case["findings"]
     spec = (SPEC / "format-v0.1.md").read_text(encoding="utf8")
-    for block in spec.split("```odoc-case ")[1:]:
-        header, body = block.split("\n", 1)
-        ident, kind, *args = header.split()
-        text, lines = body.split("\n```", 1)[0].split("\n.\n", 1)
-        if kind == "splice":
-            data = splice(skeletons[args[0]], args[1], "\n" + text + "\n")
-        elif kind == "document":
-            data = (text + "\n").encode()
-        else:
-            raise ValueError(header)
-        expected = []
-        for line in lines.splitlines():
-            code, pos = line.split()
-            row, col = map(int, pos.split(":"))
-            expected.append(dict(rule=code, line=row, col=col))
-        yield ident, data, expected
+    yield from embedded(spec,skeletons)
 
     # Independent checks on the proposed extensions and the warning exit.
     small = splice(skeletons["web-minimal"], "content", '\n<p data-odoc="short1">Hi</p>\n')
@@ -95,8 +120,7 @@ def run(command):
             want = {(f["rule"], f["line"], f["col"],
                      "warning" if f["rule"] in WARNINGS else "error") for f in expected}
             valid = all(row[-1] == "warning" for row in want)
-            actual = {(f["code"], f["line"], f["column"], f["severity"])
-                      for f in reply["data"]["findings"]}
+            actual = {finding(f) for f in reply["data"]["findings"]}
             if (actual != want or proc.returncode != int(not valid)
                     or reply["success"] is not valid or reply["data"]["valid"] is not valid):
                 raise AssertionError((ident, want, actual, proc.returncode))

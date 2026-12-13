@@ -13,6 +13,12 @@ pub enum Data {
     Export { output: String, bytes: usize },
 }
 impl Render for Data {
+    fn into_rendered(self, mode: Mode, style: &Style) -> String {
+        match self {
+            Self::Plain(s) => s,
+            other => other.render(mode, style),
+        }
+    }
     fn render(&self, _: Mode, _: &Style) -> String {
         match self {
             Self::Range(d) => d

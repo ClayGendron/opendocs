@@ -24,7 +24,8 @@ Use `type: "sheet"` and `workbook: 1`. Each tab is a section with a
 stable data-odoc id and data-odoc-tab name. A single inert JSON script
 of class odoc-sheet-data stores the canonical object. Its keys are
 cells (address to raw input), id, name, names (workbook-scoped names
-to local ranges), numbers (unformatted numeric results for scratch calculations),\nand results (formula values and any other display
+to local ranges), numbers (unformatted numeric results for scratch calculations, an empty object when all cells are text, absent on older readers),
+and results (formula values and any other display
 text that differs from the input). Use sorted keys, LF, two spaces
 per level and escaped less-than signs. A1 coordinates are uppercase,
 from A1 through IV10000. Empty cells are absent. Names live with their
@@ -43,3 +44,12 @@ For this proposed profile, §11 counts the literal text of data islands
 as content when stripping markup. Small or sparse workbooks can still
 trip the advisory 2× warning because they duplicate a table. The
 profile makes no change to the web and doc measurements.
+
+## Earlier embedded readers
+
+The editor recognizes registered runtime version and digest pairs.
+A normal save preserves those pinned bytes. The EARLIER_READER
+warning flags files with the older presentation counter or scratch
+calculator. Use saved IronCalc results for calculations on those files
+and verify slide numbers before sharing. The proposal keeps runtime
+migration separate from content edits.

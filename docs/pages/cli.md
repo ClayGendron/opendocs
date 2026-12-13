@@ -21,7 +21,7 @@ Each row shows the arguments after `opendocs`. Replace capitalized operands. Tex
 
 | Command | Effect |
 | --- | --- |
-| `create FILE --title TEXT [--type web\|doc]` | Create a new file. The default is web. Returns the first heading ID. |
+| `create FILE --title TEXT [--type web\|doc\|slide\|sheet]` | Create a new file. The default is web. Returns the first heading, slide or tab ID. |
 | `insert FILE --after ID --tag p --text TEXT` | Add a sibling. Use `--before` for the other side. |
 | `edit FILE ID --text TEXT` | Replace all inline content in a leaf with escaped text. |
 | `remove FILE ID` | Delete the block and its descendants. |
@@ -36,6 +36,12 @@ opendocs restyle report.html n7nah1 --token odoc-note --dry-run
 opendocs move report.html z0e23k --before wramza --dry-run
 opendocs remove report.html 6z2hv9 --dry-run
 ```
+
+## Work with decks and workbooks
+
+Use [slides](slides.md) for section insertion, images, speaker notes, fragments, and PDF or PNG export. The slide section and heading have separate IDs.
+
+Use [sheets](sheets.md) for cell and range commands. Plain get output uses tab-separated fields with CSV-style quoting and one record terminator per row. JSON also contains raw inputs and defined names. Add or rename a tab with `tab`, remove it with `drop-tab`, and manage named ranges with `define` and `undefine`. Use `set-range` for a single atomic matrix write.
 
 ## Control a write
 

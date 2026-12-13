@@ -25,16 +25,12 @@ pub fn checked(doc: &Document) -> Preview {
 
 fn prepare(doc: &Document, selected: Option<&str>) -> Preview {
     let warnings = crate::mutation::check(doc)?;
-    let trusted = crate::office::runtime(doc);
-    if doc
-        .zone(ZoneKind::Runtime)
-        .is_some_and(|z| z.text(&doc.src) != trusted)
-    {
-        return Err(CliError::new(
+    let trusted = crate::office::trusted(doc).ok_or_else(|| {
+        CliError::new(
             "UNKNOWN_RUNTIME",
             "cannot preview an unrecognized document runtime",
-        ));
-    }
+        )
+    })?;
     let (hash, script) = match selected {
         Some(id) if crate::validate::is_valid_id(id) => {
             let body = include_str!("focus.js");

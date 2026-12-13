@@ -87,7 +87,15 @@ async function workbook(page,js){
     t.cells.G1='two\nlines';
     return open+JSON.stringify(t);
   });
-  await page.setContent(test);
+  await page.setContent(test.replace(/(<script type="application[/]json" class="odoc-sheet-data">)([^<]*)<[/]script>\s*<table><caption>Summary/,(_,open,json)=>{
+    const t=JSON.parse(json);
+    t.cells={A1:'Station 1',A2:'Station 2'};t.results={};t.numbers={};
+    return open+JSON.stringify(t)+'</script><table><caption>Summary';
+  }));
+  await page.getByText('Summary',{exact:true}).click();
+  await calc.fill('=COUNT(A1:A2)');await calc.press('Enter');
+  assert.equal(await page.locator('output').innerText(),'= 0');
+  await page.getByText('Survey',{exact:true}).click();
   await cell('G1').click();
   assert.equal(await page.getByLabel('Saved input').inputValue(),'two\nlines');
   await calc.fill('=SUM(F1:F2)');await calc.press('Enter');

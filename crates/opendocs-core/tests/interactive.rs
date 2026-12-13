@@ -75,7 +75,8 @@ fn scratch_numbers_are_unformatted_and_exclude_numeric_text() {
     )
     .unwrap();
     let tabs = sheet::parse(&Document::parse(after.document)).unwrap();
-    assert!(!tabs[0].numbers.contains_key("A1"));
-    assert_eq!(tabs[0].numbers["B1"], "-0.5");
-    assert_eq!(tabs[0].numbers["D1"], "1.5");
+    let numbers = tabs[0].numbers.as_ref().unwrap();
+    assert!(!numbers.contains_key("A1"));
+    assert_eq!(numbers["B1"], "-0.5");
+    assert_eq!(numbers["D1"], "1.5");
 }
