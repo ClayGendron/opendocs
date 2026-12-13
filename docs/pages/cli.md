@@ -57,6 +57,10 @@ Success includes `success`, `data` and `warnings`. Check `error.code` on failure
 | 2 | Usage error | Check arguments with `--help` |
 | 3 | File busy | Retry with a bounded timeout |
 
+## Images
+
+Use [image exchange](images.md) to embed, retrieve and replace images. `opendocs images report.html` lists IDs and types. `read --image-refs` emits short references in Markdown.
+
 ## Serve a client
 
 `opendocs mcp` serves one tool over stdio. The [MCP guide](mcp.md) shows how to pass arguments and read the response.

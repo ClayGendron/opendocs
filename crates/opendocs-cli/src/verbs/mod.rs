@@ -1,3 +1,4 @@
+pub mod images;
 pub mod outline;
 pub mod read;
 pub mod validate;

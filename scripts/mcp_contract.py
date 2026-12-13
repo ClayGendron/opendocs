@@ -58,7 +58,40 @@ async def main(binary, root):
         saved = Path(root, "sample.png").read_bytes()
         assert (await call("render empty.html --out sample.png",True))["error"]["code"]=="FILE_WRITE"
         assert Path(root, "sample.png").read_bytes()==saved
-        print("MCP stdio, CLI parity and recovery passed")
+        article = Path(__file__).resolve().parents[1] / "spec/fixtures/web-article.html"
+        picture = Path(__file__).resolve().parents[1] / "desktop/src-tauri/icons/128x128.png"
+        listed = await call(["images",str(article)])
+        chart = listed["data"]["images"][0]
+        assert chart["mime"]=="image/svg+xml" and chart["bytes"]>100
+        compact = await call(["read",str(article),"--image-refs"])
+        assert "odoc-image:"+chart["id"] in compact["data"] and "data:image" not in compact["data"]
+        saved_image = await call(["images",str(article),chart["id"],"--out","chart.svg"])
+        assert b"<svg" in Path(root,"chart.svg").read_bytes()
+        assert saved_image["data"]["images"] == [chart]
+        anchor = (await call(["outline",name]))["data"]["blocks"][0]["id"]
+        alt='Figure "1" & chart'
+        added=await call(["insert",name,"--after",anchor,"--image",str(picture),"--alt",alt])
+        block=added["data"]["ids"][0]
+        native=await session.call_tool("opendocs",{"command":["images",name,block]})
+        assert not native.isError and len(native.content)==2
+        assert "base64" not in native.content[0].text
+        assert native.content[1].mimeType=="image/png"
+        assert base64.b64decode(native.content[1].data)==picture.read_bytes()
+        assert json.loads(native.content[0].text)["data"]["images"][0]["alt"]==alt
+        await call(["images",name,block,"--out","chart.svg"],True)
+        await call(["images",name,block,"--out","original.png"])
+        await call(["images",name,block,"--out","original.png"],True)
+        assert Path(root,"original.png").read_bytes()==picture.read_bytes()
+        modified=await call(["edit",name,block,"--image","chart.svg","--alt","Chart"])
+        assert modified["data"]["ids"]==[block]
+        raw=subprocess.check_output([binary,"images",name,block,"--out","export.svg"],cwd=root)
+        assert block.encode() in raw
+        assert Path(root,"export.svg").read_bytes()==Path(root,"chart.svg").read_bytes()
+        before=Path(root,name).read_bytes()
+        await call(["edit",name,anchor,"--image","chart.svg","--alt","Oops"],True)
+        await call(["insert",name,"--after",anchor,"--image",name,"--alt","Oops"],True)
+        assert before==Path(root,name).read_bytes()
+        print("MCP stdio, native images, disk round trips, CLI parity and recovery passed")
 
 
 if __name__ == "__main__":

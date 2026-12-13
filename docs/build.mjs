@@ -25,7 +25,7 @@ function icon(name){
 }
 const groups = {
   'Getting started':{index:'book-open',install:'download','first-report':'rocket'},
-  'Using opendocs':{desktop:'monitor',cli:'terminal',mcp:'blocks',transactions:'git-branch',verification:'scan-eye'},
+  'Using opendocs':{desktop:'monitor',cli:'terminal',mcp:'blocks',images:'image',transactions:'git-branch',verification:'scan-eye'},
   'How it works':{format:'layers',pagination:'files',performance:'chart-no-axes-column'},
   'Resources':{troubleshooting:'life-buoy',contributing:'git-pull-request'}
 };

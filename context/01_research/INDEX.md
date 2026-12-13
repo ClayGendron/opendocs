@@ -18,6 +18,8 @@
   On identical briefs over identical code, two independent review passes found completely disjoint defects (10 and 4), and pass 2 found a crash of the same class pass 1 had already "fixed" — evidence that a single adversarial pass clears far less than it appears to, and that fixing an instance is not fixing a category.
 - [Unix CLI conventions and exemplary modern CLIs — what they prescribe for opendocs, and the amendments D-0003 needs](2026-07-24-unix-cli-conventions.md) · 2026-07-24 · complete · research agent (for Clay Gendron)
   clig.dev, POSIX/GNU, and six exemplary CLIs (git, gh, jq, sqlite, pandoc, bat/ripgrep) validate most of D-0003 but demand one hard change — exit 2 must mean usage error, not applied-with-caveats — plus explicit stream discipline, NDJSON for query, `-`/`-o -` filter mode, a git-style stability statement with envelope versioning rules, SIGPIPE-as-success handling, and a defined TTY behavior matrix.
+- [Pass image bytes to the host](2026-12-13-agent-images.md) · 2026-12-13 · complete · Codex
+  Separate a short text projection from lossless per-block image access via MCP and fresh local files.
 - [Teach the file through a real edit](2026-12-13-documentation.md) · 2026-12-13 · complete · Codex
   Readers can follow the demo offline and compare commands, file structure and the resulting page.
 - [A reproducible first report](2026-12-13-first-run.md) · 2026-12-13 · complete · Codex

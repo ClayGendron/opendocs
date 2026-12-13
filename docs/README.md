@@ -19,7 +19,7 @@ Extract the whole archive and open `index.html`.
 | Goal | Pages |
 | --- | --- |
 | Get started | [Introduction](pages/index.md), [installation](pages/install.md), [first report](pages/first-report.md) |
-| Edit files | [Desktop editor](pages/desktop.md), [CLI reference](pages/cli.md), [MCP for agents](pages/mcp.md), [atomic edits](pages/transactions.md), [verification](pages/verification.md) |
+| Edit files | [Desktop editor](pages/desktop.md), [CLI reference](pages/cli.md), [MCP for agents](pages/mcp.md), [images](pages/images.md), [atomic edits](pages/transactions.md), [verification](pages/verification.md) |
 | Understand the design | [File format](pages/format.md), [pagination](pages/pagination.md), [size and cost measurements](pages/performance.md) |
 | Get involved | [Troubleshooting](pages/troubleshooting.md), [contributing](pages/contributing.md) |
 

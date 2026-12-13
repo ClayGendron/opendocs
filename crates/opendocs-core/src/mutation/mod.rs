@@ -16,6 +16,19 @@ pub use storage::{Options, save};
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
 pub enum Op {
+    #[serde(skip)]
+    ImageInsert {
+        before: Option<String>,
+        after: Option<String>,
+        src: String,
+        alt: String,
+    },
+    #[serde(skip)]
+    ImageEdit {
+        id: String,
+        src: String,
+        alt: String,
+    },
     Insert {
         before: Option<String>,
         after: Option<String>,
@@ -73,6 +86,10 @@ fn mint(used: &mut HashSet<String>) -> Result<String> {
         "ID_EXHAUSTED",
         "could not mint a unique block id",
     ))
+}
+
+fn attribute(text: &str) -> Result<String> {
+    Ok(escape(text)?.replace('"', "&quot;"))
 }
 
 fn escape(s: &str) -> Result<String> {
@@ -175,14 +192,17 @@ fn preflight(doc: &Document, ops: &[Op]) -> Result<()> {
     let mut targets = std::collections::BTreeSet::new();
     for op in ops {
         match op {
-            Op::Insert { before, after, .. } => {
+            Op::Insert { before, after, .. } | Op::ImageInsert { before, after, .. } => {
                 targets.insert(position(before, after)?.0);
             }
             Op::Move { id, before, after } => {
                 targets.insert(id);
                 targets.insert(position(before, after)?.0);
             }
-            Op::Edit { id, .. } | Op::Remove { id } | Op::Restyle { id, .. } => {
+            Op::ImageEdit { id, .. }
+            | Op::Edit { id, .. }
+            | Op::Remove { id }
+            | Op::Restyle { id, .. } => {
                 targets.insert(id);
             }
         }
@@ -220,6 +240,7 @@ fn preflight(doc: &Document, ops: &[Op]) -> Result<()> {
 
 enum Action<'a> {
     Replace(String),
+    Whole(String),
     Remove,
     Place(String, bool),
     Style(&'a str),
@@ -239,6 +260,7 @@ fn rewrite(doc: &Document, id: &str, action: Action<'_>) -> Result<String> {
                 }
                 hit = true;
                 match &action {
+                    Action::Whole(s) => el.replace(s, ContentType::Html),
                     Action::Replace(s) => el.set_inner_content(s, ContentType::Html),
                     Action::Remove => el.remove(),
                     Action::Place(s, true) => el.before(s, ContentType::Html),
@@ -319,6 +341,46 @@ fn place(doc: &Document, anchor: &str, before: bool, tag: &str, html: &str) -> R
 
 fn apply(doc: &Document, op: Op, used: &mut HashSet<String>) -> Result<(String, String)> {
     match op {
+        Op::ImageInsert {
+            before,
+            after,
+            src,
+            alt,
+        } => {
+            let (anchor, first) = position(&before, &after)?;
+            let id = mint(used)?;
+            let html = format!(
+                r#"<img data-odoc="{id}" alt="{}" src="{}">"#,
+                attribute(&alt)?,
+                attribute(&src)?
+            );
+            Ok((place(doc, anchor, first, "img", &html)?, id))
+        }
+        Op::ImageEdit { id, src, alt } => {
+            let b = block(doc, &id)?;
+            if b.tag != "img" {
+                return Err(CliError::new("NOT_IMAGE", "choose an image block"));
+            }
+            let tag = &doc.tokens[b.token];
+            let mut html = b.span.slice(&doc.src).to_owned();
+            let mut fields = vec![];
+            for (key, value) in [("alt", alt), ("src", src)] {
+                let end = html.len() - 1;
+                let (start, stop, space) = tag.attr(key).map_or((end, end, " "), |a| {
+                    (a.span.start - b.span.start, a.span.end - b.span.start, "")
+                });
+                fields.push((
+                    start,
+                    stop,
+                    format!(r#"{space}{key}="{}""#, attribute(&value)?),
+                ));
+            }
+            fields.sort_by_key(|f| std::cmp::Reverse(f.0));
+            for (a, b, v) in fields {
+                html.replace_range(a..b, &v);
+            }
+            Ok((rewrite(doc, &id, Action::Whole(html))?, id))
+        }
         Op::Edit { id, text } => {
             let b = block(doc, &id)?;
             if !b.editable_text() {

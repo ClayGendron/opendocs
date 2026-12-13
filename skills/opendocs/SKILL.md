@@ -15,3 +15,8 @@ PNG and inspect every page for clipping, lost content and legibility.
 MCP returns image content. If capture is unavailable, check the outline
 and tell the user the file is **not visually verified**. A captured
 image still needs inspection before you call the document done.
+
+Use `read FILE --image-refs` for Markdown with short image references.
+List images with `images FILE`. Call `images FILE ID` over MCP for an
+image content item, or add `--out fresh.png` for local vision tools.
+Use the correct file extension. Inspect the original before describing it.

@@ -42,8 +42,27 @@ pub struct JsonBlock {
     pub children: Vec<JsonBlock>,
 }
 
-pub fn run(file: &str, projection: Projection) -> Response<Content> {
-    let result = super::load(file).and_then(|(doc, _)| {
+pub fn run(file: &str, image_refs: bool, projection: Projection) -> Response<Content> {
+    let result = super::load(file).and_then(|(mut doc, _)| {
+        if image_refs {
+            if projection != Projection::Markdown {
+                return Err(CliError::usage(
+                    "IMAGE_REFS",
+                    "--image-refs requires Markdown",
+                ));
+            }
+            // Change only the projection's attribute, never the source.
+            for b in doc.blocks.iter().filter(|b| b.tag == "img") {
+                let id =
+                    b.id.as_deref()
+                        .ok_or_else(|| CliError::new("INVALID_ID", "image has no id"))?;
+                if let opendocs_core::scan::Token::Start { attrs, .. } = &mut doc.tokens[b.token] {
+                    if let Some(attr) = attrs.iter_mut().find(|a| a.name == "src") {
+                        attr.value = format!("odoc-image:{id}");
+                    }
+                }
+            }
+        }
         let content = match projection {
             Projection::Markdown => Content::Text(opendocs_core::markdown::to_markdown(&doc)),
             Projection::Html => Content::Text(html(&doc)?),

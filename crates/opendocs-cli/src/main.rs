@@ -84,6 +84,14 @@ enum Command {
         #[arg(value_name = "FILE")]
         file: String,
     },
+    /// List image metadata or extract one image by stable id
+    Images {
+        file: String,
+        id: Option<String>,
+        /// Write original bytes to a fresh path. Omit for native MCP image content.
+        #[arg(long, short = 'o')]
+        out: Option<String>,
+    },
     /// Print the document's content
     Read {
         /// Document to read; `-` reads stdin
@@ -93,6 +101,9 @@ enum Command {
         /// Projection to emit
         #[arg(long = "as", value_enum, default_value_t = ReadAs::Markdown)]
         format: ReadAs,
+        /// Refer to image ids in Markdown. Fetch bytes with images FILE ID.
+        #[arg(long)]
+        image_refs: bool,
     },
     /// Check the document against the ODOC-R rules in spec/format-v0.1.md
     Validate {
@@ -133,13 +144,16 @@ fn main() -> ExitCode {
     )
 }
 
-trait Sink {
+trait Sink: Sized {
     type Output;
     const MCP: bool;
     fn tty(&self) -> bool {
         false
     }
     fn send<T: serde::Serialize + output::Render>(self, response: Response<T>) -> Self::Output;
+    fn images(self, r: Response<verbs::images::Images>) -> Self::Output {
+        self.send(r)
+    }
     fn shot(self, r: Response<verbs::render::Shot>) -> Self::Output
     where
         Self: Sized,
@@ -181,7 +195,8 @@ impl Cli {
     fn dispatch<S: Sink>(self, sink: S) -> S::Output {
         let stream = match &self.command {
             Command::Write(w) => w.stdin() || w.filter(),
-            Command::Render { file, .. }
+            Command::Images { file, .. }
+            | Command::Render { file, .. }
             | Command::Read { file, .. }
             | Command::Outline { file }
             | Command::Validate { file } => file == "-",
@@ -194,6 +209,13 @@ impl Cli {
             ))));
         }
         match self.command {
+            Command::Images { file, id, out } => sink.images(verbs::images::run(
+                &file,
+                id,
+                out,
+                S::MCP,
+                self.fail_on_warning,
+            )),
             Command::Render { file, out } => {
                 let out = if S::MCP {
                     out
@@ -209,8 +231,13 @@ impl Cli {
                 sink.write(w.run(self.fail_on_warning, tty), filter)
             }
             Command::Outline { file } => sink.send(verbs::outline::run(&file)),
-            Command::Read { file, format } => sink.send(verbs::read::run(
+            Command::Read {
+                file,
+                format,
+                image_refs,
+            } => sink.send(verbs::read::run(
                 &file,
+                image_refs,
                 match format {
                     ReadAs::Markdown => verbs::read::Projection::Markdown,
                     ReadAs::Html => verbs::read::Projection::Html,

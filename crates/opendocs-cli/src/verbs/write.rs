@@ -34,6 +34,17 @@ pub enum Kind {
     Web,
     Doc,
 }
+#[derive(Args)]
+pub struct Content {
+    #[arg(long, required_unless_present = "image", conflicts_with = "image")]
+    text: Option<String>,
+    /// Embed a local image. Supply --alt with a description.
+    #[arg(long, requires = "alt")]
+    image: Option<String>,
+    #[arg(long, requires = "image")]
+    alt: Option<String>,
+}
+
 #[derive(Subcommand)]
 pub enum Write {
     /// Start a new document with a heading. Never overwrite.
@@ -51,18 +62,18 @@ pub enum Write {
         dest: Destination,
         #[command(flatten)]
         pos: Position,
-        #[arg(long, default_value = "p")]
+        #[arg(long, conflicts_with = "image", default_value = "p")]
         tag: String,
-        #[arg(long)]
-        text: String,
+        #[command(flatten)]
+        content: Content,
     },
     /// Replace a leaf block's contents with literal text.
     Edit {
         #[command(flatten)]
         dest: Destination,
         id: String,
-        #[arg(long)]
-        text: String,
+        #[command(flatten)]
+        content: Content,
     },
     /// Remove this block and its descendants.
     Remove {
@@ -121,17 +132,37 @@ impl Write {
                     title,
                 });
             }
-            Self::Edit { id, text, .. } => Op::Edit { id, text },
+            Self::Edit { id, content, .. } => match content.image {
+                Some(path) => Op::ImageEdit {
+                    id,
+                    src: super::images::embed(&path)?,
+                    alt: content.alt.unwrap_or_default(),
+                },
+                None => Op::Edit {
+                    id,
+                    text: content.text.unwrap_or_default(),
+                },
+            },
             Self::Move { id, pos, .. } => Op::Move {
                 id,
                 before: pos.before,
                 after: pos.after,
             },
-            Self::Insert { tag, text, pos, .. } => Op::Insert {
-                tag,
-                text,
-                before: pos.before,
-                after: pos.after,
+            Self::Insert {
+                tag, content, pos, ..
+            } => match content.image {
+                Some(path) => Op::ImageInsert {
+                    src: super::images::embed(&path)?,
+                    alt: content.alt.unwrap_or_default(),
+                    before: pos.before,
+                    after: pos.after,
+                },
+                None => Op::Insert {
+                    tag,
+                    text: content.text.unwrap_or_default(),
+                    before: pos.before,
+                    after: pos.after,
+                },
             },
             Self::Restyle { id, token, .. } => Op::Restyle { id, token },
             Self::Remove { id, .. } => Op::Remove { id },

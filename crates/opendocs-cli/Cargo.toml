@@ -21,6 +21,7 @@ clap.workspace = true
 opendocs-core = { path = "../opendocs-core", version = "0.1.0" }
 serde.workspace = true
 serde_json.workspace = true
+data-url = "0.3.2"
 
 [dev-dependencies]
 fs2 = "0.4"

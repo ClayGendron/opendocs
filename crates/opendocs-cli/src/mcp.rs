@@ -24,6 +24,14 @@ struct Capture;
 impl Sink for Capture {
     type Output = CallToolResult;
     const MCP: bool = true;
+    fn images(self, mut r: Response<verbs::images::Images>) -> CallToolResult {
+        let content = r.data.as_mut().and_then(|d| d.content.take());
+        let mut reply = self.send(r);
+        if let Some((data, mime)) = content {
+            reply.content.push(ContentBlock::image(data, mime));
+        }
+        reply
+    }
     fn shot(self, mut r: Response<verbs::render::Shot>) -> CallToolResult {
         let png = r.data.as_mut().and_then(|d| d.png.take());
         let mut reply = self.send(r);
@@ -62,7 +70,7 @@ struct Server {
 #[tool_router]
 impl Server {
     #[tool(
-        description = "Run opendocs CLI arguments on local files. Use an argv array for text and paths. Outline for stable ids. Validation passing is NOT delivery. Run validate, render and inspect the screenshot. If unavailable, report not visually verified."
+        description = "Run opendocs CLI arguments on local files. Use an argv array for text and paths. Outline for stable ids. Use read FILE --image-refs, then images FILE ID for native image content. Validation passing is NOT delivery. Run validate, render and inspect the screenshot. If unavailable, report not visually verified."
     )]
     async fn opendocs(&self, Parameters(req): Parameters<Request>) -> CallToolResult {
         tokio::task::spawn_blocking(move || execute(req.command))
