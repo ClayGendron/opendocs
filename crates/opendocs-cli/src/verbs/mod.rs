@@ -50,4 +50,5 @@ pub fn load(file: &str) -> Result<(Document, String), CliError> {
     Ok((doc, label))
 }
 pub mod render;
+pub mod sheets;
 pub mod write;

@@ -113,6 +113,41 @@ async def main(binary, root):
         await call(["remove",d,page])
         final=(await call(["outline",d]))["data"]["blocks"]
         assert len(final)==1 and final[0]["id"]==cover and final[0]["children"][0]["text"]=="Talk"
+        book="budget.html"
+        await call(["validate",str(sample.with_name("estuary-sheets.html")),"--fail-on-warning"])
+        tab=(await call(["create",book,"--type","sheet","--title","Expenses"]))["data"]["ids"][0]
+        await call(["set-range",book,"A1:B3","--values",json.dumps([["item","cost"],["Tea, milk",3],["Bread",5]])])
+        await call(["define",book,"Costs","--range","Sheet1!B2:B3"])
+        assert (await call(["get",book,"Costs"]))["data"]["values"]==[["3"],["5"]]
+        await call(["tab",book,"--name","Report"])
+        await call(["set",book,"Report!B1","--formula","=SUM(Costs)+Sheet1!B2"])
+        await call(["tab",book,"--rename","Sheet1","--name","June"])
+        await call(["set",book,"June!B2","--value","7"])
+        report=(await call(["get",book,"Report!B1"]))["data"]
+        assert report["values"]==[["19"]] and 'June!B2' in report["inputs"][0][0],report
+        assert (await call(["get",book,"June!B2"]))["data"]["id"]==tab
+        await call(["export",book,"--tab","June","--out","expenses.csv"])
+        csv=Path(root,"expenses.csv").read_bytes()
+        assert b'"Tea, milk",7\r\n' in csv
+        before=Path(root,book).read_bytes()
+        for args in [["export",book,"--tab","Report","--out","expenses.csv"],
+                     ["tab",book,"--name","june"],["set",book,"A10001","--value","oops"],
+                     ["set-range",book,"A1:B2","--values","[[1]]"],["remove",book,tab]]:
+            await call(args,True)
+        assert Path(root,book).read_bytes()==before and Path(root,"expenses.csv").read_bytes()==csv
+        await call(["drop-tab",book,"Report"])
+        await call(["drop-tab",book,"June"],True)
+        await call(["undefine",book,"Costs"])
+        await call(["get",book,"Costs"],True)
+        literal='</script> & café'
+        await call(["set",book,"C1","--value",literal])
+        assert (await call(["get",book,"C1"]))["data"]["values"]==[[literal]]
+        assert b'\\u003C/script>' in Path(root,book).read_bytes()
+        damaged=Path(root,"damaged.html")
+        damaged.write_bytes(Path(root,book).read_bytes().replace(b"<td>Bread</td>",b"<td>Rolls</td>"))
+        await call(["validate","damaged.html"],True)
+        await call(["set","damaged.html","A1","--value","change"],True)
+        print("Workbooks, decks, export and rollback passed")
         print("MCP stdio, native images, disk round trips, CLI parity and recovery passed")
 
 

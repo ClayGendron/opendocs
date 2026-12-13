@@ -95,7 +95,10 @@ pub fn save(
     change: Change,
     opts: Options<'_>,
 ) -> Result<Outcome<Receipt>> {
-    let create = matches!(change, Change::Create { .. } | Change::Deck { .. });
+    let create = matches!(
+        change,
+        Change::Create { .. } | Change::Deck { .. } | Change::Workbook { .. }
+    );
     let dest = out.unwrap_or(file);
     let output = (dest != "-").then(|| path(dest)).transpose()?;
     let input = (!create && file != "-").then(|| path(file)).transpose()?;

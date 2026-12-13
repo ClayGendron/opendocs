@@ -16,6 +16,7 @@ pub mod markdown;
 pub mod office;
 pub mod output;
 pub mod scan;
+pub mod sheet;
 pub mod validate;
 
 pub use doc::Document;

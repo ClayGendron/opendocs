@@ -34,6 +34,7 @@ pub enum Kind {
     Web,
     Doc,
     Slide,
+    Sheet,
 }
 #[derive(Args)]
 pub struct Content {
@@ -59,6 +60,60 @@ pub enum Write {
         /// Slide aspect ratio (16:9 or 4:3)
         #[arg(long)]
         aspect: Option<String>,
+    },
+    /// Add a tab. Rename an existing tab with --rename OLD.
+    Tab {
+        #[command(flatten)]
+        dest: Destination,
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        rename: Option<String>,
+    },
+    /// Remove a worksheet by name.
+    DropTab {
+        #[command(flatten)]
+        dest: Destination,
+        tab: String,
+    },
+    /// Set one cell by A1 address or defined name.
+    Set {
+        #[command(flatten)]
+        dest: Destination,
+        range: String,
+        #[arg(
+            long,
+            required_unless_present = "formula",
+            conflicts_with = "formula",
+            allow_negative_numbers = true
+        )]
+        value: Option<String>,
+        #[arg(long)]
+        formula: Option<String>,
+    },
+    /// Fill an exact rectangle from a JSON matrix or a JSON file.
+    SetRange {
+        #[command(flatten)]
+        dest: Destination,
+        range: String,
+        #[arg(long, required_unless_present = "input", conflicts_with = "input")]
+        values: Option<String>,
+        #[arg(long)]
+        input: Option<String>,
+    },
+    /// Define a workbook-wide name for a rectangle.
+    Define {
+        #[command(flatten)]
+        dest: Destination,
+        name: String,
+        #[arg(long)]
+        range: String,
+    },
+    /// Remove a defined name.
+    Undefine {
+        #[command(flatten)]
+        dest: Destination,
+        name: String,
     },
     /// Add a sibling and return its new stable id.
     Insert {
@@ -113,6 +168,12 @@ impl Write {
     pub fn dest(&self) -> &Destination {
         match self {
             Self::Create { dest, .. }
+            | Self::Tab { dest, .. }
+            | Self::DropTab { dest, .. }
+            | Self::Set { dest, .. }
+            | Self::SetRange { dest, .. }
+            | Self::Define { dest, .. }
+            | Self::Undefine { dest, .. }
             | Self::Insert { dest, .. }
             | Self::Edit { dest, .. }
             | Self::Move { dest, .. }
@@ -129,7 +190,59 @@ impl Write {
         self.dest().file == "-" && !matches!(self, Self::Create { .. })
     }
     fn change(self) -> Result<Change, CliError> {
+        use opendocs_core::sheet::Edit;
         Ok(Change::Batch(vec![match self {
+            Self::Tab { name, rename, .. } => {
+                return Ok(Change::Sheet(match rename {
+                    Some(tab) => Edit::Rename { tab, name },
+                    None => Edit::Add { name },
+                }));
+            }
+            Self::DropTab { tab, .. } => return Ok(Change::Sheet(Edit::Drop { tab })),
+            Self::Define { name, range, .. } => {
+                return Ok(Change::Sheet(Edit::Define { name, range }));
+            }
+            Self::Undefine { name, .. } => return Ok(Change::Sheet(Edit::Undefine { name })),
+            Self::Set {
+                range,
+                value,
+                formula,
+                ..
+            } => {
+                let raw = if let Some(f) = formula {
+                    if !f.starts_with('=') || f.len() == 1 {
+                        return Err(CliError::usage("FORMULA", "begin a formula with ="));
+                    }
+                    f
+                } else {
+                    let s = value.unwrap_or_default();
+                    if s.starts_with('=') {
+                        format!("'{s}")
+                    } else {
+                        s
+                    }
+                };
+                return Ok(Change::Sheet(Edit::Set {
+                    range,
+                    values: vec![vec![raw]],
+                }));
+            }
+            Self::SetRange {
+                range,
+                values,
+                input,
+                ..
+            } => {
+                let data = match input {
+                    Some(path) => std::fs::read_to_string(path)
+                        .map_err(|e| CliError::new("FILE_READ", e.to_string()))?,
+                    None => values.unwrap_or_default(),
+                };
+                return Ok(Change::Sheet(Edit::Set {
+                    range,
+                    values: super::sheets::matrix(&data)?,
+                }));
+            }
             Self::Create {
                 kind,
                 title,
@@ -144,6 +257,9 @@ impl Write {
                 }
                 if aspect.is_some() {
                     return Err(CliError::usage("ASPECT", "--aspect requires slide type"));
+                }
+                if matches!(kind, Kind::Sheet) {
+                    return Ok(Change::Workbook { title });
                 }
                 return Ok(Change::Create {
                     paged: matches!(kind, Kind::Doc),

@@ -260,6 +260,12 @@ impl Document {
 
     /// Text of a block's own inline content, with descendant blocks skipped.
     pub fn block_text(&self, block: &Block) -> String {
+        if self.book() {
+            return self.tokens[block.token]
+                .attr("data-odoc-tab")
+                .map(|a| a.value.clone())
+                .unwrap_or_default();
+        }
         let mut out = String::new();
         self.walk_inline(block, &mut |t| match t {
             Token::Text { span } => {

@@ -81,6 +81,16 @@ enum Command {
     Mcp,
     #[command(flatten)]
     Write(verbs::write::Write),
+    /// Read a worksheet cell, range or defined name. JSON includes formulas.
+    Get { file: String, range: String },
+    /// Export the calculated values from a tab as CSV.
+    Export {
+        file: String,
+        #[arg(long)]
+        tab: String,
+        #[arg(short = 'o', long)]
+        out: String,
+    },
     /// Print the block tree with stable ids, depth, and block kind
     Outline {
         /// Document to read; `-` reads stdin
@@ -198,7 +208,9 @@ impl Cli {
     fn dispatch<S: Sink>(self, sink: S) -> S::Output {
         let stream = match &self.command {
             Command::Write(w) => w.stdin() || w.filter(),
-            Command::Images { file, .. }
+            Command::Get { file, .. }
+            | Command::Export { file, .. }
+            | Command::Images { file, .. }
             | Command::Render { file, .. }
             | Command::Read { file, .. }
             | Command::Outline { file }
@@ -212,6 +224,18 @@ impl Cli {
             ))));
         }
         match self.command {
+            Command::Get { file, range } => sink.send(verbs::sheets::run(
+                &file,
+                &range,
+                None,
+                self.fail_on_warning,
+            )),
+            Command::Export { file, tab, out } => sink.send(verbs::sheets::run(
+                &file,
+                &tab,
+                Some(out),
+                self.fail_on_warning,
+            )),
             Command::Images { file, id, out } => sink.images(verbs::images::run(
                 &file,
                 id,

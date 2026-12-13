@@ -53,6 +53,8 @@ pub enum Op {
     },
 }
 pub enum Change {
+    Workbook { title: String },
+    Sheet(crate::sheet::Edit),
     Deck { title: String, ratio: String },
     Create { paged: bool, title: String },
     Batch(Vec<Op>),
@@ -67,7 +69,7 @@ pub struct Receipt {
 }
 type Result<T> = std::result::Result<T, CliError>;
 
-fn mint(used: &mut HashSet<String>) -> Result<String> {
+pub(crate) fn mint(used: &mut HashSet<String>) -> Result<String> {
     for _ in 0..64 {
         let mut bytes = [0u8; 6];
         getrandom::fill(&mut bytes).map_err(|e| CliError::new("RANDOM", e.to_string()))?;
@@ -481,6 +483,21 @@ pub fn transform(source: String, change: Change) -> Result<(Receipt, Vec<Warning
     let mut doc;
     let mut warnings;
     match change {
+        Change::Workbook { title } => {
+            let id = mint(&mut used)?;
+            doc = Document::parse(crate::sheet::create(&title, id.clone())?);
+            ids.push(id);
+            warnings = check(&doc)?;
+        }
+        Change::Sheet(edit) => {
+            doc = Document::parse(source);
+            check(&doc)?;
+            used.extend(doc.blocks.iter().filter_map(|b| b.id.clone()));
+            let (next, id) = crate::sheet::apply(&doc, edit, &mut used)?;
+            doc = Document::parse(next);
+            warnings = check(&doc)?;
+            ids.push(id);
+        }
         Change::Deck { title, ratio } => {
             let id = mint(&mut used)?;
             let heading = mint(&mut used)?;
@@ -497,6 +514,12 @@ pub fn transform(source: String, change: Change) -> Result<(Receipt, Vec<Warning
         Change::Batch(ops) => {
             doc = Document::parse(source);
             warnings = check(&doc)?;
+            if doc.book() {
+                return Err(CliError::usage(
+                    "WORKBOOK",
+                    "use workbook commands for sheet edits",
+                ));
+            }
             preflight(&doc, &ops)?;
             used.extend(doc.blocks.iter().filter_map(|b| b.id.clone()));
             for op in ops {

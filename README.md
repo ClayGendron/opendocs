@@ -76,4 +76,7 @@ the saved file and warns before replacing inline formatting with text.
   The four scripts used 22,021 opendocs tool tokens and 22,446 DOCX tool tokens.
   Both took 24 calls. Two Markdown savings targets were missed.
 - Read the [project decisions](context/02_decision/INDEX.md) and [license](LICENSE).
-  This implementation covers web and doc files.
+  The four formats include [slides](docs/pages/slides.md) and
+  [sheets](docs/pages/sheets.md) under the [proposed profiles](spec/interactive.md).
+  Open the [deck](spec/examples/estuary-slides.html) and
+  [workbook](spec/examples/estuary-sheets.html) locally to try them.

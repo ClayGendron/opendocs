@@ -28,3 +28,12 @@ assets and marker recognition. Keep the proposed grammar out of the
 stable public conformance contract pending owner ratification.
 [NEEDS CLARIFICATION: ratify these profiles for the v0.1 contract or
 revise them before release?]
+
+## Workbook implementation option
+
+The [viewport trial](../01_research/2026-12-13-grid-window.md) informs
+a two-axis virtual grid, with named ranges local to their data island
+and global in scope. Use native IronCalc to commit saved values. Embed
+an independent offline formula preview for a stated subset. A full
+embedded WASM build would have a different size profile. The proposed
+syntax and preview scope are reversible as part of the workbook opt-in.

@@ -24,6 +24,8 @@
   Readers can follow the demo offline and compare commands, file structure and the resulting page.
 - [A reproducible first report](2026-12-13-first-run.md) · 2026-12-13 · complete · Codex
   Use the same stdio client as the contract test and stage a baseline in a fresh Git repository.
+- [A bounded worksheet viewport](2026-12-13-grid-window.md) · 2026-12-13 · complete · Codex
+  A local WebKit trial scrolled through 10,000 JSON records in 211 ms over 100 synchronous windows.
 - [What passed for the editable HTML pilot](2026-12-13-implementation-results.md) · 2026-12-13 · complete · Codex
   Evidence from PR #1 covers stable writes, the MCP demo, rendering, distribution, documentation and the cost of a paired workload.
 - [How much does a stable-id edit cost?](2026-12-13-paired-edit-cost.md) · 2026-12-13 · complete · Codex

@@ -11,12 +11,12 @@ answers).
 
 ## Owner review for PR #1
 
-Clay set a 5 MB installer ceiling and requires slides, image access for
+Clay set a 5 MB installer ceiling and requires slides, sheets, image access for
 agents and external conformance rules before release. See
 [release scope](01_research/2026-12-13-release-scope.md).
 
 - [NEEDS CLARIFICATION: approve a licensed font exception for doc and slide files, or keep all fonts in the viewer?] Recommend the exception while leaving web untouched. Blocks changes to §3.2.
-- [NEEDS CLARIFICATION: approve the section-based slide model in the proposal, or review a separate design?] Recommend the founding model. Blocks lifting the reservation in §4.
+- [NEEDS CLARIFICATION: ratify the section and workbook profiles in D-0014, including the browser calculator scope and JSON content measurement, or revise the syntax?] Recommend explicit markers. Blocks lifting the reservation in §4.
 - [NEEDS CLARIFICATION: approve refusal cases, per-key locations, canonical versions and explicit severities, or retain existing handling?] Recommend the public rules below. Blocks v0.1 conformance.
 - [NEEDS CLARIFICATION: adopt the proposed D-0013 record or retain the requirements directly in CI and specs?] Recommend the record for traceability. Blocks formal ratification only.
 

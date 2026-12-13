@@ -948,6 +948,14 @@ impl Findings<'_> {
             // Owned here rather than by ODOC-R015 so the two rules stay
             // disjoint: these elements are off-whitelist *and* forbidden
             // decoration, and the fixture set demands exactly one report.
+            if self.doc.book()
+                && el.name == "script"
+                && tok
+                    .attr("type")
+                    .is_some_and(|a| a.value == "application/json")
+            {
+                continue;
+            }
             if matches!(el.name.as_str(), "style" | "script") {
                 findings.push((
                     el.span.start,
@@ -1047,6 +1055,18 @@ impl Findings<'_> {
     // ---- ODOC-R015 ------------------------------------------------------
 
     fn r015_content_whitelist(&mut self) {
+        if self.doc.book() {
+            if let Err(err) = crate::sheet::parse(self.doc) {
+                self.error(
+                    "ODOC-R015",
+                    self.doc
+                        .zone(ZoneKind::Content)
+                        .map_or(0, |z| z.inner.start),
+                    err.payload.message,
+                );
+            }
+            return;
+        }
         if self.doc.deck() {
             let bad = self.doc.blocks.iter().find(|b| {
                 let parent = b.parent.map(|p| self.doc.blocks[p].tag.as_str());
@@ -1095,7 +1115,7 @@ impl Findings<'_> {
         let Some(doc_type) = self.doc.doc_type() else {
             return;
         };
-        if !doc_type.is_supported_v01() && !self.doc.deck() {
+        if !doc_type.is_supported_v01() && !self.doc.deck() && !self.doc.book() {
             self.warn(
                 "UNSUPPORTED_TYPE",
                 0,

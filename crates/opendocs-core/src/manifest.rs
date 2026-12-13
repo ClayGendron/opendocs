@@ -137,6 +137,13 @@ pub fn schema_errors(value: &Value) -> Vec<String> {
         },
     };
 
+    if let Some(version) = obj.get("workbook")
+        && (obj.get("type").and_then(Value::as_str) != Some("sheet")
+            || version.as_u64() != Some(1)
+            || obj.contains_key("page"))
+    {
+        errs.push("workbook requires sheet type, model 1 and no page settings".into());
+    }
     if let Some(deck) = obj.get("deck") {
         if doc_type != Some(DocType::Slide)
             || !matches!(deck.as_str(), Some("16:9" | "4:3"))
@@ -189,6 +196,9 @@ pub fn unknown_key_errors(value: &Value) -> Vec<String> {
     };
 
     for key in obj.keys() {
+        if key == "workbook" && obj.get("type").and_then(Value::as_str) == Some("sheet") {
+            continue;
+        }
         if key == "deck" && obj.get("type").and_then(Value::as_str) == Some("slide") {
             continue;
         }

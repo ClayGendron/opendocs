@@ -97,6 +97,12 @@ fn plain_text_bytes(doc: &Document, range: Span) -> usize {
     doc.tokens
         .iter()
         .filter_map(|t| match t {
+            // In a workbook the literal JSON island is canonical content.
+            Token::RawText { span }
+                if doc.book() && span.start >= range.start && span.end <= range.end =>
+            {
+                Some(span.end - span.start)
+            }
             Token::Text { span } if span.start >= range.start && span.end <= range.end => {
                 Some(decode_entities(span.slice(&doc.src)).len())
             }

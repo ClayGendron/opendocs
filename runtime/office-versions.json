@@ -1,5 +1,8 @@
 {
   "slide": {
     "0.1.0": "sha256-iCXtERnmRsWXcnAOrd4me8U2fmGL44oqOlC/5W34a38="
+  },
+  "sheet": {
+    "0.1.0": "sha256-gwl9rbM8CG1Cqwruldr+wl2XZpHaj0+vJSZFxp6qwwA="
   }
 }

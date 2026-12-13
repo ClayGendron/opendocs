@@ -6,7 +6,9 @@ use serde_json::Value;
 pub const SLIDE: &str = include_str!("../../../runtime/slide.js");
 
 pub fn runtime(doc: &Document) -> &'static str {
-    if doc.deck() {
+    if doc.book() {
+        crate::sheet::JS
+    } else if doc.deck() {
         SLIDE
     } else {
         include_str!("../../../runtime/pinned.js")
@@ -21,7 +23,17 @@ impl Document {
                 .as_ref()
                 .is_ok_and(|m| m.value.get("deck").is_some())
     }
+    pub fn book(&self) -> bool {
+        self.doc_type() == Some(DocType::Sheet)
+            && self
+                .manifest
+                .as_ref()
+                .is_ok_and(|m| m.value.get("workbook").is_some())
+    }
     pub fn block_tag(&self, name: &str) -> bool {
+        if self.book() {
+            return name == "section";
+        }
         crate::doc::is_block_element(name) || (self.deck() && matches!(name, "section" | "aside"))
     }
 }

@@ -24,3 +24,4 @@ S-0013 | Explain the format and workflows with a complete documentation site | o
 S-0014 | Enforce the owner’s five megabyte installer budget | opened 2026-12-13 | — | — | —
 S-0015 | Agent image exchange | opened 2026-12-13 | — | — | —
 S-0016 | Single-file presentations | opened 2026-12-13 | — | — | —
+S-0017 | Single-file workbooks | opened 2026-12-13 | — | — | —

@@ -1,5 +1,6 @@
 import {chromium, firefox, webkit} from 'playwright';
 import {strict as assert} from 'node:assert';
+import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
 async function deck(page,js){
@@ -40,6 +41,60 @@ async function deck(page,js){
   assert(await note.isVisible());
 }
 
+async function workbook(page,js){
+  await page.goto(pathToFileURL('spec/examples/estuary-sheets.html').href);
+  if(!js){
+    assert.equal(await page.locator('table:visible').count(),2);
+    assert.equal(await page.locator('table').nth(1).locator('tbody tr').nth(1).locator('td').nth(1).innerText(),'22');
+    return;
+  }
+  const cell=k=>page.locator('[data-cell="'+k+'"]');
+  const pos=page.getByLabel('Go to cell or name');
+  assert.equal(await cell('D5').innerText(),'12');
+  await page.getByText('Summary',{exact:true}).click();
+  await cell('B2').click();
+  assert.equal(await page.getByLabel('Saved input').inputValue(),'=MAX(Salinity)-MIN(Salinity)');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await pos.inputValue(),'B3');
+  const calc=page.locator('#odoc-calc');
+  await calc.fill('=SUM(Salinity)+2*Survey!D5');
+  await calc.press('Enter');
+  assert.equal(await page.locator('output').innerText(),'= 68');
+  await calc.fill('=UNKNOWN(A1)');await calc.press('Enter');
+  assert.equal(await page.locator('output').innerText(),'Unsupported preview');
+  await page.getByLabel('Named ranges').selectOption('Salinity');
+  assert.equal(await pos.inputValue(),'B2');
+  assert.equal(await cell('B2').innerText(),'26');
+  if(page.context().browser().browserType()===chromium){
+    const saved=page.waitForEvent('download');
+    await page.getByText('Export CSV').click();
+    const csv=await saved;
+    assert.equal(csv.suggestedFilename(),'Survey.csv');
+    assert.match(readFileSync(await csv.path(),'utf8'),/"South breakwater, channel side"/);
+  }
+  // Stress the exact same runtime with 30,000 input cells.
+  const source=readFileSync('spec/examples/estuary-sheets.html','utf8');
+  const test=source.replace(/(<script type="application[/]json" class="odoc-sheet-data">)([^<]*)/,(_,open,json)=>{
+    const t=JSON.parse(json);
+    for(let i=6;i<=10000;i++){
+      t.cells['A'+i]='Station '+i;t.cells['B'+i]=String(i);t.cells['C'+i]=String(i*2);
+    }
+    t.cells.IV10000='Far right';
+    return open+JSON.stringify(t);
+  });
+  await page.setContent(test);
+  await pos.fill('IV10000');await pos.press('Enter');
+  assert.equal(await cell('IV10000').innerText(),'Far right');
+  await page.keyboard.press('Home');
+  assert.equal(await cell('A10000').innerText(),'Station 10000');
+  await page.keyboard.press('Control+Home');
+  assert.equal(await pos.inputValue(),'A1');
+  assert(await page.locator('[role="rowheader"]').count()<=30);
+  assert(await page.locator('[role="gridcell"]').count()<350);
+  await page.setViewportSize({width:360,height:690});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+}
+
 for(const engine of [chromium,firefox,webkit]){
   const browser=await engine.launch(process.env.LOCAL_WEBKIT && engine===webkit?{executablePath:engine.executablePath()}:{});
   try{
@@ -49,6 +104,7 @@ for(const engine of [chromium,firefox,webkit]){
       const errors=[];
       page.on('pageerror',err=>errors.push(err.message));
       await deck(page,javaScriptEnabled);
+      await workbook(page,javaScriptEnabled);
       assert.deepEqual(errors,[]);
       await page.close();
       console.log(engine.name(),{javaScriptEnabled},'passed');

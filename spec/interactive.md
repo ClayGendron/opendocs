@@ -18,3 +18,28 @@ Printing includes all fragments and omits notes and controls. Author to
 fit the slide. Recheck layout after changing the browser or fonts.
 The file in [examples](examples/estuary-slides.html) exercises both
 the slide and child identities.
+## Sheet
+
+Use `type: "sheet"` and `workbook: 1`. Each tab is a section with a
+stable data-odoc id and data-odoc-tab name. A single inert JSON script
+of class odoc-sheet-data stores the canonical object. Its keys are
+cells (address to raw input), id, name, names (workbook-scoped names
+to local ranges), and results (formula values and any other display
+text that differs from the input). Use sorted keys, LF, two spaces
+per level and escaped less-than signs. A1 coordinates are uppercase,
+from A1 through IV10000. Empty cells are absent. Names live with their
+tab so the manifest stays immutable.
+
+The table following the script shows at most 200 rows and 16 columns.
+Validation regenerates the table from stored results and checks the
+whole section. It checks structure and consistency, without recalculating
+formula caches. Each native write rebuilds and evaluates the model
+in English and UTC with IronCalc 0.9.1. Browser calculations over saved
+numbers are temporary. Browser controls and open tabs never serialize
+into the file. The [sample workbook](examples/estuary-sheets.html)
+includes two tabs and a named range.
+
+For this proposed profile, §11 counts the literal text of data islands
+as content when stripping markup. Small or sparse workbooks can still
+trip the advisory 2× warning because they duplicate a table. The
+profile makes no change to the web and doc measurements.
