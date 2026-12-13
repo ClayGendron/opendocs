@@ -91,6 +91,28 @@ async def main(binary, root):
         await call(["edit",name,anchor,"--image","chart.svg","--alt","Oops"],True)
         await call(["insert",name,"--after",anchor,"--image",name,"--alt","Oops"],True)
         assert before==Path(root,name).read_bytes()
+        sample = article.parents[1]/"examples/estuary-slides.html"
+        await call(["validate",str(sample),"--fail-on-warning"])
+        d="deck.html"
+        cover=(await call(["create",d,"--title","Talk","--type","slide","--aspect","4:3"]))["data"]["ids"][0]
+        one=Path(root,d).read_bytes()
+        await call(["remove",d,cover],True)
+        assert Path(root,d).read_bytes()==one
+        page=(await call(["insert",d,"--tag","section","--text","Q&A","--after",cover]))["data"]["ids"][0]
+        h=(await call(["outline",d]))["data"]["blocks"][1]["children"][0]["id"]
+        await call(["edit",d,h,"--text","Closing"])
+        note=(await call(["insert",d,"--tag","aside","--after",h,"--text","Thank everyone"]))["data"]["ids"][0]
+        await call(["insert",d,"--tag","aside","--after",h,"--text","Duplicate"], True)
+        await call(["move",d,page,"--before",cover])
+        assert (await call(["outline",d]))["data"]["blocks"][0]["children"][1]["id"]==note
+        await call(["render",d,"--slide",page,"--out","slide.png"])
+        png=Path(root,"slide.png").read_bytes()
+        assert abs(int.from_bytes(png[16:20],"big")*.75-int.from_bytes(png[20:24],"big"))<=1
+        await call(["render",d,"--out","deck.pdf"])
+        assert Path(root,"deck.pdf").read_bytes().startswith(b"%PDF")
+        await call(["remove",d,page])
+        final=(await call(["outline",d]))["data"]["blocks"]
+        assert len(final)==1 and final[0]["id"]==cover and final[0]["children"][0]["text"]=="Talk"
         print("MCP stdio, native images, disk round trips, CLI parity and recovery passed")
 
 

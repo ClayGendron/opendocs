@@ -73,6 +73,9 @@ enum Command {
         file: String,
         #[arg(long, short = 'o')]
         out: Option<String>,
+        /// Capture one slide to PNG by section ID
+        #[arg(long)]
+        slide: Option<String>,
     },
     /// Serve the opendocs MCP tool over stdio.
     Mcp,
@@ -216,13 +219,13 @@ impl Cli {
                 S::MCP,
                 self.fail_on_warning,
             )),
-            Command::Render { file, out } => {
+            Command::Render { file, out, slide } => {
                 let out = if S::MCP {
                     out
                 } else {
                     Some(out.unwrap_or_else(|| "check.png".into()))
                 };
-                sink.shot(verbs::render::run(&file, out, self.fail_on_warning))
+                sink.shot(verbs::render::run(&file, out, slide, self.fail_on_warning))
             }
             Command::Mcp => unreachable!("server handled before dispatch"),
             Command::Write(w) => {

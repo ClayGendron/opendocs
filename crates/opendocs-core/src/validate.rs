@@ -14,7 +14,7 @@
 //! rule steps aside.
 
 use crate::budget;
-use crate::doc::{Document, NestingKind, Zone, ZoneKind, is_block_element, is_inline_element};
+use crate::doc::{Document, NestingKind, Zone, ZoneKind, is_inline_element};
 use crate::manifest;
 use crate::scan::{Quote, Token, is_void, line_col};
 use base64::Engine as _;
@@ -813,7 +813,7 @@ impl Findings<'_> {
             let tok = &self.doc.tokens[el.token];
             let id = tok.attr("data-odoc");
 
-            if is_block_element(&el.name) {
+            if self.doc.block_tag(&el.name) {
                 let Some(id) = id else {
                     self.error(
                         "ODOC-R007",
@@ -1047,13 +1047,36 @@ impl Findings<'_> {
     // ---- ODOC-R015 ------------------------------------------------------
 
     fn r015_content_whitelist(&mut self) {
+        if self.doc.deck() {
+            let bad = self.doc.blocks.iter().find(|b| {
+                let parent = b.parent.map(|p| self.doc.blocks[p].tag.as_str());
+                match b.tag.as_str() {
+                    "section" => {
+                        parent.is_some()
+                            || b.children
+                                .first()
+                                .is_none_or(|i| self.doc.blocks[*i].tag != "h1")
+                            || b.children
+                                .iter()
+                                .filter(|i| self.doc.blocks[**i].tag == "aside")
+                                .count()
+                                > 1
+                    }
+                    "aside" => parent != Some("section") || !b.children.is_empty(),
+                    _ => parent.is_none(),
+                }
+            });
+            if self.doc.roots.is_empty() || bad.is_some() {
+                self.error("ODOC-R015",bad.map_or(0,|b|b.span.start),"a deck needs top-level sections, each led by an h1 with at most one notes aside");
+            }
+        }
         let mut findings = Vec::new();
         for el in &self.doc.content_elements {
             // `style`/`script` belong to ODOC-R012 (see there).
             if matches!(el.name.as_str(), "style" | "script") {
                 continue;
             }
-            if !is_block_element(&el.name) && !is_inline_element(&el.name) {
+            if !self.doc.block_tag(&el.name) && !is_inline_element(&el.name) {
                 findings.push((
                     el.span.start,
                     format!("<{}> is not in the v0.1 content model", el.name),
@@ -1072,7 +1095,7 @@ impl Findings<'_> {
         let Some(doc_type) = self.doc.doc_type() else {
             return;
         };
-        if !doc_type.is_supported_v01() {
+        if !doc_type.is_supported_v01() && !self.doc.deck() {
             self.warn(
                 "UNSUPPORTED_TYPE",
                 0,

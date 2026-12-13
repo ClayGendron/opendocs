@@ -33,6 +33,7 @@ pub struct Position {
 pub enum Kind {
     Web,
     Doc,
+    Slide,
 }
 #[derive(Args)]
 pub struct Content {
@@ -55,6 +56,9 @@ pub enum Write {
         kind: Kind,
         #[arg(long)]
         title: String,
+        /// Slide aspect ratio (16:9 or 4:3)
+        #[arg(long)]
+        aspect: Option<String>,
     },
     /// Add a sibling and return its new stable id.
     Insert {
@@ -126,7 +130,21 @@ impl Write {
     }
     fn change(self) -> Result<Change, CliError> {
         Ok(Change::Batch(vec![match self {
-            Self::Create { kind, title, .. } => {
+            Self::Create {
+                kind,
+                title,
+                aspect,
+                ..
+            } => {
+                if matches!(kind, Kind::Slide) {
+                    return Ok(Change::Deck {
+                        title,
+                        ratio: aspect.unwrap_or_else(|| "16:9".into()),
+                    });
+                }
+                if aspect.is_some() {
+                    return Err(CliError::usage("ASPECT", "--aspect requires slide type"));
+                }
                 return Ok(Change::Create {
                     paged: matches!(kind, Kind::Doc),
                     title,

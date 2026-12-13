@@ -24,3 +24,14 @@ for(const name of ['doc-minimal','web-article','web-minimal']){
   pins[name]=digest(html);
 }
 write('spec/corpus/skeletons.json',JSON.stringify(pins,null,2)+'\n');
+
+for(const [type,registry] of Object.entries(JSON.parse(read('runtime/office-versions.json','utf8')))){
+  const js=read('runtime/'+type+'.js','utf8');
+  const [v,expected]=Object.entries(registry).at(-1);
+  if(digest(js)!==expected || Buffer.byteLength(js)>80000 || /<\/script/i.test(js))
+    throw Error('Check '+type+' runtime and version pin '+digest(js));
+  const example=type==='slide'?'estuary-slides':'estuary-sheets';
+  const sample=read('spec/examples/'+example+'.html','utf8');
+  if(!sample.includes('data-odoc-version="'+v+'" data-odoc-hash="'+expected+'">'+js+'</script>'))
+    throw Error('Update '+example+' runtime');
+}

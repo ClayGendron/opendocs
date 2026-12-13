@@ -25,7 +25,7 @@ pub fn checked(doc: &Document) -> Preview {
 
 fn prepare(doc: &Document, selected: Option<&str>) -> Preview {
     let warnings = crate::mutation::check(doc)?;
-    let trusted = include_str!("../../../runtime/pinned.js");
+    let trusted = crate::office::runtime(doc);
     if doc
         .zone(ZoneKind::Runtime)
         .is_some_and(|z| z.text(&doc.src) != trusted)

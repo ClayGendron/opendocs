@@ -10,6 +10,8 @@ for (const [source,destination] of [
   ['desktop/src-tauri/fonts/body.woff2','source.woff2'],
   ['desktop/src-tauri/fonts/OFL.txt','font-license.txt'],
   ['node_modules/lucide-static/LICENSE','icons-license.txt'],
+  ['spec/examples/estuary-slides.html','estuary-slides.html'],
+  ['spec/interactive.md','interactive.md'],
   ['docs/report.html','report.html'],
   ['spec/format-v0.1.md','format-v0.1.md'],
   ['spec/reader-profile.md','reader-profile.md'],
@@ -25,7 +27,7 @@ function icon(name){
 }
 const groups = {
   'Getting started':{index:'book-open',install:'download','first-report':'rocket'},
-  'Using opendocs':{desktop:'monitor',cli:'terminal',mcp:'blocks',images:'image',transactions:'git-branch',verification:'scan-eye'},
+  'Using opendocs':{desktop:'monitor',cli:'terminal',mcp:'blocks',images:'image',slides:'presentation',transactions:'git-branch',verification:'scan-eye'},
   'How it works':{format:'layers',pagination:'files',performance:'chart-no-axes-column'},
   'Resources':{troubleshooting:'life-buoy',contributing:'git-pull-request'}
 };

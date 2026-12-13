@@ -137,6 +137,14 @@ pub fn schema_errors(value: &Value) -> Vec<String> {
         },
     };
 
+    if let Some(deck) = obj.get("deck") {
+        if doc_type != Some(DocType::Slide)
+            || !matches!(deck.as_str(), Some("16:9" | "4:3"))
+            || obj.contains_key("page")
+        {
+            errs.push("deck requires slide type, 16:9 or 4:3, and no page settings".into());
+        }
+    }
     match (doc_type, obj.get("page")) {
         (Some(DocType::Web), Some(_)) => {
             errs.push("`page` MUST be absent for web-type documents".into());
@@ -181,6 +189,9 @@ pub fn unknown_key_errors(value: &Value) -> Vec<String> {
     };
 
     for key in obj.keys() {
+        if key == "deck" && obj.get("type").and_then(Value::as_str) == Some("slide") {
+            continue;
+        }
         if !matches!(key.as_str(), "format" | "type" | "page" | "styles") {
             errs.push(format!(
                 "unknown manifest key `{key}` (§5 defines: format, page, styles, type)"

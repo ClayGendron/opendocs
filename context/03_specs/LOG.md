@@ -23,3 +23,4 @@ S-0012 | Demonstrate the first report and build release binaries | opened 2026-1
 S-0013 | Explain the format and workflows with a complete documentation site | opened 2026-12-13 | landed 2026-12-13 | PR #1 (22bca02, 41d0b0a) | residue → 2026-12-13-documentation and implementation results
 S-0014 | Enforce the owner’s five megabyte installer budget | opened 2026-12-13 | — | — | —
 S-0015 | Agent image exchange | opened 2026-12-13 | — | — | —
+S-0016 | Single-file presentations | opened 2026-12-13 | — | — | —

@@ -13,6 +13,7 @@ pub mod budget;
 pub mod doc;
 pub mod manifest;
 pub mod markdown;
+pub mod office;
 pub mod output;
 pub mod scan;
 pub mod validate;

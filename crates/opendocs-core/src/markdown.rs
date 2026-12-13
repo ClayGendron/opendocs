@@ -41,6 +41,8 @@ fn render_block(doc: &Document, idx: usize) -> String {
         "p" | "figcaption" => escape_line_start(&inline(doc, block)),
         "hr" => "---".to_string(),
         "pre" => fenced(&raw_text(doc, block)),
+        "section" => render_children(doc, block),
+        "aside" => format!("**Speaker notes** {}", inline(doc, block)),
         "img" => image(doc, block),
         "ul" | "ol" => list(doc, idx),
         "blockquote" => {

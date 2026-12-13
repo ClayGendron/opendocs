@@ -28,18 +28,42 @@ impl Render for Shot {
     }
 }
 
-pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
+pub fn run(file: &str, out: Option<String>, slide: Option<String>, strict: bool) -> Response<Shot> {
     Response::from((|| {
         let output = out.as_deref().map(Path::new);
-        if output.is_some_and(|p| p.extension().and_then(|s| s.to_str()) != Some("png")) {
-            return Err(CliError::usage("PNG_PATH", "output must end in .png"));
+        let pdf = output.is_some_and(|p| p.extension().is_some_and(|e| e == "pdf"));
+        if !pdf && output.is_some_and(|p| p.extension().and_then(|s| s.to_str()) != Some("png")) {
+            return Err(CliError::usage(
+                "PNG_PATH",
+                "output must end in .png or .pdf",
+            ));
         }
         let (doc, _) = super::load(file)?;
         let (source, mut warnings) = opendocs_core::preview::checked(&doc)?;
         if strict && !warnings.is_empty() {
             return Err(CliError::new("WARNINGS", "document has warnings"));
         }
-        let result = capture(&source, doc.doc_type() == Some(opendocs_core::DocType::Doc));
+        if let Some(id) = &slide {
+            if pdf
+                || !doc.deck()
+                || !doc
+                    .roots
+                    .iter()
+                    .any(|&i| doc.blocks[i].id.as_ref() == Some(id))
+            {
+                return Err(CliError::usage(
+                    "SLIDE_ID",
+                    "select a deck section by id and a PNG destination",
+                ));
+            }
+        }
+        let options = CaptureOptions {
+            paged: doc.doc_type() == Some(opendocs_core::DocType::Doc),
+            pdf,
+            deck: doc.deck(),
+            slide: slide.as_deref(),
+        };
+        let result = capture(&source, options);
         let png = match result {
             Ok(png) => png,
             Err(e) => {
@@ -62,7 +86,10 @@ pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
         let bytes = STANDARD
             .decode(&png)
             .map_err(|e| CliError::new("CAPTURE", e.to_string()))?;
-        if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        if pdf && !bytes.starts_with(b"%PDF-") {
+            return Err(CliError::new("CAPTURE", "expected PDF"));
+        }
+        if !pdf && !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
             return Err(CliError::new("CAPTURE", "expected PNG"));
         }
 
@@ -77,7 +104,7 @@ pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
             temp.write_all(&bytes).map_err(err)?;
             temp.persist_noclobber(p)
                 .map_err(|e| err(e.error))
-                .map_err(|e| e.suggest("choose a fresh .png path"))?;
+                .map_err(|e| e.suggest("choose a fresh output path"))?;
         }
         Ok(Outcome {
             warnings,
@@ -85,7 +112,7 @@ pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
                 captured: true,
                 status: "captured; inspect before delivery",
                 output: out,
-                png: Some(png),
+                png: (!pdf).then_some(png),
             },
         })
     })())
@@ -164,10 +191,17 @@ fn installed() -> Vec<String> {
     }
     names
 }
-fn capture(html: &str, paged: bool) -> Result<String> {
+#[derive(Clone, Copy)]
+struct CaptureOptions<'a> {
+    paged: bool,
+    pdf: bool,
+    deck: bool,
+    slide: Option<&'a str>,
+}
+fn capture(html: &str, options: CaptureOptions<'_>) -> Result<String> {
     let mut failure = "no supported system browser".to_owned();
     for program in installed() {
-        match capture_in(&program, html, paged) {
+        match capture_in(&program, html, options) {
             Ok(s) => return Ok(s),
             Err(e)
                 if e.downcast_ref::<std::io::Error>()
@@ -180,7 +214,7 @@ fn capture(html: &str, paged: bool) -> Result<String> {
     }
     Err(failure.into())
 }
-fn capture_in(program: &str, html: &str, paged: bool) -> Result<String> {
+fn capture_in(program: &str, html: &str, options: CaptureOptions<'_>) -> Result<String> {
     let profile = tempfile::tempdir()?;
     let mut browser = Browser(
         Command::new(program)
@@ -241,13 +275,44 @@ fn capture_in(program: &str, html: &str, paged: bool) -> Result<String> {
         json!({"frameId":frames["frameTree"]["frame"]["id"],"html":html}),
     )?;
     let ready=cdp.call("Runtime.evaluate",json!({"expression":r#"(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return document.querySelector('#odoc-content').dataset.paginated||'web'})()"#,"returnByValue":true,"awaitPromise":true}))?;
-    if ready["result"]["value"] != if paged { "true" } else { "web" } {
+    if ready["result"]["value"] != if options.paged { "true" } else { "web" } {
         return Err("document layout did not finish".into());
+    }
+    if options.deck {
+        let id = serde_json::to_string(&options.slide)?;
+        let script = format!(
+            r#"(()=>{{
+            const root=document.querySelector('#odoc-content');
+            root.classList.add('odoc-export');
+            const selection={id};
+            for(const slide of root.querySelectorAll('section')){{
+                if(selection && slide.dataset.odoc!==selection)slide.remove();
+                else if(slide.scrollHeight>slide.clientHeight+2)return false;
+            }}
+            return !!root.querySelector('section');
+        }})()"#
+        );
+        let result = cdp.call(
+            "Runtime.evaluate",
+            json!({"expression":script,"returnByValue":true}),
+        )?;
+        if result["result"]["value"] != true {
+            return Err("slide overflows its canvas, split the content before exporting".into());
+        }
+    }
+    if options.pdf {
+        let printed=cdp.call("Page.printToPDF",json!({"preferCSSPageSize":true,"printBackground":true,"displayHeaderFooter":false,"marginTop":0,"marginBottom":0,"marginLeft":0,"marginRight":0}))?;
+        return Ok(printed["data"].as_str().ok_or("empty PDF")?.to_owned());
     }
     let metrics = cdp.call("Page.getLayoutMetrics", json!({}))?;
     let size = &metrics["cssContentSize"];
     let width = size["width"].as_u64().ok_or("no width")?;
-    let height = size["height"].as_u64().ok_or("no height")?;
+    let height = if options.deck {
+        let bounds=cdp.call("Runtime.evaluate",json!({"expression":"Math.ceil(document.querySelector('#odoc-content').getBoundingClientRect().height)","returnByValue":true}))?;
+        bounds["result"]["value"].as_u64().ok_or("no deck height")?
+    } else {
+        size["height"].as_u64().ok_or("no height")?
+    };
     if width > 4096 || height > 16000 || width * height > 24_000_000 {
         return Err("page exceeds screenshot limits".into());
     }

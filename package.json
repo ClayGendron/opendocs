@@ -2,7 +2,7 @@
   "name": "opendocs-checks",
   "private": true,
   "scripts": {
-    "test": "node scripts/browsers.mjs",
+    "test": "node scripts/browsers.mjs && node scripts/office-test.mjs",
     "runtime": "node scripts/pin-runtime.mjs",
     "docs": "node docs/build.mjs",
     "test:docs": "node scripts/docs-test.mjs"

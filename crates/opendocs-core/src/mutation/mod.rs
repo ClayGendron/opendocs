@@ -53,6 +53,7 @@ pub enum Op {
     },
 }
 pub enum Change {
+    Deck { title: String, ratio: String },
     Create { paged: bool, title: String },
     Batch(Vec<Op>),
 }
@@ -92,7 +93,7 @@ fn attribute(text: &str) -> Result<String> {
     Ok(escape(text)?.replace('"', "&quot;"))
 }
 
-fn escape(s: &str) -> Result<String> {
+pub(crate) fn escape(s: &str) -> Result<String> {
     if s.contains('\0') {
         return Err(CliError::new("INVALID_TEXT", "NUL is not HTML text"));
     }
@@ -146,7 +147,7 @@ pub fn check(doc: &Document) -> Result<Vec<Warning>> {
     for f in validate(doc) {
         if f.severity == Severity::Error || f.code.starts_with("UNSUPPORTED_") {
             return Err(CliError::new(f.code, f.message)
-                .suggest("run opendocs validate and use a supported web or doc file"));
+                .suggest("run opendocs validate and use a supported opendocs profile"));
         }
         warnings.push(Warning::new(f.code, f.message));
     }
@@ -320,9 +321,11 @@ fn place(doc: &Document, anchor: &str, before: bool, tag: &str, html: &str) -> R
     let sibling = block(doc, anchor)?;
     let parent = sibling.parent.map(|i| doc.blocks[i].tag.as_str());
     let allowed = match parent {
+        None if doc.deck() => tag == "section",
+        Some("section") if doc.deck() => !matches!(tag, "section" | "li" | "figcaption"),
         Some("ul" | "ol") => tag == "li",
         Some("figure") => matches!(tag, "img" | "figcaption"),
-        Some("blockquote") | None => !matches!(tag, "li" | "figcaption"),
+        Some("blockquote") | None => !matches!(tag, "li" | "figcaption" | "section" | "aside"),
         _ => false,
     };
     if !allowed {
@@ -424,10 +427,30 @@ fn apply(doc: &Document, op: Op, used: &mut HashSet<String>) -> Result<(String, 
             text,
         } => {
             let (anchor, first) = position(&before, &after)?;
-            if !matches!(
-                tag.as_str(),
-                "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "pre" | "li" | "figcaption" | "hr"
-            ) {
+            if doc.deck() && tag == "section" {
+                let id = mint(used)?;
+                let heading = mint(used)?;
+                let html = format!(
+                    "<section data-odoc=\"{id}\" class=\"odoc-slide\">\n<h1 data-odoc=\"{heading}\">{}</h1>\n</section>",
+                    escape(&text)?
+                );
+                return Ok((place(doc, anchor, first, &tag, &html)?, id));
+            }
+            if !(doc.deck() && tag == "aside")
+                && !matches!(
+                    tag.as_str(),
+                    "h1" | "h2"
+                        | "h3"
+                        | "h4"
+                        | "h5"
+                        | "h6"
+                        | "p"
+                        | "pre"
+                        | "li"
+                        | "figcaption"
+                        | "hr"
+                )
+            {
                 return Err(CliError::usage(
                     "INVALID_TAG",
                     "expected a text block or hr",
@@ -458,6 +481,13 @@ pub fn transform(source: String, change: Change) -> Result<(Receipt, Vec<Warning
     let mut doc;
     let mut warnings;
     match change {
+        Change::Deck { title, ratio } => {
+            let id = mint(&mut used)?;
+            let heading = mint(&mut used)?;
+            doc = Document::parse(crate::office::deck(&title, &ratio, &id, &heading)?);
+            ids.push(id);
+            warnings = check(&doc)?;
+        }
         Change::Create { paged, title } => {
             let id = mint(&mut used)?;
             doc = Document::parse(create(paged, &title, &id)?);
