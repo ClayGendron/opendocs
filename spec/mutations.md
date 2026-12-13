@@ -17,12 +17,12 @@ Batch items use the verb as `op` and the same names for fields, including
 `id` and exactly one of `before` and `after` on placements. Supply `tag` on
 batch insert. Text inserts support p, h1–h6, pre, li, figcaption and hr
 (empty text). Target only the initial tree. Nesting across targeted ids,
-including anchors, fails with ODOC-R016. Each operation sees preceding
+including anchors, fails with ODOC-R016 for an edit/remove ancestor and NESTED_TARGET otherwise. Each operation sees preceding
 changes. One failure leaves the destination unchanged.
 
     opendocs batch report.html --ops '[{"op":"edit","id":"a7k2mq","text":"Updated"}]'
 
-Plain output lists one id per operation. JSON returns data.ids in order.
+Plain output lists one id per operation (use -0 for NUL delimiters). JSON returns data.ids in order.
 Errors exit 1, usage exits 2, lock contention exits 3 (file_locked).
 Warnings succeed unless --fail-on-warning rejects the result before
 commit. Use --dry-run to preview ids (new random ids will change).

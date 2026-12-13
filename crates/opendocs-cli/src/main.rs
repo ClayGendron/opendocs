@@ -22,7 +22,7 @@ struct Cli {
     #[command(subcommand)]
     command: Command,
 
-    /// Emit exactly one JSON envelope on stdout
+    /// Emit one JSON envelope (stderr when filtering a document)
     #[arg(long, global = true)]
     json: bool,
 
@@ -108,18 +108,31 @@ fn main() -> ExitCode {
         Err(e) => return ExitCode::from(usage_exit(e, wants_json).code()),
     };
 
-    let (mode, style) = output::resolve(cli.json, cli.plain, cli.color.into());
+    use std::io::IsTerminal;
+    let tty = std::io::stdout().is_terminal();
+    let (mode, style) = output::resolve_tty(cli.json, cli.plain, cli.color.into(), tty);
     let quiet = cli.quiet;
 
     if matches!(cli.command, Command::Mcp) {
         return mcp::serve();
     }
-    ExitCode::from(cli.dispatch(Terminal { mode, style, quiet }).code())
+    ExitCode::from(
+        cli.dispatch(Terminal {
+            mode,
+            style,
+            quiet,
+            tty,
+        })
+        .code(),
+    )
 }
 
 trait Sink {
     type Output;
     const MCP: bool;
+    fn tty(&self) -> bool {
+        false
+    }
     fn send<T: serde::Serialize + output::Render>(self, response: Response<T>) -> Self::Output;
     fn write(self, r: Response<verbs::write::Written>, _filter: bool) -> Self::Output
     where
@@ -129,6 +142,7 @@ trait Sink {
     }
 }
 struct Terminal {
+    tty: bool,
     mode: Mode,
     style: Style,
     quiet: bool,
@@ -136,6 +150,9 @@ struct Terminal {
 impl Sink for Terminal {
     type Output = Exit;
     const MCP: bool = false;
+    fn tty(&self) -> bool {
+        self.tty
+    }
     fn send<T: serde::Serialize + output::Render>(self, r: Response<T>) -> Exit {
         output::emit(r, self.mode, &self.style, self.quiet)
     }
@@ -167,7 +184,8 @@ impl Cli {
             Command::Mcp => unreachable!("server handled before dispatch"),
             Command::Write(w) => {
                 let filter = w.filter();
-                sink.write(w.run(self.fail_on_warning), filter)
+                let tty = sink.tty();
+                sink.write(w.run(self.fail_on_warning, tty), filter)
             }
             Command::Outline { file } => sink.send(verbs::outline::run(&file)),
             Command::Read { file, format } => sink.send(verbs::read::run(
@@ -204,8 +222,9 @@ fn usage_exit(e: clap::Error, wants_json: bool) -> Exit {
         return Exit::Ok;
     }
 
-    // The human-readable diagnostic always goes to stderr.
-    eprint!("{}", e.render().ansi());
+    if !wants_json {
+        eprint!("{}", e.render().ansi());
+    }
 
     if wants_json {
         let err = CliError::usage("USAGE", strip_ansi(&e.render().to_string()));
@@ -215,6 +234,20 @@ fn usage_exit(e: clap::Error, wants_json: bool) -> Exit {
             error: Some(err.payload),
             exit: Exit::Usage,
         };
+        let args: Vec<_> = std::env::args().skip(1).collect();
+        let filter = args.windows(2).any(|a| {
+            matches!(
+                a[0].as_str(),
+                "create" | "edit" | "remove" | "restyle" | "move" | "insert" | "batch"
+            ) && a[1] == "-"
+        });
+        let out = args
+            .windows(2)
+            .find(|a| matches!(a[0].as_str(), "-o" | "--output"))
+            .map(|a| a[1] == "-");
+        if out.unwrap_or(filter) {
+            return output::emit_filter(response, Mode::Json, true, |_| "");
+        }
         return output::emit(response, Mode::Json, &Style { color: false }, true);
     }
     Exit::Usage

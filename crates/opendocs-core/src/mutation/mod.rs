@@ -173,7 +173,7 @@ fn preflight(doc: &Document, ops: &[Op]) -> Result<()> {
     if !(1..=256).contains(&ops.len()) {
         return Err(CliError::usage("BATCH_SIZE", "supply 1 to 256 operations"));
     }
-    let mut targets = HashSet::new();
+    let mut targets = std::collections::BTreeSet::new();
     for op in ops {
         match op {
             Op::Insert { before, after, .. } => {
@@ -188,13 +188,28 @@ fn preflight(doc: &Document, ops: &[Op]) -> Result<()> {
             }
         }
     }
+    let destructive: HashSet<_> = ops
+        .iter()
+        .filter_map(|op| match op {
+            Op::Remove { id } | Op::Edit { id, .. } => Some(id.as_str()),
+            _ => None,
+        })
+        .collect();
     for &id in &targets {
         let mut parent = block(doc, id)?.parent;
         while let Some(i) = parent {
             let ancestor = &doc.blocks[i];
             if ancestor.id.as_deref().is_some_and(|p| targets.contains(p)) {
                 return Err(CliError::new(
-                    "ODOC-R016",
+                    if ancestor
+                        .id
+                        .as_deref()
+                        .is_some_and(|a| destructive.contains(a))
+                    {
+                        "ODOC-R016"
+                    } else {
+                        "NESTED_TARGET"
+                    },
                     format!("nested batch target {id}"),
                 ));
             }
@@ -211,19 +226,42 @@ enum Action<'a> {
     Style(&'a str),
 }
 fn rewrite(doc: &Document, id: &str, action: Action<'_>) -> Result<String> {
-    let selector = format!("main#odoc-content [data-odoc=\"{id}\"]");
-    let mut hits = 0;
+    // Resolve identity once, on decoded ids. Give the rewriter only the
+    // exact scanner span, and only touch the outermost element once.
+    let b = block(doc, id)?;
+    let fragment = b.span.slice(&doc.src);
+    let mut hit = false;
     let result = rewrite_str(
-        &doc.src,
+        fragment,
         RewriteStrSettings {
-            element_content_handlers: vec![element!(&selector, |el| {
-                hits += 1;
+            element_content_handlers: vec![element!("*", |el| {
+                if hit {
+                    return Ok(());
+                }
+                hit = true;
                 match &action {
                     Action::Replace(s) => el.set_inner_content(s, ContentType::Html),
                     Action::Remove => el.remove(),
                     Action::Place(s, true) => el.before(s, ContentType::Html),
                     Action::Place(s, false) => el.after(s, ContentType::Html),
-                    Action::Style(token) => el.set_attribute("class", token)?,
+                    Action::Style(token) => {
+                        // set_attribute would reserialize unrelated whitespace.
+                        let start = &doc.tokens[b.token];
+                        let mut html = fragment.to_owned();
+                        if let Some(attr) = start.attr("class") {
+                            let raw = attr.span.slice(&doc.src);
+                            let begin = attr.span.start - b.span.start
+                                + raw.find('"').ok_or("missing class value")?
+                                + 1;
+                            html.replace_range(begin..attr.span.end - b.span.start - 1, token);
+                        } else {
+                            html.insert_str(
+                                start.span().end - b.span.start - 1,
+                                &format!(" class=\"{token}\""),
+                            );
+                        }
+                        el.replace(&html, ContentType::Html);
+                    }
                 }
                 Ok(())
             })],
@@ -231,13 +269,23 @@ fn rewrite(doc: &Document, id: &str, action: Action<'_>) -> Result<String> {
         },
     )
     .map_err(|e| CliError::new("REWRITE", e.to_string()))?;
-    if hits != 1 {
+    if !hit {
         return Err(CliError::new(
             "TARGET_MISMATCH",
-            "rewriter did not match exactly one block",
+            "rewriter did not match the block",
         ));
     }
-    Ok(result)
+    Ok([&doc.src[..b.span.start], &result, &doc.src[b.span.end..]].concat())
+}
+
+fn comments(doc: &Document, b: &Block) -> String {
+    doc.tokens[b.inner_tokens.clone()]
+        .iter()
+        .filter_map(|t| match t {
+            crate::scan::Token::Comment { span } => Some(span.slice(&doc.src)),
+            _ => None,
+        })
+        .collect()
 }
 
 fn place(doc: &Document, anchor: &str, before: bool, tag: &str, html: &str) -> Result<String> {
@@ -276,11 +324,23 @@ fn apply(doc: &Document, op: Op, used: &mut HashSet<String>) -> Result<(String, 
                     "edit a leaf text block to preserve child ids",
                 ));
             }
-            Ok((rewrite(doc, &id, Action::Replace(escape(&text)?))?, id))
+            Ok((
+                rewrite(
+                    doc,
+                    &id,
+                    Action::Replace(escape(&text)? + &comments(doc, b)),
+                )?,
+                id,
+            ))
         }
         Op::Remove { id } => {
-            block(doc, &id)?;
-            Ok((rewrite(doc, &id, Action::Remove)?, id))
+            let notes = comments(doc, block(doc, &id)?);
+            let src = rewrite(doc, &id, Action::Remove)?;
+            let mut src = src;
+            if !notes.is_empty() {
+                src.insert_str(block(doc, &id)?.span.start, &notes);
+            }
+            Ok((src, id))
         }
         Op::Restyle { id, token } => {
             block(doc, &id)?;

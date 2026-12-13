@@ -3,7 +3,7 @@ use clap::{Args, Subcommand};
 use opendocs_core::mutation::{self, Change, Op, Options};
 use opendocs_core::output::Render;
 use std::{
-    io::{self, IsTerminal, Read},
+    io::{self, Read},
     time::Duration,
 };
 
@@ -18,6 +18,9 @@ pub struct Destination {
     timeout: Option<u64>,
     #[arg(short = 'n', long)]
     dry_run: bool,
+    /// Terminate plain receipt ids with NUL.
+    #[arg(short = '0', long)]
+    null: bool,
 }
 #[derive(Args)]
 pub struct Position {
@@ -139,9 +142,10 @@ impl Write {
             }
         }]))
     }
-    pub fn run(self, strict: bool) -> Response<Written> {
+    pub fn run(self, strict: bool, tty: bool) -> Response<Written> {
         Response::from((|| {
             let d = self.dest();
+            let null = d.null;
             let file = d.file.clone();
             let out = d.output.clone();
             let timeout = d
@@ -154,7 +158,7 @@ impl Write {
                 fail_on_warning: strict,
                 expected: None,
             };
-            if self.filter() && io::stdout().is_terminal() && out.is_none() {
+            if self.filter() && tty && out.is_none() {
                 return Err(CliError::usage(
                     "TTY",
                     "use -o - to print a document to a terminal",
@@ -170,7 +174,7 @@ impl Write {
             }
             let outcome = mutation::save(&file, out.as_deref(), Some(src), change, opts)?;
             Ok(output::Outcome {
-                data: Written(outcome.data),
+                data: Written(outcome.data, null),
                 warnings: outcome.warnings,
             })
         })())
@@ -178,9 +182,14 @@ impl Write {
 }
 
 #[derive(serde::Serialize)]
-pub struct Written(pub mutation::Receipt);
+#[serde(transparent)]
+pub struct Written(pub mutation::Receipt, #[serde(skip)] bool);
 impl Render for Written {
     fn render(&self, _: Mode, _: &Style) -> String {
-        self.0.ids.join("\n")
+        if self.1 {
+            self.0.ids.join("\0") + "\0"
+        } else {
+            self.0.ids.join("\n")
+        }
     }
 }

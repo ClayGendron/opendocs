@@ -18,10 +18,12 @@ fn round_trip_and_rollback() {
         let p = dir.path().join("a file.html");
         let f = p.to_str().unwrap();
         let create = ["create", f, "--type", kind, "--title", "A & <B>"];
+
         let h = run(&create, 0)["data"]["ids"][0]
             .as_str()
             .unwrap()
             .to_owned();
+        assert_eq!(run(&["outline", f], 0)["data"]["type"], kind);
         assert_eq!(run(&create, 1)["error"]["code"], "FILE_EXISTS");
         let id = run(&["insert", f, "--after", &h, "--text", "first draft"], 0)["data"]["ids"][0]
             .as_str()
@@ -107,4 +109,163 @@ fn filter_and_aside() {
         .assert()
         .success();
     assert_eq!(fs::read(p).unwrap(), out.stdout);
+}
+
+#[test]
+fn scanner_identity_comments_and_attribute_bytes() {
+    let src = include_str!("../../../spec/fixtures/web-article.html")
+        .replace("v8t2ne\" class", "v8t2n&#101;\"\n  class")
+        .replace("A century", "<!--annotation-->A century");
+    let edited = bin()
+        .args(["restyle", "-", "v8t2ne", "--token", "odoc-note"])
+        .write_stdin(src.clone())
+        .assert()
+        .success();
+    assert_eq!(
+        edited.get_output().stdout,
+        src.replace("class=\"odoc-lead\"", "class=\"odoc-note\"")
+            .as_bytes()
+    );
+    let edit = bin()
+        .args(["edit", "-", "v8t2ne", "--text", "été"])
+        .write_stdin(src)
+        .assert()
+        .success();
+    assert!(
+        String::from_utf8_lossy(&edit.get_output().stdout).contains(">été<!--annotation--></p>")
+    );
+}
+
+#[test]
+fn refuse_aliases_and_lock_both_paths() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("in.html");
+    fs::write(&p, include_str!("../../../spec/fixtures/web-minimal.html")).unwrap();
+    let f = p.to_str().unwrap();
+    let out = dir.path().join("out.html");
+    let side = dir.path().join(".out.html.odoc-lock");
+    let lock = fs::File::create(&side).unwrap();
+    fs2::FileExt::lock_exclusive(&lock).unwrap();
+    run(&["remove", f, "a7k2mq", "-o", out.to_str().unwrap()], 3);
+    run(
+        &["remove", f, "a7k2mq", "-o", &format!("{}/", side.display())],
+        1,
+    );
+    assert!(!out.exists());
+    assert_eq!(side.metadata().unwrap().len(), 0);
+}
+
+#[test]
+fn stale_editor_snapshot_and_batch_bounds() {
+    use opendocs_core::mutation::{Change, Op, Options, save, transform};
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("in.html");
+    let src = include_str!("../../../spec/fixtures/web-minimal.html");
+    fs::write(&p, src).unwrap();
+    let make = |n| {
+        Change::Batch(vec![
+            Op::Edit {
+                id: "a7k2mq".into(),
+                text: "new".into()
+            };
+            n
+        ])
+    };
+    let err = save(
+        p.to_str().unwrap(),
+        None,
+        None,
+        make(1),
+        Options {
+            expected: Some("old"),
+            ..Default::default()
+        },
+    )
+    .err()
+    .unwrap();
+    assert_eq!(err.payload.code, "STALE_DOCUMENT");
+    assert_eq!(fs::read_to_string(p).unwrap(), src);
+    for n in [0, 257] {
+        assert_eq!(
+            transform(src.into(), make(n)).err().unwrap().payload.code,
+            "BATCH_SIZE"
+        );
+    }
+    assert_eq!(transform(src.into(), make(256)).unwrap().0.ids.len(), 256);
+}
+
+#[test]
+fn receipt_terminators_filter_usage_and_strict_validation() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("test.html");
+    fs::write(&p, include_str!("../../../spec/fixtures/web-article.html")).unwrap();
+    let f = p.to_str().unwrap();
+    let args = [
+        "batch",
+        f,
+        "--ops",
+        r#"[{"op":"remove","id":"v8t2ne"},{"op":"remove","id":"m3q7ka"}]"#,
+        "--dry-run",
+    ];
+    bin()
+        .args(args)
+        .assert()
+        .success()
+        .stdout("v8t2ne\nm3q7ka\n");
+    bin()
+        .args(args)
+        .arg("-0")
+        .assert()
+        .success()
+        .stdout("v8t2ne\0m3q7ka\0");
+    bin()
+        .args(["edit", "-", "--json"])
+        .assert()
+        .code(2)
+        .stdout("")
+        .stderr(predicates::str::contains("USAGE"));
+    fs::write(
+        &p,
+        include_str!("../../../spec/fixtures/invalid/odoc-warn-unsupported-type.html"),
+    )
+    .unwrap();
+    assert_eq!(
+        run(&["validate", f, "--fail-on-warning"], 1)["error"]["code"],
+        "WARNINGS"
+    );
+}
+
+#[test]
+fn subtree_moves_preserve_descendants_and_nested_batches_fail() {
+    let dir = tempfile::tempdir().unwrap();
+    let p = dir.path().join("report.html");
+    let src = include_str!("../../../spec/fixtures/web-article.html");
+    fs::write(&p, src).unwrap();
+    let f = p.to_str().unwrap();
+    for child in [
+        json!({"op":"edit","id":"u2kr8d","text":"hello"}),
+        json!({"op":"insert","before":"u2kr8d","text":"hello","tag":"p"}),
+    ] {
+        let parent = json!({"op":"remove","id":"q9zf3b"});
+        for ops in [json!([child, parent]), json!([parent, child])] {
+            assert_eq!(
+                run(&["batch", f, "--ops", &ops.to_string()], 1)["error"]["code"],
+                "ODOC-R016"
+            );
+        }
+    }
+    assert_eq!(
+        run(&["edit", f, "q9zf3b", "--text", "lost"], 1)["error"]["code"],
+        "NOT_TEXT"
+    );
+    assert_eq!(fs::read_to_string(f).unwrap(), src);
+    let subtree = &src[src.find("<blockquote").unwrap()..src.find("</blockquote>").unwrap() + 13];
+    run(&["move", f, "q9zf3b", "--before", "m3q7ka"], 0);
+    assert!(
+        fs::read_to_string(f)
+            .unwrap()
+            .contains(&format!("{subtree}\n<h1"))
+    );
+    run(&["remove", f, "q9zf3b"], 0);
+    assert!(!fs::read_to_string(f).unwrap().contains("u2kr8d"));
 }

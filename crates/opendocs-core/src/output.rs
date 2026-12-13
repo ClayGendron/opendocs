@@ -192,7 +192,9 @@ pub enum ColorChoice {
 /// Resolve mode and style from the flags and the environment. The TTY is
 /// probed exactly once, here.
 pub fn resolve(json: bool, plain: bool, color: ColorChoice) -> (Mode, Style) {
-    let tty = io::stdout().is_terminal();
+    resolve_tty(json, plain, color, io::stdout().is_terminal())
+}
+pub fn resolve_tty(json: bool, plain: bool, color: ColorChoice, tty: bool) -> (Mode, Style) {
     let mode = if json {
         Mode::Json
     } else if plain || !tty {
@@ -325,7 +327,7 @@ pub fn emit_filter<T: Serialize>(
     r.exit
 }
 
-/// The single exit point for every verb.
+/// Non-filter data and diagnostics.
 pub fn emit<T>(response: Response<T>, mode: Mode, style: &Style, quiet: bool) -> Exit
 where
     T: Serialize + Render,
@@ -342,7 +344,7 @@ where
                 let body = data.render(mode, style);
                 if body.is_empty() {
                     Ok(())
-                } else if body.ends_with('\n') {
+                } else if body.ends_with(['\n', '\0']) {
                     write!(out, "{body}")
                 } else {
                     writeln!(out, "{body}")

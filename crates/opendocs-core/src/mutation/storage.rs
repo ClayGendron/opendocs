@@ -27,7 +27,13 @@ fn path(name: &str) -> Result<PathBuf> {
     let file = p
         .file_name()
         .ok_or_else(|| CliError::usage("PATH", "expected a document filename"))?;
-    if name.ends_with(".odoc-lock") || p.is_symlink() || (p.exists() && !p.is_file()) {
+    if !name.ends_with(file.to_string_lossy().as_ref())
+        || file
+            .to_string_lossy()
+            .trim_end_matches([' ', '.'])
+            .to_ascii_lowercase()
+            .ends_with(".odoc-lock")
+    {
         return Err(CliError::new(
             "UNSAFE_PATH",
             "expected a regular document path",
@@ -38,6 +44,14 @@ fn path(name: &str) -> Result<PathBuf> {
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
     Ok(dir.canonicalize().map_err(write_error)?.join(file))
+}
+fn check_regular(p: &Path) -> Result<()> {
+    match p.symlink_metadata() {
+        Ok(meta) if meta.is_file() => Ok(()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(write_error(e)),
+        _ => Err(CliError::new("UNSAFE_PATH", "expected a regular file")),
+    }
 }
 fn lock(p: &Path, start: Instant, timeout: Duration) -> Result<File> {
     let side = p.with_file_name(format!(
@@ -90,9 +104,12 @@ pub fn save(
     paths.dedup();
     let start = Instant::now();
     let _locks: Vec<_> = paths
-        .into_iter()
+        .iter()
         .map(|p| lock(p, start, opts.timeout))
         .collect::<Result<_>>()?;
+    for p in paths {
+        check_regular(p)?;
+    }
     if create && output.as_ref().is_some_and(|p| p.exists()) {
         return Err(CliError::new(
             "FILE_EXISTS",
@@ -120,6 +137,7 @@ pub fn save(
         ));
     }
     if let Some(p) = output.filter(|_| !opts.dry_run) {
+        check_regular(&p)?;
         let mut tmp = NamedTempFile::new_in(p.parent().unwrap()).map_err(write_error)?;
         tmp.write_all(data.document.as_bytes())
             .map_err(write_error)?;
