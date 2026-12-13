@@ -52,6 +52,7 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 - `crates/` — (created by S-0002) `opendocs-core` + `opendocs-cli`
 - `runtime/` — Paged.js adaptation and versioned pins
 - `desktop/` — Tauri 2 + Svelte 5, separate Cargo workspace
+- `experiments/gpui-probe/` — independent native Rust trial, excluded from releases
 - `docs/` — Markdown sources, downloadable report and static generator
 - `scripts/` and `benchmarks/` — verification, demo and paired edit study
 
@@ -98,9 +99,9 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 
 ## State at last session (2026-12-13)
 
-PR #1 on agent/compelling-v0 closes S-0004 and S-0006 through S-0019
+PR #1 on agent/compelling-v0 closes S-0004 and S-0006 through S-0020
 on the branch. S-0003 remains open. D-0001 through D-0011 are accepted.
-D-0012 through D-0015 remain proposed. Clay set a decimal 5 MB cap per
+D-0012 through D-0016 remain proposed. Clay set a decimal 5 MB cap per
 installer, ruled out bundled browser engines and requested slides and
 sheets. See context/open-questions.md for public conformance, profile
 ratification and font packaging. Do not publish a release on that basis.
@@ -118,3 +119,7 @@ paired-edit-cost memos. On 4d6227d CI passed 140 Rust tests, native
 round trips, CLI and installer builds, the real MCP demo, cross-engine
 checks, 48 external validator cases and three fuzz smoke targets. Use
 npm ci and npm run docs to build the 16-page site in docs/dist/.
+
+The 2026-12-13 gpui-results memo covers S-0020. A native GPUI
+experiment built on all three platforms and edited each profile in
+Linux window tests. The minimal DEB exceeded 5 MB. Keep Tauri for v0.1.

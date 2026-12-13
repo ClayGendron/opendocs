@@ -6,10 +6,10 @@ Date: 2026-12-13
 Owner: Clay Gendron
 Decided-by: AI-with-approval
 Summary: Keep GPUI in a separate experiment and use real saves, installer size and preview fidelity to judge whether to revisit it.
-Informed-by: ../01_research/2026-12-13-gpui-feasibility.md
+Informed-by: ../01_research/2026-12-13-gpui-feasibility.md, ../01_research/2026-12-13-gpui-results.md
 Supersedes:
 Superseded-by:
-Implemented-by:
+Implemented-by: S-0020 (PR #1)
 
 ## Proposal
 
@@ -23,3 +23,7 @@ preview to an external browser. Reconsider a change only with a measured
 product benefit, fidelity on representative files, working input and
 accessibility, and installers within the owner's budget on all three
 platforms. No migration or budget change is authorized by the experiment.
+
+The [Linux trial](../01_research/2026-12-13-gpui-results.md) exceeded
+the cap before preview integration. Retain the experiment for comparison
+and defer further platform work until there is a measured user benefit.

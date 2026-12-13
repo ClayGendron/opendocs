@@ -1,5 +1,7 @@
 # OpenDocs GPUI probe
 
+[Evaluation and window capture](../../context/01_research/2026-12-13-gpui-results.md)
+
 An isolated Rust experiment for testing how much of an editor can use
 `opendocs-core` directly. The main desktop app and CLI have separate builds.
 Cargo pins both GPUI crates at 0.3.0. Linux uses X11 with a compatible

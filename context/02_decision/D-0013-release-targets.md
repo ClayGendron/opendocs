@@ -9,7 +9,7 @@ Summary: Enforce 5 MB for each installer and include slide and workbook authorin
 Informed-by: ../01_research/2026-12-13-release-scope.md, ../01_research/2026-12-13-paired-edit-cost.md
 Supersedes:
 Superseded-by:
-Implemented-by: S-0014 (PR #1) S-0015 (PR #1) S-0018 (PR #1) S-0019 (PR #1)
+Implemented-by: S-0014 (PR #1) S-0015 (PR #1) S-0018 (PR #1) S-0019 (PR #1) S-0020 (PR #1)
 
 ## Scope
 

@@ -28,6 +28,8 @@
   Use the same stdio client as the contract test and stage a baseline in a fresh Git repository.
 - [Could a Rust desktop call the document core directly?](2026-12-13-gpui-feasibility.md) · 2026-12-13 · complete · Codex
   Compare stock GPUI with RSCode’s fork, then test the parts that matter for a small HTML editor.
+- [GPUI in production and the opendocs desktop](2026-12-13-gpui-results.md) · 2026-12-13 · complete · Codex
+  A native Rust client edited all four profiles. Its minimal Linux package exceeded the installer cap before adding HTML preview.
 - [A bounded worksheet viewport](2026-12-13-grid-window.md) · 2026-12-13 · complete · Codex
   A local WebKit trial scrolled through 10,000 JSON records in 211 ms over 100 synchronous windows.
 - [What passed for the editable HTML pilot](2026-12-13-implementation-results.md) · 2026-12-13 · complete · Codex

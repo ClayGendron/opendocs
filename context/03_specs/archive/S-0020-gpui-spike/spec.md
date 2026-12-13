@@ -1,6 +1,6 @@
 Title: Test a native Rust window against opendocs-core
 ID: S-0020
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Evaluate production fit with a working, independent GPUI client on Linux.
