@@ -48,7 +48,7 @@ jobs:
       - run: npm run build
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --release
       - run: npm run tauri build -- --bundles ${{ matrix.format }}
-      - name: Measure every installer against the proposed 15 MB cap
+      - name: Measure every installer against the 5 MB cap
         shell: python
         run: |
           import os, pathlib
@@ -60,7 +60,7 @@ jobs:
               print(line)
               with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
                   print(line, file=summary)
-              assert 0 < size <= 15_000_000, line
+              assert 0 < size <= 5_000_000, line
       - uses: actions/upload-artifact@v4
         with:
           name: opendocs-${{ matrix.format }}

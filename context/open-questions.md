@@ -11,12 +11,14 @@ answers).
 
 ## Owner review for PR #1
 
-- [NEEDS CLARIFICATION: add optional media elision and bounded outline fields, or keep full projections only?] Recommend opt-in controls while preserving D-0006. The [paired benchmark](01_research/2026-12-13-paired-edit-cost.md) misses the 3× threshold on two cases. Blocks efficiency positioning and changing read defaults, not the existing CLI.
+Clay set a 5 MB installer ceiling and requires slides, image access for
+agents and external conformance rules before release. See
+[release scope](01_research/2026-12-13-release-scope.md).
 
-- [NEEDS CLARIFICATION: 15 MB per installer or platform budgets?] Recommend 15,000,000 bytes each as a provisional CI tripwire. Blocks final acceptance of installer sizes.
-- [NEEDS CLARIFICATION: keep slides deferred or add v0.1?] Recommend deferral under the founding roadmap. Blocks slides only.
-- [NEEDS CLARIFICATION: accept D-0012 or design a new format revision for embedded fonts?] Recommend viewer fonts and an opt-in CSS profile. Blocks portable font guarantees outside the viewer.
-- [NEEDS CLARIFICATION: stabilize the corpus for external implementers now or later?] Recommend a separate revision with explicit refusals, key-specific anchors, canonical numeric versions and documented warning severities. Alternatives and public release dependencies follow below.
+- [NEEDS CLARIFICATION: approve a licensed font exception for doc and slide files, or keep all fonts in the viewer?] Recommend the exception while leaving web untouched. Blocks changes to §3.2.
+- [NEEDS CLARIFICATION: approve the section-based slide model in the proposal, or review a separate design?] Recommend the founding model. Blocks lifting the reservation in §4.
+- [NEEDS CLARIFICATION: approve refusal cases, per-key locations, canonical versions and explicit severities, or retain existing handling?] Recommend the public rules below. Blocks v0.1 conformance.
+- [NEEDS CLARIFICATION: adopt the proposed D-0013 record or retain the requirements directly in CI and specs?] Recommend the record for traceability. Blocks formal ratification only.
 
 ### Corpus publication details and maintenance
 

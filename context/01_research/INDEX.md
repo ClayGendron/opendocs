@@ -26,6 +26,8 @@
   Evidence from PR #1 covers stable writes, the MCP demo, rendering, distribution, documentation and the cost of a paired workload.
 - [How much does a stable-id edit cost?](2026-12-13-paired-edit-cost.md) · 2026-12-13 · complete · Codex
   Across four scripted pairs, opendocs took 22,021 tokens and DOCX took 22,446. Both needed 24 calls with zero observed failures.
+- [Owner follow-up for the first release](2026-12-13-release-scope.md) · 2026-12-13 · complete · Codex
+  Clay set 5 MB per installer, required slides and conformance before release, and asked for actual image data for agent clients.
 - [Where can fonts live under v0.1?](2026-12-13-rendering-direction.md) · 2026-12-13 · complete · Codex
   Clay confirmed the engine policy. The format currently excludes embedded font faces.
 - [How RSCode draws a window](2026-12-13-rscode-workbench.md) · 2026-12-13 · complete · Codex

@@ -21,3 +21,4 @@ S-0010 | Desktop editor v0.1 | opened 2026-12-13 | landed 2026-12-13 | PR #1 (6d
 S-0011 | Measure a paired editing workload | opened 2026-12-13 | landed 2026-12-13 | PR #1 (902af29, 41d0b0a) | residue → D-0004 and 2026-12-13-paired-edit-cost
 S-0012 | Demonstrate the first report and build release binaries | opened 2026-12-13 | landed 2026-12-13 | PR #1 (37c2697, 265c1b0) | residue → 2026-12-13-first-run and implementation results
 S-0013 | Explain the format and workflows with a complete documentation site | opened 2026-12-13 | landed 2026-12-13 | PR #1 (22bca02, 41d0b0a) | residue → 2026-12-13-documentation and implementation results
+S-0014 | Enforce the owner’s five megabyte installer budget | opened 2026-12-13 | — | — | —

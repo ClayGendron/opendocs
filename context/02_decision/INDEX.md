@@ -28,3 +28,5 @@
   §3.2's theme-selector rule is tightened to the strict reading the validator already enforces (`#odoc-content` followed by end, combinator, whitespace, or pseudo — prefix-matching was a drafting accident); the advisory-code namespace (`BUDGET`, `UNSUPPORTED_TYPE` — unprefixed, distinct from rule ids) is documented in the spec; the 256-level nesting cap is documented as a non-normative tool limit (conforming tools MAY refuse deeper files as a resource guard; the format itself stays unbounded).
 - [D-0012. Rendering profile for the reference writers](D-0012-rendering-profile.md) · 2026-12-13 · proposed · Clay Gendron
   Package fonts with the viewer and test a conservative authoring profile in two engines.
+- [D-0013. First-release targets](D-0013-release-targets.md) · 2026-12-13 · proposed · Clay Gendron
+  Enforce 5 MB for each installer and include slide authoring, image delivery and an external conformance contract in v0.1.
