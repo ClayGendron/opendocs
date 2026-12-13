@@ -144,6 +144,19 @@ pub struct Block {
     pub span: Span,
 }
 
+impl Block {
+    /// Desktop selection and text mutation must agree about which blocks
+    /// can be replaced without removing structure or child identities.
+    pub fn editable_text(&self) -> bool {
+        self.children.is_empty()
+            && !is_void(&self.tag)
+            && !matches!(
+                self.tag.as_str(),
+                "ul" | "ol" | "figure" | "blockquote" | "section"
+            )
+    }
+}
+
 /// A place where the source relies on HTML's implied-close rules, or
 /// otherwise fails to nest explicitly. ODOC-R010's evidence.
 #[derive(Debug, Clone)]
@@ -247,6 +260,12 @@ impl Document {
 
     /// Text of a block's own inline content, with descendant blocks skipped.
     pub fn block_text(&self, block: &Block) -> String {
+        if self.book() {
+            return self.tokens[block.token]
+                .attr("data-odoc-tab")
+                .map(|a| a.value.clone())
+                .unwrap_or_default();
+        }
         let mut out = String::new();
         self.walk_inline(block, &mut |t| match t {
             Token::Text { span } => {
@@ -323,7 +342,7 @@ impl Document {
                         });
                     }
 
-                    if is_block_element(&name) && stack.len() > MAX_NESTING_DEPTH {
+                    if self.block_tag(&name) && stack.len() > MAX_NESTING_DEPTH {
                         // Past the cap no block is created — a deeper tree
                         // must be unconstructible, or every recursive
                         // consumer would need its own guard (the CSS
@@ -333,7 +352,7 @@ impl Document {
                         if !is_void(&name) {
                             open_names.push((name, i, false));
                         }
-                    } else if is_block_element(&name) {
+                    } else if self.block_tag(&name) {
                         let parent = stack.last().copied();
                         let depth = stack.len();
                         let idx = self.blocks.len();

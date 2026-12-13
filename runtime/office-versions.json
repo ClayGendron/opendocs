@@ -1,0 +1,10 @@
+{
+  "slide": {
+    "0.1.0": "sha256-iCXtERnmRsWXcnAOrd4me8U2fmGL44oqOlC/5W34a38=",
+    "0.1.1": "sha256-zp2VOBANwX2Q8fO3w7XIwBHxh9qQGlpY6yc043VFk7Y="
+  },
+  "sheet": {
+    "0.1.0": "sha256-gwl9rbM8CG1Cqwruldr+wl2XZpHaj0+vJSZFxp6qwwA=",
+    "0.1.1": "sha256-sq5kjzyXoX4vPC3b19KvZF0D3PSnr/ZcaIQGv4wDmkk="
+  }
+}

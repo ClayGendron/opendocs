@@ -38,6 +38,6 @@ normal suite. Grown corpus (`fuzz/corpus/`) and crash artifacts
 
 ## CI
 
-CI only compile-checks this crate (`cargo check --manifest-path
-fuzz/Cargo.toml`) so the harness cannot bit-rot. Actual fuzzing is a
-developer-run tool — the same split lol-html and serde_json use.
+The stable check compiles every harness. A separate nightly smoke job
+runs 256 iterations per target with the seeds, fixtures and dictionary.
+Use longer local runs to explore beyond the initial corpus.

@@ -16,6 +16,21 @@ use crate::scan::{Token, decode_entities};
 
 /// Project the whole content zone to GFM.
 pub fn to_markdown(doc: &Document) -> String {
+    if doc.book()
+        && let Ok(tabs) = crate::sheet::parse(doc)
+    {
+        let parts: Vec<_> = tabs
+            .iter()
+            .map(|t| {
+                format!(
+                    "## {}\n\n{}",
+                    t.name,
+                    fenced(&t.csv().replace("\r\n", "\n"))
+                )
+            })
+            .collect();
+        return parts.join("\n\n") + "\n";
+    }
     let mut parts: Vec<String> = Vec::new();
     for &root in &doc.roots {
         let rendered = render_block(doc, root);
@@ -41,6 +56,8 @@ fn render_block(doc: &Document, idx: usize) -> String {
         "p" | "figcaption" => escape_line_start(&inline(doc, block)),
         "hr" => "---".to_string(),
         "pre" => fenced(&raw_text(doc, block)),
+        "section" => render_children(doc, block),
+        "aside" => format!("**Speaker notes** {}", inline(doc, block)),
         "img" => image(doc, block),
         "ul" | "ol" => list(doc, idx),
         "blockquote" => {

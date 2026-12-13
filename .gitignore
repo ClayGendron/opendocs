@@ -15,3 +15,20 @@
 /fuzz/artifacts/
 /fuzz/coverage/
 /fuzz/Cargo.lock
+
+# Persistent advisory locks
+.*.odoc-lock
+node_modules/
+/desktop/dist/
+/desktop/src-tauri/target/
+/desktop/src-tauri/gen/
+/desktop/src-tauri/icons/ios/
+/desktop/src-tauri/icons/android/
+/desktop/src-tauri/icons/Square*
+/desktop/src-tauri/icons/StoreLogo.png
+
+/.venv/
+/opendocs-demo/
+/docs/dist/
+
+__pycache__/

@@ -9,7 +9,7 @@ Summary: `opendocs read` emits GitHub Flavored Markdown (GFM); the dialect is de
 Informed-by: ../01_research/2026-07-24-opendocs-proposal.md, ../01_research/2026-07-24-unix-cli-conventions.md
 Supersedes:
 Superseded-by:
-Implemented-by: crates/opendocs-core/src/markdown.rs (S-0002; round-trip-tested against pulldown-cmark in both GFM and CommonMark modes)
+Implemented-by: crates/opendocs-core/src/markdown.rs (S-0002; round-trip-tested against pulldown-cmark in both GFM and CommonMark modes). PR #1 (S-0013). S-0015 (PR #1)
 
 ## Context
 

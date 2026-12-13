@@ -41,7 +41,7 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   - `00_prior_art/` — git-ignored shallow clones under study; the
     README's registry table says what to clone and why (re-clone on a
     fresh machine)
-  - `01_research/` — dated memos (proposal + seven studies so far)
+  - `01_research/` — dated memos (proposal, studies and measurements)
   - `02_decision/` — D-NNNN records, append-only once accepted
   - `03_specs/` — S-NNNN work packages: open ones in `active/`,
     landed/abandoned ones in `archive/` (historical record only);
@@ -50,6 +50,11 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   - `open-questions.md` — parked unknowns and undecided calls
 - `spec/` — (created by S-0001) normative format spec + fixtures
 - `crates/` — (created by S-0002) `opendocs-core` + `opendocs-cli`
+- `runtime/` — Paged.js adaptation and versioned pins
+- `desktop/` — Tauri 2 + Svelte 5, separate Cargo workspace
+- `experiments/gpui-probe/` — independent native Rust trial, excluded from releases
+- `docs/` — Markdown sources, downloadable report and static generator
+- `scripts/` and `benchmarks/` — verification, demo and paired edit study
 
 ## Naming
 
@@ -92,19 +97,29 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   Archived specs are never current guidance.
 - Commit only when Clay asks. Keep prior-art clones read-only.
 
-## State at last session (2026-07-24, day 1)
+## State at last session (2026-12-13)
 
-Decisions D-0001..D-0008, D-0010, D-0011 accepted (D-0007: odoc
-rename + 2× ceiling; D-0008: four CLI contract calls; D-0010: shared
-DOM-free scanner; D-0011: three spec clarifications; **D-0009 is
-reserved** for S-0004's corpus format). **S-0001, S-0002, S-0005
-landed**: `opendocs` CLI (outline/read/validate) on the byte scanner,
-hardened by two adversarial passes + the correctness fold-in
-(parse-time depth cap, `fuzz/` harness); the whole tree now spells
-`odoc` (Appendix A re-measured: web-article 1.51 vs the 2× ceiling;
-stub-runtime hashes re-pinned). 110 tests green. Memos:
-correctness-engineering prior-art (5 repos),
-two-pass-adversarial-review. Open specs: **S-0004** (conformance
-corpus — now unblocked, next up; first task drafts D-0009 for owner
-accept), S-0003 (context index tooling). Desktop-app track still
-unspecified — see `context/open-questions.md`.
+PR #1 on agent/compelling-v0 closes S-0004 and S-0006 through S-0020
+on the branch. S-0003 remains open. D-0001 through D-0011 are accepted.
+D-0012 through D-0016 remain proposed. Clay set a decimal 5 MB cap per
+installer, ruled out bundled browser engines and requested slides and
+sheets. See context/open-questions.md for public conformance, profile
+ratification and font packaging. Do not publish a release on that basis.
+
+Rust CLI and MCP share transactions with the desktop editor. All four
+formats have examples. See spec/interactive.md for explicit profile
+markers and the distinction between native IronCalc and the embedded
+scratch calculator. The CLI and app export with installed browsers.
+The viewer bundles Source Sans 3. Standalone files use available fonts.
+The paginator, slide and workbook scripts are independently pinned.
+Append a new version for changed runtime bytes.
+
+See the 2026-12-13 interactive-results, implementation-results and
+paired-edit-cost memos. On 4d6227d CI passed 140 Rust tests, native
+round trips, CLI and installer builds, the real MCP demo, cross-engine
+checks, 48 external validator cases and three fuzz smoke targets. Use
+npm ci and npm run docs to build the 16-page site in docs/dist/.
+
+The 2026-12-13 gpui-results memo covers S-0020. A native GPUI
+experiment built on all three platforms and edited each profile in
+Linux window tests. The minimal DEB exceeded 5 MB. Keep Tauri for v0.1.

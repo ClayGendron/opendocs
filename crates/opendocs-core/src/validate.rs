@@ -14,7 +14,7 @@
 //! rule steps aside.
 
 use crate::budget;
-use crate::doc::{Document, NestingKind, Zone, ZoneKind, is_block_element, is_inline_element};
+use crate::doc::{Document, NestingKind, Zone, ZoneKind, is_inline_element};
 use crate::manifest;
 use crate::scan::{Quote, Token, is_void, line_col};
 use base64::Engine as _;
@@ -390,8 +390,8 @@ impl Findings<'_> {
     fn direct_children(&self, parent: usize, parent_name: &str) -> Vec<usize> {
         let mut out = Vec::new();
         let mut depth = 0usize;
-        for i in parent + 1..self.doc.tokens.len() {
-            match &self.doc.tokens[i] {
+        for (i, token) in self.doc.tokens.iter().enumerate().skip(parent + 1) {
+            match token {
                 Token::Start {
                     name, self_closing, ..
                 } => {
@@ -813,7 +813,7 @@ impl Findings<'_> {
             let tok = &self.doc.tokens[el.token];
             let id = tok.attr("data-odoc");
 
-            if is_block_element(&el.name) {
+            if self.doc.block_tag(&el.name) {
                 let Some(id) = id else {
                     self.error(
                         "ODOC-R007",
@@ -948,6 +948,14 @@ impl Findings<'_> {
             // Owned here rather than by ODOC-R015 so the two rules stay
             // disjoint: these elements are off-whitelist *and* forbidden
             // decoration, and the fixture set demands exactly one report.
+            if self.doc.book()
+                && el.name == "script"
+                && tok
+                    .attr("type")
+                    .is_some_and(|a| a.value == "application/json")
+            {
+                continue;
+            }
             if matches!(el.name.as_str(), "style" | "script") {
                 findings.push((
                     el.span.start,
@@ -1047,13 +1055,77 @@ impl Findings<'_> {
     // ---- ODOC-R015 ------------------------------------------------------
 
     fn r015_content_whitelist(&mut self) {
+        if self.doc.book() {
+            if let Err(err) = crate::sheet::parse(self.doc) {
+                self.error(
+                    "ODOC-R015",
+                    self.doc
+                        .zone(ZoneKind::Content)
+                        .map_or(0, |z| z.inner.start),
+                    err.payload.message,
+                );
+            }
+            return;
+        }
+        if self.doc.deck() {
+            let bad = self.doc.blocks.iter().find(|b| {
+                let parent = b.parent.map(|p| self.doc.blocks[p].tag.as_str());
+                match b.tag.as_str() {
+                    "section" => {
+                        parent.is_some()
+                            || b.children
+                                .first()
+                                .is_none_or(|i| self.doc.blocks[*i].tag != "h1")
+                            || b.children
+                                .iter()
+                                .filter(|i| self.doc.blocks[**i].tag == "aside")
+                                .count()
+                                > 1
+                    }
+                    "aside" => parent != Some("section") || !b.children.is_empty(),
+                    _ => parent.is_none(),
+                }
+            });
+            // Only comments and whitespace are allowed outside section spans.
+            let mut end = 0;
+            let stray = self.doc.zone(ZoneKind::Content).and_then(|z| {
+                let mut roots = self.doc.roots.iter().peekable();
+                self.doc.tokens.iter().find(|tok| {
+                    let at = tok.span().start;
+                    if at < z.inner.start || at >= z.inner.end || at < end {
+                        return false;
+                    }
+                    if let Some(&&i) = roots.peek()
+                        && self.doc.blocks[i].span.start == at
+                    {
+                        end = self.doc.blocks[i].span.end;
+                        roots.next();
+                        return false;
+                    }
+                    match tok {
+                        Token::Comment { .. } => false,
+                        Token::Text { span } => !span.slice(&self.doc.src).trim().is_empty(),
+                        _ => true,
+                    }
+                })
+            });
+            if let Some(tok) = stray {
+                self.error(
+                    "ODOC-R015",
+                    tok.span().start,
+                    "only slide sections may appear at the root of a deck",
+                );
+            } else if self.doc.roots.is_empty() || bad.is_some() {
+                self.error("ODOC-R015",bad.map_or(0,|b|b.span.start),"a deck needs top-level sections, each led by an h1 with at most one notes aside");
+            }
+        }
         let mut findings = Vec::new();
         for el in &self.doc.content_elements {
             // `style`/`script` belong to ODOC-R012 (see there).
             if matches!(el.name.as_str(), "style" | "script") {
                 continue;
             }
-            if !is_block_element(&el.name) && !is_inline_element(&el.name) {
+            if !self.doc.block_tag(&el.name) && !is_inline_element(&el.name) {
                 findings.push((
                     el.span.start,
                     format!("<{}> is not in the v0.1 content model", el.name),
@@ -1072,7 +1144,7 @@ impl Findings<'_> {
         let Some(doc_type) = self.doc.doc_type() else {
             return;
         };
-        if !doc_type.is_supported_v01() {
+        if !doc_type.is_supported_v01() && !self.doc.deck() && !self.doc.book() {
             self.warn(
                 "UNSUPPORTED_TYPE",
                 0,
@@ -1428,7 +1500,7 @@ mod tests {
     }
 
     #[test]
-    fn runtime_hash_matches_the_pinned_stub() {
+    fn runtime_hash_matches_the_pinned_paginator() {
         let doc = Document::parse(include_str!("../../../spec/fixtures/doc-minimal.html"));
         let zone = doc.zone(ZoneKind::Runtime).expect("runtime zone");
         let stored = doc.tokens[zone.token]
@@ -1436,6 +1508,11 @@ mod tests {
             .expect("hash attr")
             .value
             .clone();
+        assert_eq!(
+            zone.text(&doc.src),
+            include_str!("../../../runtime/pinned.js")
+        );
+        assert!(zone.text(&doc.src).len() <= 80000);
         assert_eq!(runtime_hash(zone.text(&doc.src)), stored);
     }
 }

@@ -1,3 +1,4 @@
+pub mod images;
 pub mod outline;
 pub mod read;
 pub mod validate;
@@ -48,3 +49,6 @@ pub fn load(file: &str) -> Result<(Document, String), CliError> {
 
     Ok((doc, label))
 }
+pub mod render;
+pub mod sheets;
+pub mod write;

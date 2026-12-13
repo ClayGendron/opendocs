@@ -4,39 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minimal opendocs doc file</title>
-<script id="odoc-runtime" data-odoc-version="0.1.0-stub" data-odoc-hash="sha256-1FTAQ3w5ByZuJ9WDniTTLDdQXEkAo6D/kAY/yRApHQw=">
-/* opendocs runtime stub 0.1.0-stub — format-shape placeholder only.
-   The real doc-type paginator (trimmed Paged.js-derived chunker,
-   MIT banner retained) ships under a later spec; see D-0002. */
-(function () {
-  "use strict";
-  function paginate(content) {
-    /* TODO(paginator spec): chunk #odoc-content into .odoc-page
-       containers driven by the odoc-manifest page geometry.
-       Intentionally a no-op in the stub. */
-  }
-  function boot() {
-    var content = document.getElementById("odoc-content");
-    if (!content) { return; }
-    var snapshot = content.innerHTML;
-    try {
-      paginate(content);
-    } catch (err) {
-      /* Crash-restore guard (D-0002): a pagination failure must
-         never leave a blank page — restore the source content. */
-      content.innerHTML = snapshot;
-    }
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-})();
+<script id="odoc-runtime" data-odoc-version="0.1.1" data-odoc-hash="sha256-VXRS+AjvdfP67Wy1sfzJIJ1AYNzXCFi+Hta1Q8kq9IM=">
+/*! Derived from Paged.js
+The MIT License (MIT)
+
+Copyright (c) 2018 Adam Hyde
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(()=>{function g(n,o,t,e){const i={a4:["210mm","297mm"],letter:["8.5in","11in"],legal:["8.5in","14in"]};let[d,r]=i[o.size]||[o.size.width,o.size.height];o.orientation==="landscape"&&([d,r]=[r,d]);const a=document.createElement("section");a.className="odoc-page",a.setAttribute("aria-label","Page "+e),Object.assign(a.style,{width:d,minHeight:r,padding:o.margins});const l=document.createElement("div");l.className="odoc-flow";const c=document.createElement("header");c.textContent=t,c.setAttribute("aria-hidden","true"),a.append(c,l),n.append(a);const s=getComputedStyle(a),p=parseFloat(s.minHeight)-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom);if(!(p>0))throw Error("Invalid page geometry");const u=parseFloat(s.paddingTop),y=parseFloat(s.paddingBottom);return c.hidden=u<28,c.style.top=Math.max(0,(u-20)/2)+"px",{sheet:a,body:l,capacity:p,number:e,bottom:y}}function h({sheet:n,number:o,bottom:t}){const e=document.createElement("footer");e.textContent=String(o),e.setAttribute("aria-hidden","true"),e.hidden=t<28,e.style.bottom=Math.max(0,(t-20)/2)+"px",n.append(e)}function f(n,o,t){let e=0,i=0;for(;e<t.length;){const d=g(n,o.page,document.title,++i),r=e;for(;e<t.length;){const a=t[e];if(d.body.append(a),e>r&&d.body.getBoundingClientRect().height>d.capacity){a.remove();break}e++}h(d)}}async function m(){const n=document.getElementById("odoc-content");if(!n)return;const o=Array.from(n.childNodes);try{const t=JSON.parse(document.getElementById("odoc-manifest").textContent);if(t.type!=="doc")return;await document.fonts.ready;const e=o.filter(i=>i.nodeType===1||i.nodeType===3&&i.textContent.trim());e.length||e.push(document.createTextNode("")),n.replaceChildren(),f(n,t,e),n.dataset.paginated="true"}catch{const t=document.createDocumentFragment();for(const e of o)t.append(e);n.replaceChildren(t),n.dataset.paginated="restored"}}document.readyState==="complete"?m():window.addEventListener("load",m,{once:!0})})();
 </script>
 <style id="odoc-theme">
 :root {
-  --odoc-font-body: Georgia, "Times New Roman", serif;
+  --odoc-font-body: "Source Sans 3", Georgia, serif;
   --odoc-ink: #1c1c1c;
   --odoc-measure: 42rem;
   --odoc-paper: #ffffff;
@@ -44,11 +40,25 @@
   color: var(--odoc-ink);
 }
 #odoc-content {
-  font-family: var(--odoc-font-body);
+  font-family: var(--odoc-font-body); text-rendering: geometricPrecision;
   line-height: 1.6;
   margin: 0 auto;
   max-width: var(--odoc-measure);
   padding: 2rem 1rem;
+}
+@media screen {
+  :root { background: #eceef1; }
+  #odoc-content { max-width: none; padding: 1rem 0; }
+  .odoc-page { box-sizing: border-box; position: relative; margin: 0 auto 1rem; background: white; box-shadow: 0 1px 5px #0002; }
+  .odoc-flow { display: flow-root; overflow-wrap: anywhere; }
+  #odoc-content .odoc-page header, #odoc-content .odoc-page footer { position: absolute; font-size: 12px; color: #535965; }
+  #odoc-content .odoc-page header { max-width: 75%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #odoc-content .odoc-page footer { right: 10%; }
+}
+@media print {
+  .odoc-page { width: auto !important; min-height: 0 !important; padding: 0 !important; break-after: page; }
+  #odoc-content .odoc-page header, #odoc-content .odoc-page footer { display: none; }
+  #odoc-content { padding: 0; max-width: none; }
 }
 @page {
   margin: 25mm;
@@ -93,13 +103,13 @@ type: doc
 - Validation passing is NOT delivery. If render is unavailable, say so
   explicitly instead of skipping the check silently.
 ## Verbs
-outline read get query stats issues insert edit remove move restyle
-raw raw-set validate repair render batch help load-skill
+create outline read insert edit remove move restyle
+validate render batch mcp
 </script>
 </head>
 <body>
 <main id="odoc-content">
-<p data-odoc="a7k2mq">Hello, opendocs. This is the smallest valid doc-type file: the pinned runtime stub above satisfies the format shape (version, hash, crash-restore guard) until the real paginator ships; with JavaScript disabled this paragraph is still exactly what you read.</p>
+<p data-odoc="a7k2mq">A page is a reading aid. This document carries its own small paginator, so you can open it offline. Disable JavaScript and the same words flow down the screen. Edit a sentence and the page breaks are calculated again when the file opens.</p>
 </main>
 </body>
 </html>

@@ -129,10 +129,11 @@ fn data_goes_to_stdout_diagnostics_to_stderr() {
 #[test]
 fn quiet_suppresses_warnings_but_not_data() {
     // Needs a document that actually warns, or the test proves nothing.
-    // A content zone that is almost entirely markup breaches §11's 1.5×
+    // A content zone that is almost entirely markup breaches §11’s 2×
     // markup-ratio ceiling, which `validate` reports as a warning at
     // exit 0 (a budget breach is a project tripwire, not a file error).
-    let path = std::env::temp_dir().join("opendocs-warns-fixture.html");
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("opendocs-warns-fixture.html");
     std::fs::write(&path, ratio_breaching_document()).expect("write temp fixture");
     let file = path.to_str().expect("utf-8 path");
 
@@ -312,7 +313,8 @@ fn broken_pipe_exits_zero() {
     // The output has to exceed the OS pipe buffer, or the write never fails
     // and the test proves nothing.
     let big = big_document(4000);
-    let tmp = std::env::temp_dir().join("opendocs-sigpipe-fixture.html");
+    let dir = tempfile::tempdir().unwrap();
+    let tmp = dir.path().join("opendocs-sigpipe-fixture.html");
     std::fs::write(&tmp, big).expect("write temp fixture");
 
     let exe = assert_cmd::cargo::cargo_bin("opendocs");
@@ -393,7 +395,8 @@ fn document_with(content: &str) -> String {
 /// visible. (Owner call, 2026-07-24.)
 #[test]
 fn non_utf8_file_is_file_read_with_the_rule_hint() {
-    let path = std::env::temp_dir().join("opendocs-non-utf8.html");
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("opendocs-non-utf8.html");
     std::fs::write(&path, [0xFF, 0xFE, 0x3C, 0x70, 0x80]).expect("write");
 
     let out = bin()

@@ -1,1 +1,1 @@
-Hello, opendocs. This is the smallest valid doc-type file: the pinned runtime stub above satisfies the format shape (version, hash, crash-restore guard) until the real paginator ships; with JavaScript disabled this paragraph is still exactly what you read.
+A page is a reading aid. This document carries its own small paginator, so you can open it offline. Disable JavaScript and the same words flow down the screen. Edit a sentence and the page breaks are calculated again when the file opens.

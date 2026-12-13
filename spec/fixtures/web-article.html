@@ -7,7 +7,7 @@
 <style id="odoc-theme">
 :root {
   --odoc-accent: #2456a4;
-  --odoc-font-body: Georgia, "Times New Roman", serif;
+  --odoc-font-body: "Source Sans 3", Georgia, serif;
   --odoc-font-mono: ui-monospace, "Courier New", monospace;
   --odoc-ink: #1c1c1c;
   --odoc-ink-soft: #55524c;
@@ -17,7 +17,7 @@
   color: var(--odoc-ink);
 }
 #odoc-content {
-  font-family: var(--odoc-font-body);
+  font-family: var(--odoc-font-body); text-rendering: geometricPrecision;
   line-height: 1.6;
   margin: 0 auto;
   max-width: var(--odoc-measure);
@@ -113,8 +113,8 @@ type: web
 - Validation passing is NOT delivery. If render is unavailable, say so
   explicitly instead of skipping the check silently.
 ## Verbs
-outline read get query stats issues insert edit remove move restyle
-raw raw-set validate repair render batch help load-skill
+create outline read insert edit remove move restyle
+validate render batch mcp
 </script>
 </head>
 <body>

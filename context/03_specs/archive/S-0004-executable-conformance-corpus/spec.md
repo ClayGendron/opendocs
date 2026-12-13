@@ -1,6 +1,6 @@
 Title: Executable conformance corpus for the format spec
 ID: S-0004
-Status: open
+Status: landed
 Date: 2026-07-24
 Owner: Clay Gendron
 Summary: Replace the one-file-per-rule fixture model with a dense conformance corpus — fragment cases spliced into known-good skeletons, each asserting an exhaustive expected-findings set — extracted from or linked to `spec/format-v0.1.md` so spec and tests cannot drift, with a corpus linter and a rule-coverage meta-test.

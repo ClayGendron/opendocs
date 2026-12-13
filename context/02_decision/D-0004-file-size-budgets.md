@@ -9,7 +9,7 @@ Summary: Budgets, not promises — fixed overhead ≤100 KB for doc-type files (
 Informed-by: ../01_research/2026-07-24-pagedjs-runtime-viability.md, ../01_research/2026-07-24-tiddlywiki-lessons.md, ../01_research/2026-07-24-opendocs-proposal.md
 Supersedes:
 Superseded-by: D-0007 (markup-ratio ceiling clause only: 1.5× → 2×; all other budgets in this record stand)
-Implemented-by: ../../spec/format-v0.1.md (S-0001; §11 measurement contract + Appendix A first measurements — benchmark spike still pending); crates/opendocs-core/src/budget.rs (S-0002: §11 made executable, Appendix A numbers unit-pinned)
+Implemented-by: ../../spec/format-v0.1.md (S-0001; §11 measurement contract + Appendix A first measurements); crates/opendocs-core/src/budget.rs (S-0002: §11 made executable, Appendix A numbers unit-pinned). PR #1 (S-0008, S-0011).
 
 ## Context
 

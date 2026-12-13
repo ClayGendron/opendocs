@@ -1,0 +1,28 @@
+[package]
+name = "opendocs-gpui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[workspace]
+
+[features]
+default = ["desktop"]
+desktop = ["dep:gpui", "dep:gpui_platform"]
+
+[dependencies]
+opendocs-core = { path = "../../crates/opendocs-core" }
+gpui = { version = "=0.3.0", default-features = false, features = ["x11"], optional = true }
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["x11"], optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+fs2 = "0.4"
+
+[profile.release]
+strip = true
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+panic = "abort"

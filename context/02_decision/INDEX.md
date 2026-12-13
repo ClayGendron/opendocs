@@ -1,0 +1,38 @@
+# Decision index
+
+- [D-0001. Three-zone single-file HTML format with stable block IDs](D-0001-three-zone-single-file-format.md) · 2026-07-24 · accepted · Clay Gendron
+  opendocs files are single .html files with four ordered zones (runtime, theme+manifest, agent-prompt, content) and stable data-od block IDs, authored under strict well-formedness constraints so a streaming rewriter can edit them surgically; four types — web (pageless, the prose default), doc (paged), slide, sheet — where web and doc share one content model and convert losslessly.
+  Superseded by D-0007 (prefix spelling only: `od` → `odoc` on every surface named here; zones, constraints, and types stand)
+- [D-0002. Runtime zone: trimmed Paged.js-derived paginator, hash-pinned](D-0002-runtime-zone-strategy.md) · 2026-07-24 · accepted · Clay Gendron
+  doc-type files (paged) embed a trimmed, manifest-driven paginator derived from Paged.js's chunker (~50-80 KB target, MIT-bannered, version+hash-pinned, crash-restoring); web-type files embed no runtime at all; full Paged.js only at authoring time; custom Rust/WASM paginator stays deferred.
+- [D-0003. CLI surface, JSON contract, and single-tool MCP](D-0003-cli-surface-and-mcp-design.md) · 2026-07-24 · accepted · Clay Gendron
+  Adopt OfficeCLI's proven agent-CLI patterns — stable-ID-only mutations with a mutation guard, {success,data,warnings} envelope, single in-process MCP tool, three-layer delivery gate, no-bundled-browser render chain — under Unix filter discipline: Unix-aligned exit codes (0 incl. warnings / 1 error / 2 usage / 3 busy), strict stream separation, NDJSON query output, filter mode, git-style format stability, SIGPIPE-as-success, and advisory locking.
+  Superseded by D-0008 (scope of "--json = exactly one envelope" only: --help/--version exempt; all else stands)
+- [D-0004. File size budgets and honest docx positioning](D-0004-file-size-budgets.md) · 2026-07-24 · accepted · Clay Gendron
+  Budgets, not promises — fixed overhead ≤100 KB for doc-type files (≤20 KB web-type), content markup ≤1.5× plain text, never a compressed container; positioning is "within ~2× of docx for typical doc-type files, parity-to-winning for web-type," pending a benchmark spike to replace estimates with measurements.
+  Superseded by D-0007 (markup-ratio ceiling clause only: 1.5× → 2×; all other budgets in this record stand)
+- [D-0005. data-od ID scheme: fixed 6-char base-36, mint with re-roll](D-0005-data-od-id-scheme.md) · 2026-07-24 · accepted · Clay Gendron
+  data-od IDs are exactly 6 lowercase base-36 characters, minted uniformly at random by the CLI with re-roll against the document's current ID set; duplicates (merge/paste) are an OD-R009 hard error repaired by re-minting later occurrences; removed IDs are not tombstoned.
+  Superseded by D-0007 (attribute spelling only: `data-od` → `data-odoc`; the ID scheme itself stands)
+- [D-0006. Markdown dialect for `read`: GitHub Flavored Markdown](D-0006-markdown-dialect-for-read.md) · 2026-07-24 · accepted · Clay Gendron
+  `opendocs read` emits GitHub Flavored Markdown (GFM); the dialect is declared now and frozen as part of the CLI's stable output surface, even though the v0.1 content model exercises only its CommonMark subset.
+- [D-0007. Project prefix is `odoc`, not `od` — full rename, ceiling raised](D-0007-odoc-prefix-rename.md) · 2026-07-24 · accepted · Clay Gendron
+  Every `od` surface renames to `odoc` — `data-odoc`, `odoc-*` zone ids, `--odoc-*` theme tokens, `odoc-*` utility classes, `ODOC-R` rule ids — and the D-0004 markup-ratio ceiling rises from 1.5× to 2×, because the rename measurably moves the web-article fixture from 1.484 to 1.508 and a ceiling that spelling can breach was set too tight. Executed by S-0005.
+- [D-0008. Four CLI contract clarifications from the S-0002 review](D-0008-cli-contract-clarifications.md) · 2026-07-24 · accepted · Clay Gendron
+  Bare `opendocs` prints help and exits 0 (a discovery gesture, not a usage error); `--help`/`--version` are exempt from the one-envelope rule (bounding D-0003's claim); a `</script>` inside a manifest string is OD-R013's finding, not OD-R005's; non-UTF-8 files stay `FILE_READ` with a suggestion naming OD-R001.
+- [D-0009. Conformance corpus format: spliced fragments, exhaustive findings, closed-world manifest](D-0009-conformance-corpus-format.md) · 2026-07-24 · accepted · Clay Gendron
+  The conformance corpus replaces one-file-per-rule fixtures with dense cases asserting **exhaustive** expected-findings sets (set equality on `{code, line, col}` — html5lib's mechanism, where absence assertions and rule combinations are free). Cases live in **both** places the prior art proved: normative teaching examples embedded in `spec/format-v0.1.md` as extractable fenced blocks (CommonMark's mechanism), and a JSON sidecar corpus for the long tail, combinations, and hostile bytes. A case is either a **fragment spliced into one zone of a hash-pinned known-good skeleton** or, for the ~15 structural corruptions splicing cannot express, a **whole document**. The manifest becomes **closed-world for the version a file declares**: an unknown key under `"opendocs/0.1"` is a new rule violation (ODOC-R017); files declaring a newer version take a new `UNSUPPORTED_VERSION` advisory path instead, preserving §12's append-only reader contract.
+- [D-0010. The read and edit engines share one DOM-free byte scanner](D-0010-shared-dom-free-scanner.md) · 2026-07-24 · accepted · Clay Gendron
+  opendocs tools never take an HTML-library dependency in the read path: `opendocs-core::scan` is a purpose-built byte-level scanner that preserves source shape exactly, because DOM parsers structurally cannot validate what the format's authoring constraints forbid; lol_html remains the planned write engine, and both engines lean on the same constraints.
+- [D-0011. Three v0.1 spec clarifications, executed by S-0005](D-0011-spec-clarifications-v01.md) · 2026-07-24 · accepted · Clay Gendron
+  §3.2's theme-selector rule is tightened to the strict reading the validator already enforces (`#odoc-content` followed by end, combinator, whitespace, or pseudo — prefix-matching was a drafting accident); the advisory-code namespace (`BUDGET`, `UNSUPPORTED_TYPE` — unprefixed, distinct from rule ids) is documented in the spec; the 256-level nesting cap is documented as a non-normative tool limit (conforming tools MAY refuse deeper files as a resource guard; the format itself stays unbounded).
+- [D-0012. Rendering profile for the reference writers](D-0012-rendering-profile.md) · 2026-12-13 · proposed · Clay Gendron
+  Package fonts with the viewer and test a conservative authoring profile in two engines.
+- [D-0013. First-release targets](D-0013-release-targets.md) · 2026-12-13 · proposed · Clay Gendron
+  Enforce 5 MB for each installer and include slide and workbook authoring, image delivery and an external conformance contract in v0.1.
+- [D-0014. Opt-in deck and workbook profiles](D-0014-interactive-formats.md) · 2026-12-13 · proposed · Clay Gendron
+  Implement both newly requested formats with explicit profiles, separate trusted runtimes and stable section ids.
+- [D-0015. External conformance contract](D-0015-external-conformance.md) · 2026-12-13 · proposed · Clay Gendron
+  Exercise actual validator output through an independent adapter and propose stable refusal, location, version and severity semantics.
+- [D-0016. Evaluate native editing without changing the release stack](D-0016-gpui-evaluation.md) · 2026-12-13 · proposed · Clay Gendron
+  Keep GPUI in a separate experiment and use real saves, installer size and preview fidelity to judge whether to revisit it.

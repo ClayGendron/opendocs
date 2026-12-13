@@ -9,7 +9,7 @@ Summary: data-od IDs are exactly 6 lowercase base-36 characters, minted uniforml
 Informed-by: ../01_research/2026-07-24-lol-html-capabilities.md, ../01_research/2026-07-24-tiddlywiki-lessons.md
 Supersedes:
 Superseded-by: D-0007 (attribute spelling only: `data-od` → `data-odoc`; the ID scheme itself stands)
-Implemented-by: ../../spec/format-v0.1.md (§9; enforced by OD-R008/OD-R009)
+Implemented-by: ../../spec/format-v0.1.md (§9; enforced by OD-R008/OD-R009). PR #1 (S-0006, S-0010, S-0013). S-0015 (PR #1) S-0016 (PR #1)
 
 ## Context
 

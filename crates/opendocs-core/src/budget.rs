@@ -97,6 +97,12 @@ fn plain_text_bytes(doc: &Document, range: Span) -> usize {
     doc.tokens
         .iter()
         .filter_map(|t| match t {
+            // In a workbook the literal JSON island is canonical content.
+            Token::RawText { span }
+                if doc.book() && span.start >= range.start && span.end <= range.end =>
+            {
+                Some(span.end - span.start)
+            }
             Token::Text { span } if span.start >= range.start && span.end <= range.end => {
                 Some(decode_entities(span.slice(&doc.src)).len())
             }
@@ -109,15 +115,15 @@ fn plain_text_bytes(doc: &Document, range: Span) -> usize {
 mod tests {
     use super::*;
 
-    // Pins are the S-0005 (odoc rename) verification numbers in
+    // Pins are the S-0008 (paged view) verification numbers in
     // Appendix A; the pre-rename set (2272/2056/1.33, 1.48, 3539) is
     // preserved there as the S-0001 block.
     #[test]
     fn web_minimal_matches_the_published_appendix_a_numbers() {
         let doc = Document::parse(include_str!("../../../spec/fixtures/web-minimal.html"));
         let b = measure(&doc);
-        assert_eq!(b.total_bytes, 2310);
-        assert_eq!(b.fixed_overhead, 2090);
+        assert_eq!(b.total_bytes, 2297);
+        assert_eq!(b.fixed_overhead, 2077);
         assert!(b.overhead_ok());
         let ratio = b.markup_ratio.expect("ratio");
         assert!((ratio - 1.35).abs() < 0.01, "ratio was {ratio}");
@@ -136,7 +142,7 @@ mod tests {
     fn doc_minimal_uses_the_doc_type_ceiling() {
         let doc = Document::parse(include_str!("../../../spec/fixtures/doc-minimal.html"));
         let b = measure(&doc);
-        assert_eq!(b.total_bytes, 3591);
+        assert_eq!(b.total_bytes, 6490);
         assert_eq!(b.overhead_ceiling, DOC_OVERHEAD_CEILING);
         assert!(b.overhead_ok());
     }

@@ -97,11 +97,8 @@ mean identical runtimes dedupe in diffs and caches (D-0002).
 
 The v0.1 doc-type runtime is a trimmed Paged.js-derived paginator
 (≤80 KB minified, MIT banner retained, manifest-driven — D-0002),
-specified separately. Until it ships, fixtures embed a **stub** that
-satisfies the format shape: it snapshots the content zone, wraps
-pagination in a crash-restore guard (a pagination failure must restore
-the original content, never leave a blank page), and no-ops the actual
-pagination. The runtime MUST NOT contain the byte sequence `</script`.
+described in [the runtime notes](../runtime/README.md). On failure it
+restores the original content. The runtime MUST NOT contain the byte sequence `</script`.
 
 ### 3.2 Theme zone
 
@@ -413,8 +410,8 @@ type: web
 - Validation passing is NOT delivery. If render is unavailable, say so
   explicitly instead of skipping the check silently.
 ## Verbs
-outline read get query stats issues insert edit remove move restyle
-raw raw-set validate repair render batch help load-skill
+create outline read insert edit remove move restyle
+validate render batch mcp
 ```
 
 ## 11. Size budgets (measurement contract)
@@ -471,11 +468,25 @@ SHOULD warn. The on-disk format is never compressed.
 |------|------|---------|
 | `fixtures/web-minimal.html` | web | smallest valid file; the hand-authoring floor |
 | `fixtures/web-article.html` | web | realistic prose exercising every v0.1 block kind |
-| `fixtures/doc-minimal.html` | doc | smallest valid paged file, stub runtime (§3.1), hash-pinned |
+| `fixtures/doc-minimal.html` | doc | smallest valid paged file, paginator (§3.1), hash-pinned |
 | `corpus/*.json` + embedded `odoc-case` blocks | — | the conformance corpus (D-0009): exhaustive expected-findings cases, spliced into the valid fixtures as hash-pinned skeletons (see `corpus/README.md`) |
 | `fixtures/invalid/*.html` | — | CLI presentation anchors only — no longer the conformance surface (see `fixtures/invalid/README.md`) |
 
 Verification results are appended below when fixtures change.
+
+### Verification 2026-12-13 (S-0008)
+
+Measured with opendocs-core::budget and wc -c runtime/pinned.js.
+The 3,041-byte runtime includes the full MIT license.
+
+| Fixture | Bytes | Fixed overhead | Markup ratio |
+|---|---:|---:|---:|
+| web-minimal | 2,297 | 2,077 | 1.35 |
+| web-article | 8,841 | 3,198 | 1.51 |
+| doc-minimal | 6,490 | 6,194 | 1.24 |
+
+See [reference reader profile](reader-profile.md) for the scope of
+the browser comparisons.
 
 ### Verification 2026-07-24 (S-0005 odoc rename)
 

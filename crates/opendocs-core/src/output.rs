@@ -192,7 +192,9 @@ pub enum ColorChoice {
 /// Resolve mode and style from the flags and the environment. The TTY is
 /// probed exactly once, here.
 pub fn resolve(json: bool, plain: bool, color: ColorChoice) -> (Mode, Style) {
-    let tty = io::stdout().is_terminal();
+    resolve_tty(json, plain, color, io::stdout().is_terminal())
+}
+pub fn resolve_tty(json: bool, plain: bool, color: ColorChoice, tty: bool) -> (Mode, Style) {
     let mode = if json {
         Mode::Json
     } else if plain || !tty {
@@ -213,6 +215,13 @@ pub fn resolve(json: bool, plain: bool, color: ColorChoice) -> (Mode, Style) {
 /// from `Serialize`.
 pub trait Render {
     fn render(&self, mode: Mode, style: &Style) -> String;
+    /// Let preformatted responses hand their buffer directly to stdout.
+    fn into_rendered(self, mode: Mode, style: &Style) -> String
+    where
+        Self: Sized,
+    {
+        self.render(mode, style)
+    }
 }
 
 /// For responses that carry no data — a usage error, say. Nothing renders,
@@ -275,7 +284,57 @@ impl<T> From<Result<Outcome<T>, CliError>> for Response<T> {
     }
 }
 
-/// The single exit point for every verb.
+impl<T: Serialize> Response<T> {
+    pub fn json(&self) -> String {
+        serde_json::to_string(&Envelope {
+            success: self.exit == Exit::Ok,
+            data: self.data.as_ref(),
+            warnings: &self.warnings,
+            error: self.error.as_ref(),
+        })
+        .expect("envelope serializes")
+    }
+}
+
+/// D-0003 filter mode reserves stdout for the document, even under --json.
+pub fn emit_filter<T: Serialize>(
+    r: Response<T>,
+    mode: Mode,
+    quiet: bool,
+    document: impl FnOnce(&T) -> &str,
+) -> Exit {
+    let mut err = io::stderr().lock();
+    if let Some(data) = &r.data {
+        let mut out = io::stdout().lock();
+        if let Err(e) = out
+            .write_all(document(data).as_bytes())
+            .and_then(|_| out.flush())
+        {
+            if e.kind() == io::ErrorKind::BrokenPipe {
+                return Exit::Ok;
+            }
+            let failed: Response<()> =
+                Response::from(Err(CliError::new("STDOUT_WRITE", e.to_string())));
+            let _ = writeln!(err, "{}", failed.json());
+            return Exit::Error;
+        }
+    }
+    if mode == Mode::Json {
+        let _ = writeln!(err, "{}", r.json());
+    } else {
+        if !quiet {
+            for w in r.warnings {
+                let _ = writeln!(err, "warning: {} [{}]", w.message, w.code);
+            }
+        }
+        if let Some(e) = r.error {
+            let _ = writeln!(err, "error: {} [{}]", e.message, e.code);
+        }
+    }
+    r.exit
+}
+
+/// Non-filter data and diagnostics.
 pub fn emit<T>(response: Response<T>, mode: Mode, style: &Style, quiet: bool) -> Exit
 where
     T: Serialize + Render,
@@ -285,24 +344,14 @@ where
 
     let write_result = match mode {
         Mode::Json => {
-            let env = Envelope {
-                success: response.exit == Exit::Ok,
-                data: response.data.as_ref(),
-                warnings: &response.warnings,
-                error: response.error.as_ref(),
-            };
-            writeln!(
-                out,
-                "{}",
-                serde_json::to_string(&env).expect("envelope serializes")
-            )
+            writeln!(out, "{}", response.json())
         }
-        _ => match &response.data {
+        _ => match response.data {
             Some(data) => {
-                let body = data.render(mode, style);
+                let body = data.into_rendered(mode, style);
                 if body.is_empty() {
                     Ok(())
-                } else if body.ends_with('\n') {
+                } else if body.ends_with(['\n', '\0']) {
                     write!(out, "{body}")
                 } else {
                     writeln!(out, "{body}")

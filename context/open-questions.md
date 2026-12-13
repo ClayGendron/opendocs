@@ -9,10 +9,44 @@ answers).
 
 - (none)
 
+## Owner review for PR #1
+
+Clay set a 5 MB installer ceiling and requires slides, sheets, image access for
+agents and external conformance rules before release. See
+[release scope](01_research/2026-12-13-release-scope.md).
+
+- [NEEDS CLARIFICATION: approve a licensed font exception for doc and slide files, or keep all fonts in the viewer?] Recommend the exception while leaving web untouched. Blocks changes to §3.2.
+- [NEEDS CLARIFICATION: ratify the section and workbook profiles in D-0014, including the browser calculator scope and JSON content measurement, or revise the syntax?] Recommend explicit markers. Blocks lifting the reservation in §4.
+- [NEEDS CLARIFICATION: approve [D-0015](02_decision/D-0015-external-conformance.md) refusal cases, per-key locations, canonical versions and explicit severities, or retain existing handling?] Recommend the public rules below. Blocks v0.1 conformance.
+- [NEEDS CLARIFICATION: adopt the proposed D-0013 record or retain the requirements directly in CI and specs?] Recommend the record for traceability. Blocks formal ratification only.
+- [NEEDS CLARIFICATION: retain the standalone GPUI experiment under proposed D-0016 or remove it after recording the results?] Recommend keeping a reproducible reference outside release builds. No effect on v0.1.
+
+### Corpus publication details and maintenance
+
+The recommendations below apply to a future public compatibility
+contract. They do not change current accepted records or the CLI.
+
+| Open choice | Recommendation and alternative | What depends on it |
+| --- | --- | --- |
+| Non-UTF-8 input | Express refusal explicitly instead of dropping shs9t0 | Cross-tool interpretation of refused files |
+| R005/R017 locations | Use per-key positions over zone coordinates | Golden locations and multi-error reporting |
+| Version spelling and scope | Choose canonical numerals over accepting aliases and distinguish major incompatibility from the same-major warning | §12 portability guarantees |
+| Advisory severity | Write down the three warning severities in §8 before adding a severity field or leaving implicit behavior | External runner expectations |
+| Digest and case-id predicates | Keep small independent test oracles with cross-references over sharing both production helpers | Future harness cleanup only |
+| Key vocabulary | One key table with a spec comparison over repeated literals | Schema maintenance |
+| Fixture boundary | Keep unique tests until equivalent corpus cases exist over immediate retirement | Coverage during migration |
+| §5 wording | Say “different” and include page.size fields over retaining the narrower examples | Clarity of the published text |
+| Advisory coverage | Add an explicit case and citation guard over a rules-only checklist | Coverage policy for external implementers |
+| Review policy | Use two independent passes or a pass with corpus and fuzzing over a single uncorroborated pass | Future 04_code policy |
+
+The warning anchor exit status is already checked in
+warnings_alone_exit_zero. Keep that regression. A newline index for
+diagnostic positions is performance work and requires no format change.
+
 ## Not yet specified or decided
 
 - **S-0004 review owner calls** (full detail:
-  03_specs/active/S-0004-executable-conformance-corpus/review-2026-07-24.md,
+  03_specs/archive/S-0004-executable-conformance-corpus/review-2026-07-24.md,
   "Questions for Clay"). The substantive ones, each needing a call before
   the corpus ships publicly:
   - **Tool-refusal expectation kind.** Corpus case shs9t0 (non-UTF-8
@@ -34,24 +68,11 @@ answers).
     UNSUPPORTED_VERSION/UNSUPPORTED_TYPE/BUDGET are warnings, and the
     corpus case format is severity-blind. Cheapest closure: name
     advisory severities in §8.
-  - Smaller notes parked in the same review file: §5 "newer"-vs-
-    "different" wording, test-harness dedup (sha256 pin helper, case-id
-    predicate, §5 key vocabulary), fixtures.rs survivor doctrine, an
-    advisory citation guard, and the full newline-index fix for
-    `line_col` (the landed memo only covers co-located findings).
-
-- **contract.rs uses fixed filenames in the shared system temp dir**
-  (S-0004 review lead, pre-existing): `quiet_suppresses_warnings_but_not
-  _data` flaked 2 of 9 full-suite runs when two runs overlapped on one
-  machine. Unique-per-process temp names would end it.
-
-- **`read` emits `data:` URI payloads in full.** The markdown projection
-  is faithful, so `web-article.html`'s figure becomes a ~3 KB base64
-  blob in the output — in a verb whose entire purpose is sparing agents
-  the token cost of raw HTML. Faithfulness and token efficiency are in
-  direct tension here; options are eliding to a placeholder, a
-  `--media=inline|elide` flag, or leaving it. Surfaced by S-0002; needs
-  a call before `read` output is treated as stable.
+- **Default Markdown image behavior.** [NEEDS CLARIFICATION: retain
+  full data URIs by default or make references the default?] Recommend
+  keeping full output for fidelity and using `read --image-refs` for
+  agent reads. Blocks freezing the default projection only. Native MCP
+  and disk delivery already work either way.
 
 - **`04_code` review policy is unwritten.** The two-pass evidence memo
   (01_research/2026-07-24-two-pass-adversarial-review.md) recommends:
@@ -69,24 +90,15 @@ answers).
   hardening is prioritized; the current round-trip suite is the interim
   guard.
 
-- **App track has no spec yet.** Tauri 2 + Svelte 5 + shadcn-svelte
-  desktop app is a committed parallel track (proposal), but no
-  S-record exists for the scaffold. Open one when app work starts;
-  its first job is file-open + render of S-0001 fixtures.
-- Default theme token set (visual design of `od-theme` v0.1) — S-0001
+- Default theme token set (visual design of `odoc-theme` v0.1) — S-0001
   ships a minimal set; real design pass unscheduled.
-- Slide and sheet runtime decisions — explicitly out of D-0002's
-  scope; needed before Phase 2/3.
-- D-0004 benchmark spike: real docx-vs-opendocs pairs (bytes + tokens,
-  incl. the proposal's markdown-read ≥3×-cheaper tripwire). Must run
-  before size positioning is published anywhere public. Early data
-  point from S-0001: list-heavy prose fixture measures a 1.48 markup
-  ratio — 2% under the then-1.5× ceiling (spec/format-v0.1.md
-  Appendix A; D-0007 has since raised the ceiling to 2×).
-- Webview divergence audit (WebView2/WKWebView/WebKitGTK + browsers) —
-  needs rendered documents, so it follows S-0001 fixtures + a runtime.
-- Sheets JSON-island performance spike (10k+ rows virtualized in a
-  Tauri webview) — required before committing to Phase 3 (proposal).
+- Extend the reference break comparison from Playwright to native
+  WebView2, WKWebView and WebKitGTK. The Tauri jobs currently exercise
+  editing and packaging. D-0003's desktop-first capture provider remains
+  future work. The CLI ships the installed-browser capture path.
+- Measure 10,000 rows in packaged native web views. Playwright tests
+  exercise the shared grid at that scale. Native Rust file tests and
+  simulated Svelte transport tests are separate evidence.
 - Quarterly true-up cadence: first one due ~2026-10 (see
   context/README.md Maintenance); no owner/reminder mechanism set up.
 

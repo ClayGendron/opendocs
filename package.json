@@ -1,0 +1,18 @@
+{
+  "name": "opendocs-checks",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/browsers.mjs && node scripts/office-test.mjs",
+    "runtime": "node scripts/pin-runtime.mjs",
+    "docs": "node docs/build.mjs",
+    "test:docs": "node scripts/docs-test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/source-sans-3": "5.2.8",
+    "esbuild": "0.25.12",
+    "js-tiktoken": "1.0.21",
+    "lucide-static": "0.552.0",
+    "marked": "16.4.2",
+    "playwright": "1.56.1"
+  }
+}

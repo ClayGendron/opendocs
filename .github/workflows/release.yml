@@ -1,0 +1,32 @@
+name: CLI release
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    name: CLI ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Install and smoke test
+        shell: bash
+        run: |
+          cargo install --locked --path crates/opendocs-cli --root "$PWD/dist"
+          version=$(dist/bin/opendocs --version | cut -d' ' -f2)
+          test -n "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          dist/bin/opendocs validate spec/fixtures/web-article.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendocs-cli-${{ env.VERSION }}-${{ runner.os }}-${{ runner.arch }}
+          path: dist/bin/
+          if-no-files-found: error

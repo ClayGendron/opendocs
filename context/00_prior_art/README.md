@@ -33,6 +33,7 @@ the first column.
 |---|---|---|
 | `tiddlywiki` | https://github.com/TiddlyWiki/TiddlyWiki5 | 20 years of single-file HTML architecture; runtime bundling and save-in-place lessons |
 | `pagedjs` | https://github.com/pagedjs/pagedjs | The paginator we plan to vendor in the runtime zone; W3C Paged Media polyfill internals |
+| `rscode` | https://github.com/rokartur/rscode | Rust editor rendering, workbench layout and preview isolation |
 | `vivliostyle` | https://github.com/vivliostyle/vivliostyle.js | Paged.js alternative; compare pagination approach and performance |
 | `typst` | https://github.com/typst/typst | Rust layout engine + the open-core model we're mirroring; CLI/compiler structure |
 | `ironcalc` | https://github.com/ironcalc/IronCalc | Our planned formula engine; `Model` API, WASM build, xlsx interop |

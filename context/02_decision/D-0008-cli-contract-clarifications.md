@@ -9,7 +9,7 @@ Summary: Bare `opendocs` prints help and exits 0 (a discovery gesture, not a usa
 Informed-by: the S-0002 adversarial reviews (deferred items 1–4 in the spec's tasks.md); ../01_research/2026-07-24-unix-cli-conventions.md
 Supersedes: D-0003 (scope of "--json = exactly one envelope" only: --help/--version are exempt; the contract otherwise stands)
 Superseded-by:
-Implemented-by: crates/opendocs-cli (bare invoke via clap default; FILE_READ hint in verbs/mod.rs), crates/opendocs-core::validate (R013 truncation attribution) — regression-tested
+Implemented-by: crates/opendocs-cli (bare invoke via clap default; FILE_READ hint in verbs/mod.rs), crates/opendocs-core::validate (R013 truncation attribution) — regression-tested. PR #1 (S-0007, S-0012, S-0013).
 
 ## Context
 
