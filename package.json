@@ -1,0 +1,10 @@
+{
+  "name": "opendocs-checks",
+  "private": true,
+  "scripts": {"test": "node scripts/browsers.mjs", "runtime": "node scripts/pin-runtime.mjs"},
+  "devDependencies": {
+    "@fontsource-variable/source-sans-3": "5.2.8",
+    "esbuild": "0.25.12",
+    "playwright": "1.56.1"
+  }
+}

@@ -1428,7 +1428,7 @@ mod tests {
     }
 
     #[test]
-    fn runtime_hash_matches_the_pinned_stub() {
+    fn runtime_hash_matches_the_pinned_paginator() {
         let doc = Document::parse(include_str!("../../../spec/fixtures/doc-minimal.html"));
         let zone = doc.zone(ZoneKind::Runtime).expect("runtime zone");
         let stored = doc.tokens[zone.token]
@@ -1436,6 +1436,11 @@ mod tests {
             .expect("hash attr")
             .value
             .clone();
+        assert_eq!(
+            zone.text(&doc.src),
+            include_str!("../../../runtime/pinned.js")
+        );
+        assert!(zone.text(&doc.src).len() <= 80000);
         assert_eq!(runtime_hash(zone.text(&doc.src)), stored);
     }
 }

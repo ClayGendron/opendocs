@@ -58,7 +58,7 @@
     "findings": [
       {
         "rule": "ODOC-R013",
-        "line": 62,
+        "line": 72,
         "col": 22
       }
     ]
@@ -90,7 +90,7 @@
     "findings": [
       {
         "rule": "ODOC-R017",
-        "line": 58,
+        "line": 68,
         "col": 1
       }
     ]
@@ -122,7 +122,7 @@
     "findings": [
       {
         "rule": "ODOC-R017",
-        "line": 58,
+        "line": 68,
         "col": 1
       }
     ]

@@ -54,3 +54,17 @@ jobs:
           "$RUNNER_TEMP/client/bin/pip" install mcp==1.26.0
           cargo build --locked -p opendocs-cli
           "$RUNNER_TEMP/client/bin/python" scripts/mcp_contract.py target/debug/opendocs
+
+  browsers:
+    name: Readability, pinned runtime and line breaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run runtime && git diff --exit-code
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm test
