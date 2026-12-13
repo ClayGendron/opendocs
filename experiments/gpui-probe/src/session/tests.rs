@@ -94,3 +94,55 @@ fn refuses_to_overwrite_busy_or_changed_files_and_keeps_draft() {
     assert_eq!(session.draft, "Local edit");
     assert_eq!(Session::open(&path).unwrap().draft, "Another editor");
 }
+
+#[test]
+fn sparse_sheet_selection_uses_tab_identity_beyond_html_preview() {
+    let (_dir, path) = sample(Change::Workbook {
+        title: "Two tabs".into(),
+    });
+    apply(
+        &path,
+        Change::Sheet(sheet::Edit::Add {
+            name: "Actuals".into(),
+        }),
+    );
+    for address in ["A10000", "AA2", "Z2"] {
+        apply(
+            &path,
+            Change::Sheet(sheet::Edit::Set {
+                range: format!("Actuals!{address}"),
+                values: vec![vec!["4".into()]],
+            }),
+        );
+    }
+    let mut session = Session::open(&path).unwrap();
+    assert_eq!(session.items.len(), 7);
+    assert_eq!(session.items[4].label, "Actuals!Z2");
+    assert_eq!(session.items[5].label, "Actuals!AA2");
+    session.select(6).unwrap();
+    assert_eq!(session.current().label, "Actuals!A10000");
+    let id = session.current().id.clone();
+    assert_ne!(id, session.items[0].id);
+    session.draft = "=Z2+AA2".into();
+    session.save().unwrap();
+    assert_eq!(session.current().id, id);
+    assert_eq!(session.current().value.as_deref(), Some("8"));
+}
+
+#[test]
+fn rich_text_is_excluded_from_plain_edits() {
+    assert_eq!(
+        plain_text("A &amp; B &#x3c; C").as_deref(),
+        Some("A & B < C")
+    );
+    assert_eq!(plain_text("A &copy; B"), None);
+    assert_eq!(plain_text("&copy &amp;"), None);
+    assert_eq!(plain_text("&amp;copy;").as_deref(), Some("&copy;"));
+    let (_dir, path) = sample(web());
+    let source = fs::read_to_string(&path)
+        .unwrap()
+        .replace(">First</h1>", "><em>First</em></h1>");
+    let doc = Document::parse(source);
+    mutation::check(&doc).unwrap();
+    assert!(items(&doc).unwrap().is_empty());
+}

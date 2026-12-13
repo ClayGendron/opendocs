@@ -29,6 +29,29 @@ fn describe(e: CliError) -> String {
     format!("{} · {e}", e.payload.code)
 }
 
+// Addresses have already passed core validation. Sort by row then column,
+// including AA after Z, without allocating a rectangular grid.
+fn row_order(key: &str) -> (usize, &str, usize, &str) {
+    let (column, row) = key.split_at(key.find(|c: char| c.is_ascii_digit()).unwrap_or(0));
+    (row.len(), row, column.len(), column)
+}
+
+// The core handles a subset of HTML entities. Re-escaping an unresolved
+// named reference would silently turn it into literal text on the next save.
+fn plain_text(raw: &str) -> Option<String> {
+    for (start, _) in raw.match_indices('&') {
+        let tail = &raw[start + 1..];
+        if tail.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '#') {
+            let end = tail.find(';')?;
+            let reference = &raw[start..start + end + 2];
+            if reference[1..].contains('&') || decode_entities(reference) == reference {
+                return None;
+            }
+        }
+    }
+    Some(decode_entities(raw))
+}
+
 fn items(doc: &Document) -> Result<Vec<Item>, String> {
     let mut items = Vec::new();
     if doc.book() {
@@ -37,7 +60,9 @@ fn items(doc: &Document) -> Result<Vec<Item>, String> {
             for key in ["A1", "B1"] {
                 tab.cells.entry(key.into()).or_default();
             }
-            for (key, text) in &tab.cells {
+            let mut cells: Vec<_> = tab.cells.iter().collect();
+            cells.sort_unstable_by_key(|(key, _)| row_order(key));
+            for (key, text) in cells {
                 items.push(Item {
                     id: tab.id.clone(),
                     label: format!("{}!{key}", tab.name),
@@ -53,7 +78,12 @@ fn items(doc: &Document) -> Result<Vec<Item>, String> {
             // and other structures rather than silently flattening them.
             let text = match &doc.tokens[block.inner_tokens.clone()] {
                 [] => String::new(),
-                [Token::Text { span }] => decode_entities(span.slice(&doc.src)),
+                [Token::Text { span }] => {
+                    let Some(plain) = plain_text(span.slice(&doc.src)) else {
+                        continue;
+                    };
+                    plain
+                }
                 _ => continue,
             };
             items.push(Item {
@@ -114,7 +144,11 @@ impl Session {
         if self.dirty() {
             return Err("Save or discard this draft before moving".into());
         }
-        self.draft.clone_from(&self.items[index].text);
+        let item = self
+            .items
+            .get(index)
+            .ok_or("This row is no longer available")?;
+        self.draft.clone_from(&item.text);
         self.selected = index;
         Ok(())
     }

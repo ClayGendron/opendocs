@@ -19,6 +19,7 @@ agents and external conformance rules before release. See
 - [NEEDS CLARIFICATION: ratify the section and workbook profiles in D-0014, including the browser calculator scope and JSON content measurement, or revise the syntax?] Recommend explicit markers. Blocks lifting the reservation in §4.
 - [NEEDS CLARIFICATION: approve [D-0015](02_decision/D-0015-external-conformance.md) refusal cases, per-key locations, canonical versions and explicit severities, or retain existing handling?] Recommend the public rules below. Blocks v0.1 conformance.
 - [NEEDS CLARIFICATION: adopt the proposed D-0013 record or retain the requirements directly in CI and specs?] Recommend the record for traceability. Blocks formal ratification only.
+- [NEEDS CLARIFICATION: retain the standalone GPUI experiment under proposed D-0016 or remove it after recording the results?] Recommend keeping a reproducible reference outside release builds. No effect on v0.1.
 
 ### Corpus publication details and maintenance
 
