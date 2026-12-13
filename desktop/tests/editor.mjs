@@ -59,6 +59,89 @@ try{
     assert(await saved.evaluate(el=>el.getBoundingClientRect().top<innerHeight && scrollY>0));
     await page.close();
   }
+  for(const kind of ['slide','sheet']){
+    const page=await browser.newPage({viewport:{width:1120,height:760}});
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    page.setDefaultTimeout(4000);
+    const html=read('spec/examples/estuary-'+kind+'s.html','utf8');
+    await page.addInitScript(({kind,html})=>{
+      let doc;
+      window.calls=[];
+      window.__TAURI_INTERNALS__={async invoke(command,args){
+        window.calls.push([command,args]);
+        if(command==='create_document'){
+          const root=new DOMParser().parseFromString(html,'text/html');
+          const blocks=kind==='slide'?[...root.querySelectorAll('[data-odoc]')].map(b=>({
+            tag:b.localName,id:b.dataset.odoc,slide:b.closest('section').dataset.odoc,
+            token:b.className,encoded:[b.localName==='section'?'':b.alt||b.textContent]
+          })):[];
+          const tabs=[...root.querySelectorAll('.odoc-sheet-data')].map(n=>JSON.parse(n.textContent));
+          doc={name:args.title+'.html',kind,html,blocks,tabs};
+        }else if(command==='select_block'){
+          doc.selected=args.id;
+        }else if(command==='edit_sheet'){
+          const edit=args.edit;
+          if(edit.op==='set'){
+            if(edit.range!=='Summary!B2'||edit.values[0][0]!=='=2+3')throw Error('wrong cell');
+            doc.tabs[1].cells.B2='=2+3';doc.tabs[1].results.B2='5';
+          }else if(edit.op==='add'){
+            doc.tabs.push({id:'aaaaaa',name:edit.name,cells:{},names:{},results:{}});
+            doc.selected='aaaaaa';
+          }else throw Error('unexpected edit');
+        }else if(command==='export_file'){
+          return true;
+        }else if(command==='edit_blocks'){
+          doc.selected=args.edit.id;
+        }else throw Error(command);
+        return structuredClone(doc);
+      }};
+    },{kind,html});
+    await page.goto(server.resolvedUrls.local[0]);
+    await page.getByText(kind==='slide'?'New slides':'New workbook').click();
+    await page.locator('dialog input').fill('Sample');
+    await page.getByRole('button',{name:'Continue'}).click();
+    await page.getByText('Saved · '+kind).waitFor();
+    if(kind==='slide'){
+      const notes=page.locator('nav button').filter({hasText:'aside'}).first();
+      await notes.click();
+      assert.match(await page.locator('#edit').inputValue(),/Start with/);
+      await page.locator('nav button').filter({hasText:'Three stations at high tide'}).click();
+      await page.locator('nav button').filter({hasText:'img'}).click();
+      await page.getByText('Replace image').waitFor();
+      await page.getByLabel('Move slide up').click();
+      assert.equal(await page.evaluate(()=>calls.at(-1)[1].edit.op),'move');
+      await page.getByText('Slide PNG').click();
+      await page.getByText(/PNG exported/).waitFor();
+      await page.getByText('Expand').click();
+      const frame=page.frameLocator('iframe');
+      await frame.getByText('Present',{exact:true}).click();
+      assert.equal(await frame.locator('section:visible').count(),1);
+      await page.getByText('Back to editor').click();
+    }else{
+      await page.getByText('Summary',{exact:true}).click();
+      await page.locator('[data-cell="B2"]').dblclick();
+      const input=page.getByLabel('Cell input');
+      assert.match(await input.inputValue(),/^=MAX/);
+      await input.fill('=2+3');
+      await page.locator('[data-cell="A1"]').click();
+      assert.equal(await page.getByLabel('Go to cell or name').inputValue(),'B2');
+      await page.getByText('Discard edit').click();
+      assert.match(await input.inputValue(),/^=MAX/);
+      await input.fill('=2+3');await input.press('Enter');
+      await page.locator('[data-cell="B2"]').filter({hasText:/^5$/}).waitFor();
+      await page.getByText('+ Tab').click();
+      await page.locator('dialog input').fill('June');
+      await page.getByRole('button',{name:'Continue'}).click();
+      await page.getByRole('grid',{name:'June'}).waitFor();
+      await page.getByText('Export CSV').click();
+      await page.getByText(/CSV exported/).waitFor();
+      assert.equal(await page.evaluate(()=>calls.at(-1)[1].target),'June');
+    }
+    assert.deepEqual(errors,[]);
+    await page.close();
+    console.log(kind,'desktop controls passed');
+  }
   console.log('Desktop web and doc keyboard, conflict, discard and preview passed');
 }finally{
   await browser.close();

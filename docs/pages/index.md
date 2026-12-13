@@ -14,14 +14,16 @@ opendocs edit report.html n7nah1 --text "We counted 22 nesting pairs along the n
 
 The editor replaces the text inside that paragraph. It leaves the surrounding blocks in place. You can review the change as a one-line Git diff. Inline formatting inside the edited block is replaced with plain text.
 
-## Two ways to read
+## Four formats
 
 | Format | Best for | What the reader sees |
 | --- | --- | --- |
 | **web** | Notes, articles and guides | One continuous page, with no layout script |
 | **doc** | Reports and letters | Paper-sized pages, with a small built-in paginator |
+| [**slide**](slides.md) | Presentations and briefings | A deck with notes, staged reveals and keyboard controls |
+| [**sheet**](sheets.md) | Tables, calculations and logs | A grid with tabs, saved formulas and CSV export |
 
-Both store the same semantic HTML. With scripts disabled, a paged report flows down the screen. Open the [finished example](../report.html) to see the file that the demo produces.
+Web and doc store the same semantic HTML. With scripts disabled, a paged report flows down the screen. Open the [finished example](../report.html) to see the file that the demo produces.
 
 ## Start here
 

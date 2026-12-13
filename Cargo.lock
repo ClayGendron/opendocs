@@ -990,7 +990,6 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tokio",
- "tungstenite",
 ]
 
 [[package]]
@@ -1007,6 +1006,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "tempfile",
+ "tungstenite",
 ]
 
 [[package]]

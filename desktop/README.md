@@ -1,8 +1,7 @@
 # Desktop v0.1
 
 Install stable Rust, Node 22 and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
-From desktop run `npm ci`, then `npm run tauri dev`. Select a web or doc
-HTML file. Pick a text block on the left, replace its text and save.
+From desktop run `npm ci`, then `npm run tauri dev`. Open an opendocs file or use New to create one. Pick a text block on the left, replace its text and save.
 The preview shows the last saved bytes. A formatted block warns that
 plain-text replacement removes inline markup. To keep those spans,
 discard the edit. If another writer changed the file, copy your draft,

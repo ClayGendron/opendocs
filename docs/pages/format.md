@@ -4,7 +4,7 @@ An opendocs file is UTF-8 HTML. A browser can display the content directly. Edit
 
 ## Four zones in order
 
-1. **Runtime** — the pinned pagination script for doc files. A web file omits it.
+1. **Runtime** — the pinned pagination script for doc files. A web file omits it. A [deck or workbook](../../spec/interactive.md) includes its own pinned reader.
 2. **Theme and manifest** — CSS tokens followed by JSON describing the format, type, registered styles and optional page settings. The document title lives in the HTML head.
 3. **Agent prompt** — non-executing `text/llms` instructions about safe edits and verification.
 4. **Content** — a single semantic `main` in the body. Headings, paragraphs and lists here are the actual document.

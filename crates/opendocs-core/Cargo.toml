@@ -8,6 +8,7 @@ rust-version.workspace = true
 version.workspace = true
 
 [dependencies]
+tungstenite = "0.28"
 fs2 = "0.4"
 getrandom = "0.3"
 lol_html = "2"

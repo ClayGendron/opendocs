@@ -14,7 +14,6 @@ path = "src/main.rs"
 [dependencies]
 base64.workspace = true
 tempfile = "3"
-tungstenite = "0.28"
 rmcp = { version = "3.13", features = ["transport-io"] }
 tokio = { version = "1", features = ["rt-multi-thread"] }
 clap.workspace = true

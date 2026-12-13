@@ -10,9 +10,11 @@
 //! - [`output`] — the envelope, exit ladder, and stream discipline (D-0003)
 
 pub mod budget;
+pub mod capture;
 pub mod doc;
 pub mod manifest;
 pub mod markdown;
+pub mod media;
 pub mod office;
 pub mod output;
 pub mod scan;

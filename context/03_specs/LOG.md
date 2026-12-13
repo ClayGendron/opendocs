@@ -25,3 +25,4 @@ S-0014 | Enforce the owner’s five megabyte installer budget | opened 2026-12-1
 S-0015 | Agent image exchange | opened 2026-12-13 | — | — | —
 S-0016 | Single-file presentations | opened 2026-12-13 | — | — | —
 S-0017 | Single-file workbooks | opened 2026-12-13 | — | — | —
+S-0018 | Slide and sheet desktop editing | opened 2026-12-13 | — | — | —

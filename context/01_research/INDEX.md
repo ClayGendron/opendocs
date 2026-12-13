@@ -28,6 +28,8 @@
   A local WebKit trial scrolled through 10,000 JSON records in 211 ms over 100 synchronous windows.
 - [What passed for the editable HTML pilot](2026-12-13-implementation-results.md) · 2026-12-13 · complete · Codex
   Evidence from PR #1 covers stable writes, the MCP demo, rendering, distribution, documentation and the cost of a paired workload.
+- [One editor for four formats](2026-12-13-interactive-desktop.md) · 2026-12-13 · complete · Codex
+  Share the workbook grid and the application save protocol, including conflict checks.
 - [How much does a stable-id edit cost?](2026-12-13-paired-edit-cost.md) · 2026-12-13 · complete · Codex
   Across four scripted pairs, opendocs took 22,021 tokens and DOCX took 22,446. Both needed 24 calls with zero observed failures.
 - [Extending the four-type model](2026-12-13-presentation-workbook.md) · 2026-12-13 · complete · Codex
