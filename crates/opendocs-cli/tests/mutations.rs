@@ -274,6 +274,17 @@ fn subtree_moves_preserve_descendants_and_nested_batches_fail() {
 fn option_order_cannot_redirect_usage_into_the_document() {
     for args in [
         vec!["edit", "--json", "-"],
+        vec!["edit", "--json", "--bogus", "-"],
+        vec![
+            "edit",
+            "--json",
+            "report.html",
+            "--timeout",
+            "-1",
+            "-o",
+            "-",
+        ],
+        vec!["edit", "--json", "report.html", "--unknown", "-no=-"],
         vec!["edit", "--json", "--timeout", "x", "-"],
         vec!["edit", "--json", "-", "--timeout", "x"],
         vec!["create", "--json", "--type", "unknown", "-"],
@@ -287,5 +298,21 @@ fn option_order_cannot_redirect_usage_into_the_document() {
             .code(2)
             .stdout("")
             .stderr(predicates::str::contains("USAGE"));
+    }
+}
+
+#[test]
+fn usage_keeps_json_on_stdout_for_file_outputs_and_literal_dash_text() {
+    for args in [
+        vec!["edit", "--json", "file", "--text", "-"],
+        vec!["edit", "--json", "-", "--unknown", "-o", "other.html"],
+        vec!["edit", "--json", "file", "--", "-", "--output=-"],
+    ] {
+        bin()
+            .args(args)
+            .assert()
+            .code(2)
+            .stderr("")
+            .stdout(predicates::str::contains("USAGE"));
     }
 }

@@ -26,7 +26,7 @@ struct View {
 struct Leaf {
     id: String,
     tag: String,
-    encoded: String,
+    encoded: Vec<String>,
     formatted: bool,
 }
 
@@ -44,15 +44,15 @@ impl OpenFile {
             .iter()
             .filter(|b| b.editable_text())
             .map(|b| {
-                let mut text = String::new();
+                let mut text = Vec::new();
                 let mut formatted = false;
                 for t in &doc.tokens[b.inner_tokens.clone()] {
                     match t {
-                        Token::Text { span } => text.push_str(span.slice(&doc.src)),
+                        Token::Text { span } => text.push(span.slice(&doc.src).to_owned()),
                         Token::Start { name, .. } => {
                             formatted = true;
                             if name == "br" {
-                                text.push('\n')
+                                text.push("\n".to_owned())
                             }
                         }
                         _ => {}
@@ -153,7 +153,7 @@ mod tests {
                 &file,
                 src.replace(
                     "</main>",
-                    r#"<p data-odoc="b12345">Caf&eacute; &mdash; 21</p>
+                    r#"<p data-odoc="b12345">Caf&eacute; &mdash; 21 &<!--note-->copy;</p>
 </main>"#,
                 ),
             )
@@ -168,7 +168,10 @@ mod tests {
             );
             let first = &view.blocks[0];
             let id = view.blocks[1].id.clone();
-            assert_eq!(view.blocks[1].encoded, "Caf&eacute; &mdash; 21");
+            assert_eq!(
+                view.blocks[1].encoded,
+                ["Caf&eacute; &mdash; 21 &", "copy;"]
+            );
             let lock = fs::File::create(dir.path().join(".sample.html.odoc-lock")).unwrap();
             fs2::FileExt::lock_exclusive(&lock).unwrap();
             assert!(
@@ -184,7 +187,7 @@ mod tests {
             assert_eq!(reopened.blocks[0].id, first.id);
             assert_eq!(reopened.blocks[0].encoded, first.encoded);
             assert_eq!(reopened.blocks[1].id, id);
-            assert_eq!(reopened.blocks[1].encoded, "A &amp; B");
+            assert_eq!(reopened.blocks[1].encoded, ["A &amp; B"]);
             assert!(next.html.contains("data-selection=\"b12345\""));
             assert!(!doc.source.contains("data-selection="));
             fs::write(path, doc.source.replace("A &amp; B", "Agent edit")).unwrap();

@@ -237,36 +237,75 @@ fn is_help(e: &clap::Error) -> bool {
     )
 }
 
-/// Recover a partial destination from clap on usage failures. The same
-/// command schema handles joined values and flags before the operand.
+/// Route JSON after a failed parse without treating an option value as
+/// the input. clap stops at an unknown option even with ignore_errors.
+/// Use the same option schema but keep scanning after invalid options.
 fn filter_usage() -> bool {
     use clap::CommandFactory;
-    // A malformed timeout or enum can stop clap before the file. Only
-    // for routing an already-rejected command, accept raw option values.
-    let relax = |arg: clap::Arg| {
-        if arg.get_action().takes_values() {
-            arg.value_parser(clap::builder::StringValueParser::new())
-        } else {
-            arg
+    let mut cli = Cli::command();
+    cli.build();
+    let mut schema = &cli;
+    let mut args = std::env::args_os()
+        .skip(1)
+        .map(|a| a.to_string_lossy().into_owned());
+    let (mut file, mut output) = (None, None);
+    let mut positional = false;
+    while let Some(arg) = args.next() {
+        if !positional {
+            if arg == "--" {
+                positional = true;
+                continue;
+            }
+            if let Some(long) = arg.strip_prefix("--") {
+                let (key, attached) = long
+                    .split_once('=')
+                    .map_or((long, None), |(k, v)| (k, Some(v)));
+                if let Some(opt) = schema
+                    .get_arguments()
+                    .find(|a| a.get_long() == Some(key) && a.get_action().takes_values())
+                {
+                    let value = attached.map(str::to_owned).or_else(|| args.next());
+                    if opt.get_id() == "output" {
+                        output = value;
+                    }
+                }
+                continue;
+            }
+            if let Some(short) = arg.strip_prefix('-').filter(|s| !s.is_empty()) {
+                let mut flags = short.chars();
+                while let Some(flag) = flags.next() {
+                    if let Some(opt) = schema
+                        .get_arguments()
+                        .find(|a| a.get_short() == Some(flag) && a.get_action().takes_values())
+                    {
+                        let rest = flags.as_str();
+                        let value = if rest.is_empty() {
+                            args.next()
+                        } else {
+                            Some(rest.strip_prefix('=').unwrap_or(rest).to_owned())
+                        };
+                        if opt.get_id() == "output" {
+                            output = value;
+                        }
+                        break;
+                    }
+                }
+                continue;
+            }
         }
-    };
-    let Ok(parsed) = Cli::command()
-        .mut_args(relax)
-        .mut_subcommands(|c| c.mut_args(relax))
-        .ignore_errors(true)
-        .try_get_matches()
-    else {
-        return false;
-    };
-    let Some((_, args)) = parsed.subcommand() else {
-        return false;
-    };
-    if args.try_contains_id("output").is_err() {
-        return false;
+        if std::ptr::eq(schema, &cli) {
+            let Some(command) = cli.find_subcommand(&arg) else {
+                return false;
+            };
+            if !command.get_arguments().any(|a| a.get_id() == "output") {
+                return false;
+            }
+            schema = command;
+        } else if file.is_none() {
+            file = Some(arg);
+        }
     }
-    args.get_one::<String>("output")
-        .or_else(|| args.get_one::<String>("file"))
-        .is_some_and(|f| f == "-")
+    output.or(file).as_deref() == Some("-")
 }
 
 /// clap's own errors, mapped onto the exit ladder: help and version are a

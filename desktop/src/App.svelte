@@ -10,8 +10,13 @@
   function decode(view){
     const field=document.createElement('textarea');
     for(const block of view.blocks){
-      field.innerHTML=block.encoded.replaceAll('<','&lt;');
-      block.text=field.value;
+      // Preserve token boundaries so a comment cannot join two fragments
+      // into a reference that never existed in the source.
+      block.text=block.encoded.map(part=>{
+        if(!part.includes('&'))return part;
+        field.innerHTML=part.replaceAll('<','&lt;');
+        return field.value;
+      }).join('');
     }
     return view;
   }
