@@ -20,3 +20,5 @@
   clig.dev, POSIX/GNU, and six exemplary CLIs (git, gh, jq, sqlite, pandoc, bat/ripgrep) validate most of D-0003 but demand one hard change — exit 2 must mean usage error, not applied-with-caveats — plus explicit stream discipline, NDJSON for query, `-`/`-o -` filter mode, a git-style stability statement with envelope versioning rules, SIGPIPE-as-success handling, and a defined TTY behavior matrix.
 - [Where can fonts live under v0.1?](2026-12-13-rendering-direction.md) · 2026-12-13 · complete · Codex
   Clay confirmed the engine policy. The format currently excludes embedded font faces.
+- [How RSCode draws a window](2026-12-13-rscode-workbench.md) · 2026-12-13 · complete · Codex
+  One workbench owns the models. Cached parts redraw independently and OS views display HTML.
