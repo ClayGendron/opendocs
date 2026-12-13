@@ -9,6 +9,13 @@ answers).
 
 - (none)
 
+## Owner review for PR #1
+
+- [NEEDS CLARIFICATION: 15 MB per installer or platform budgets?] Recommend 15,000,000 bytes each as a provisional CI tripwire. Blocks final acceptance of installer sizes.
+- [NEEDS CLARIFICATION: keep slides deferred or add v0.1?] Recommend deferral under the founding roadmap. Blocks slides only.
+- [NEEDS CLARIFICATION: accept D-0012 or design a new format revision for embedded fonts?] Recommend viewer fonts and an opt-in CSS profile. Blocks portable font guarantees outside the viewer.
+- [NEEDS CLARIFICATION: stabilize the corpus for external implementers now or later?] Recommend a separate revision with explicit refusals, key-specific anchors, canonical numeric versions and documented warning severities. Alternatives and public release dependencies follow below.
+
 ## Not yet specified or decided
 
 - **S-0004 review owner calls** (full detail:
