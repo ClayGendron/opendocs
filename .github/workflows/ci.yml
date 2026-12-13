@@ -56,6 +56,7 @@ jobs:
       - name: First report and standalone browser
         run: |
           "$RUNNER_TEMP/client/bin/python" scripts/demo.py --binary target/debug/opendocs --no-open --require-capture
+          target/debug/opendocs --fail-on-warning validate docs/report.html
           google-chrome --headless --no-first-run --dump-dom "file://$PWD/opendocs-demo/report.html" > "$RUNNER_TEMP/dom"
           grep -F 'We counted 21 nesting pairs' "$RUNNER_TEMP/dom"
 
@@ -89,3 +90,14 @@ jobs:
       - run: npm run runtime && git diff --exit-code
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
+      - name: Exercise desktop controls and saved preview
+        run: |
+          npm ci --prefix desktop
+          npm --prefix desktop run build
+          node desktop/tests/editor.mjs
+      - run: npm run docs && npm run test:docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opendocs-documentation
+          path: docs/dist/
+          if-no-files-found: error
