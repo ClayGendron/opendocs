@@ -27,3 +27,4 @@ S-0016 | Single-file presentations | opened 2026-12-13 | landed 2026-12-13 | PR 
 S-0017 | Single-file workbooks | opened 2026-12-13 | landed 2026-12-13 | PR #1 (340d787, 991daae, 4d6227d) | residue → D-0014, grid-window and interactive-results memos
 S-0018 | Slide and sheet desktop editing | opened 2026-12-13 | landed 2026-12-13 | PR #1 (7019ee5, 991daae, 4d6227d) | residue → D-0014 and interactive-desktop memo
 S-0019 | External validator smoke suite | opened 2026-12-13 | landed 2026-12-13 | PR #1 (9f4110c, 991daae, 4d6227d) | residue → D-0015 and external-runner memo
+S-0020 | Test a native Rust window against opendocs-core | opened 2026-12-13 | — | — | —

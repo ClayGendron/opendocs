@@ -34,3 +34,5 @@
   Implement both newly requested formats with explicit profiles, separate trusted runtimes and stable section ids.
 - [D-0015. External conformance contract](D-0015-external-conformance.md) · 2026-12-13 · proposed · Clay Gendron
   Exercise actual validator output through an independent adapter and propose stable refusal, location, version and severity semantics.
+- [D-0016. Evaluate native editing without changing the release stack](D-0016-gpui-evaluation.md) · 2026-12-13 · proposed · Clay Gendron
+  Keep GPUI in a separate experiment and use real saves, installer size and preview fidelity to judge whether to revisit it.

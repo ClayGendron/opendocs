@@ -26,6 +26,8 @@
   Compose the current 40 cases outside Rust and verify the actual CLI refusal for shs9t0.
 - [A reproducible first report](2026-12-13-first-run.md) · 2026-12-13 · complete · Codex
   Use the same stdio client as the contract test and stage a baseline in a fresh Git repository.
+- [Could a Rust desktop call the document core directly?](2026-12-13-gpui-feasibility.md) · 2026-12-13 · complete · Codex
+  Compare stock GPUI with RSCode’s fork, then test the parts that matter for a small HTML editor.
 - [A bounded worksheet viewport](2026-12-13-grid-window.md) · 2026-12-13 · complete · Codex
   A local WebKit trial scrolled through 10,000 JSON records in 211 ms over 100 synchronous windows.
 - [What passed for the editable HTML pilot](2026-12-13-implementation-results.md) · 2026-12-13 · complete · Codex
