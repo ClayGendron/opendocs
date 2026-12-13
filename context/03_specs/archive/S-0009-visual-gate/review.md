@@ -15,3 +15,11 @@ and PNG delivery via MCP. Inspected the paged screenshot. CI run
 49115853766 returned NO_CAPTURE because the first installed browser
 launcher exited. Retrying other installed programs passed 49116033098.
 The CLI currently has only the installed-browser provider.
+
+## Follow-up checks
+
+The independent exploratory reviewer checked the unavailable
+provider, strict warnings, empty documents, repeat capture refusal,
+PNG generation and the corrected multi-section report. The Linux
+demo screenshot showed both headings, both paragraphs, running title
+and page number. No native webview screenshot provider was tested.

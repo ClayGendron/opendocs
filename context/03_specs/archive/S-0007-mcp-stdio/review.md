@@ -12,3 +12,10 @@ Scale checks covered 1.56 MB CLI and MCP read parity. Test review
 found write-stream guards missing. The real client now challenges
 both stream directions and recursive startup, then issues another
 successful call and checks a PNG. The command never starts a shell.
+
+## Follow-up checks
+
+The independent exploratory pass in the later review exercised the
+real MCP demo, help, recovery from invalid requests and image output.
+A clean CLI/MCP success envelope and the same edited id were observed.
+The browser could capture the demo. See scripts/mcp_contract.py.

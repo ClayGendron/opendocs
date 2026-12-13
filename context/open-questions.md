@@ -18,6 +18,28 @@ answers).
 - [NEEDS CLARIFICATION: accept D-0012 or design a new format revision for embedded fonts?] Recommend viewer fonts and an opt-in CSS profile. Blocks portable font guarantees outside the viewer.
 - [NEEDS CLARIFICATION: stabilize the corpus for external implementers now or later?] Recommend a separate revision with explicit refusals, key-specific anchors, canonical numeric versions and documented warning severities. Alternatives and public release dependencies follow below.
 
+### Corpus publication details and maintenance
+
+The recommendations below apply to a future public compatibility
+contract. They do not change current accepted records or the CLI.
+
+| Open choice | Recommendation and alternative | What depends on it |
+| --- | --- | --- |
+| Non-UTF-8 input | Express refusal explicitly instead of dropping shs9t0 | Cross-tool interpretation of refused files |
+| R005/R017 locations | Use per-key positions over zone coordinates | Golden locations and multi-error reporting |
+| Version spelling and scope | Choose canonical numerals over accepting aliases and distinguish major incompatibility from the same-major warning | §12 portability guarantees |
+| Advisory severity | Write down the three warning severities in §8 before adding a severity field or leaving implicit behavior | External runner expectations |
+| Digest and case-id predicates | Keep small independent test oracles with cross-references over sharing both production helpers | Future harness cleanup only |
+| Key vocabulary | One key table with a spec comparison over repeated literals | Schema maintenance |
+| Fixture boundary | Keep unique tests until equivalent corpus cases exist over immediate retirement | Coverage during migration |
+| §5 wording | Say “different” and include page.size fields over retaining the narrower examples | Clarity of the published text |
+| Advisory coverage | Add an explicit case and citation guard over a rules-only checklist | Coverage policy for external implementers |
+| Review policy | Use two independent passes or a pass with corpus and fuzzing over a single uncorroborated pass | Future 04_code policy |
+
+The warning anchor exit status is already checked in
+warnings_alone_exit_zero. Keep that regression. A newline index for
+diagnostic positions is performance work and requires no format change.
+
 ## Not yet specified or decided
 
 - **S-0004 review owner calls** (full detail:
@@ -43,12 +65,6 @@ answers).
     UNSUPPORTED_VERSION/UNSUPPORTED_TYPE/BUDGET are warnings, and the
     corpus case format is severity-blind. Cheapest closure: name
     advisory severities in §8.
-  - Smaller notes parked in the same review file: §5 "newer"-vs-
-    "different" wording, test-harness dedup (sha256 pin helper, case-id
-    predicate, §5 key vocabulary), fixtures.rs survivor doctrine, an
-    advisory citation guard, and the full newline-index fix for
-    `line_col` (the landed memo only covers co-located findings).
-
 - **`read` emits `data:` URI payloads in full.** The markdown projection
   is faithful, so `web-article.html`'s figure becomes a ~3 KB base64
   blob in the output — in a verb whose entire purpose is sparing agents
@@ -73,16 +89,14 @@ answers).
   hardening is prioritized; the current round-trip suite is the interim
   guard.
 
-- **App track has no spec yet.** Tauri 2 + Svelte 5 + shadcn-svelte
-  desktop app is a committed parallel track (proposal), but no
-  S-record exists for the scaffold. Open one when app work starts;
-  its first job is file-open + render of S-0001 fixtures.
-- Default theme token set (visual design of `od-theme` v0.1) — S-0001
+- Default theme token set (visual design of `odoc-theme` v0.1) — S-0001
   ships a minimal set; real design pass unscheduled.
 - Slide and sheet runtime decisions — explicitly out of D-0002's
   scope; needed before Phase 2/3.
-- Webview divergence audit (WebView2/WKWebView/WebKitGTK + browsers) —
-  needs rendered documents, so it follows S-0001 fixtures + a runtime.
+- Extend the reference break comparison from Playwright to native
+  WebView2, WKWebView and WebKitGTK. The Tauri jobs currently exercise
+  editing and packaging. D-0003's desktop-first capture provider remains
+  future work. The CLI ships the installed-browser capture path.
 - Sheets JSON-island performance spike (10k+ rows virtualized in a
   Tauri webview) — required before committing to Phase 3 (proposal).
 - Quarterly true-up cadence: first one due ~2026-10 (see

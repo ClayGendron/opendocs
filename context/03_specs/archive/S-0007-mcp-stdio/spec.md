@@ -1,6 +1,6 @@
 Title: One tool over stdio
 ID: S-0007
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Share the CLI parser, dispatcher and envelope with MCP.

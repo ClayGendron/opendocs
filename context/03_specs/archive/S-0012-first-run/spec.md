@@ -1,6 +1,6 @@
 Title: Demonstrate the first report and build release binaries
 ID: S-0012
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Give a new user a working report with an inspectable Git edit and CI artifacts.

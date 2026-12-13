@@ -1,6 +1,6 @@
 Title: Desktop editor v0.1
 ID: S-0010
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Open, preview, edit and save web and paged HTML in Tauri 2 and Svelte 5.

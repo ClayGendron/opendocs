@@ -41,7 +41,7 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   - `00_prior_art/` — git-ignored shallow clones under study; the
     README's registry table says what to clone and why (re-clone on a
     fresh machine)
-  - `01_research/` — dated memos (proposal + seven studies so far)
+  - `01_research/` — dated memos (proposal, studies and measurements)
   - `02_decision/` — D-NNNN records, append-only once accepted
   - `03_specs/` — S-NNNN work packages: open ones in `active/`,
     landed/abandoned ones in `archive/` (historical record only);
@@ -50,6 +50,10 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
   - `open-questions.md` — parked unknowns and undecided calls
 - `spec/` — (created by S-0001) normative format spec + fixtures
 - `crates/` — (created by S-0002) `opendocs-core` + `opendocs-cli`
+- `runtime/` — Paged.js adaptation and versioned pins
+- `desktop/` — Tauri 2 + Svelte 5, separate Cargo workspace
+- `docs/` — Markdown sources, downloadable report and static generator
+- `scripts/` and `benchmarks/` — verification, demo and paired edit study
 
 ## Naming
 
@@ -94,11 +98,21 @@ Accepted decision records in `context/02_decision/` govern. Highlights:
 
 ## State at last session (2026-12-13)
 
-D-0001 through D-0011 accepted, including D-0009. S-0001, S-0002,
-S-0004 and S-0005 landed on the development line. S-0004 added
-ODOC-R017, the unsupported-version advisory, hash-pinned skeletons
-and exhaustive findings in JSON and embedded examples. The local
-suite passed 122 tests. PR #1 run 49113866698 passed on fb12e3a
-after fixing the Clippy failure on main (49112410407). See
-context/open-questions.md before publishing the corpus. S-0003
-remains open. PR #1 tracks work on agent/compelling-v0.
+PR #1 on agent/compelling-v0 closes S-0004 and S-0006 through S-0013
+on the branch. S-0003 remains open. D-0001 through D-0011 are accepted.
+D-0012 remains proposed. The no-bundled-engine direction is confirmed.
+See context/open-questions.md for the desktop cap, font packaging,
+benchmark follow-up, slides deferral and public corpus decisions.
+
+The Rust CLI and MCP share the mutation transaction with the native
+editor. The CLI captures with an installed Chromium-family browser.
+The web and doc reader tests use Source Sans 3. The current pinned
+paginator is 0.1.1 (3,041 bytes). Never reuse a version for new bytes.
+Standalone fonts may differ. See spec/reader-profile.md and the dated
+implementation-results and paired-edit-cost memos.
+
+CI on a0438cf passed 136 Rust tests, native desktop session tests,
+the real MCP demo, three-engine readability, two-engine breaks, the
+offline documentation site and three fuzz smoke runs. Separate native
+matrices build the CLI and installers. See README.md to reproduce.
+Use npm ci and npm run docs to build docs/dist/index.html.

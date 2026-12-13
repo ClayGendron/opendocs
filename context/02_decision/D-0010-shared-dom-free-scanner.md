@@ -10,7 +10,7 @@ Summary: opendocs tools never take an HTML-library dependency in the read path: 
 Informed-by: ../03_specs/active/S-0002-cli-skeleton-read-verbs/plan.md at landing (the pivot record); ../01_research/2026-07-24-lol-html-capabilities.md
 Supersedes:
 Superseded-by:
-Implemented-by: crates/opendocs-core/src/scan.rs (S-0002)
+Implemented-by: crates/opendocs-core/src/scan.rs (S-0002). PR #1 (S-0006).
 
 ## Context
 

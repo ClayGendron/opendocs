@@ -1,6 +1,6 @@
 Title: Browser capture and the delivery gate
 ID: S-0009
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Capture installed-browser PNGs from CLI and MCP and report absence explicitly.

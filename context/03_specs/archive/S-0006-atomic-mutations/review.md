@@ -20,3 +20,13 @@ transparent serialization. All eight mutation tests and seven corpus
 tests passed locally, as did the independent client. Remaining limits
 include cooperating writers only, no power-loss or RNG fault injection,
 and no claim that hostile filesystem races are isolated.
+
+## Follow-up checks
+
+Independent exploratory and test reviewers reproduced a partial
+parse routing error after invalid timeouts and unknown flags. At
+a0438cf the failed-command path walks the clap option schema and
+honors explicit destinations. Both exit-2 probes emitted only on
+stderr. File output and literal dash text regressions pin the other
+direction. The edit guard and the desktop list now share the same
+editable_text predicate.

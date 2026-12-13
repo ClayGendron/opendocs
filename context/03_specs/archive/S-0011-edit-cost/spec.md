@@ -1,6 +1,6 @@
 Title: Measure a paired editing workload
 ID: S-0011
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Publish measured tokens, calls, failures and bytes for paired DOCX and opendocs edits.

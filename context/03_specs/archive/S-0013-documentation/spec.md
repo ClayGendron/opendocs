@@ -1,6 +1,6 @@
 Title: Explain the format and workflows with a complete documentation site
 ID: S-0013
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Give both users and implementers a searchable offline site with practical examples.

@@ -1,6 +1,6 @@
 Title: Pinned pages and cross-engine breaks
 ID: S-0008
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Ship a manifest-driven, crash-restoring paginator and a three-engine fixture check.

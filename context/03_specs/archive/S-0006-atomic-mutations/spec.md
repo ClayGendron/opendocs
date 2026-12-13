@@ -1,6 +1,6 @@
 Title: Stable block edits and atomic saves
 ID: S-0006
-Status: open
+Status: landed
 Date: 2026-12-13
 Owner: Codex
 Summary: Write web and doc files with one transaction shared by the editor and CLI.

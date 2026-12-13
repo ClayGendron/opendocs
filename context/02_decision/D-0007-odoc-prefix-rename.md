@@ -9,7 +9,7 @@ Summary: Every `od` surface renames to `odoc` — `data-odoc`, `odoc-*` zone ids
 Informed-by: the measurement recorded in this file (2026-07-24, against spec/fixtures/web-article.html, §11 formula)
 Supersedes: D-0004 (markup-ratio ceiling clause only: 1.5× → 2×); the literal `od` spellings quoted in D-0001 and D-0005 (their substance — zones, constraints, ID scheme — stands unchanged)
 Superseded-by:
-Implemented-by: S-0005 (2026-07-24) — spec/format-v0.1.md, all fixtures (incl. re-pinned stub-runtime hashes), crates, goldens, fuzz assets; re-measured numbers in spec Appendix A (S-0005 verification block: web-article 1.48 → 1.51 against the 2× ceiling)
+Implemented-by: S-0005 (2026-07-24) — spec/format-v0.1.md, all fixtures (incl. re-pinned stub-runtime hashes), crates, goldens, fuzz assets; re-measured numbers in spec Appendix A (S-0005 verification block: web-article 1.48 → 1.51 against the 2× ceiling). PR #1 (S-0006, S-0008, S-0011, S-0013).
 
 ## Context
 

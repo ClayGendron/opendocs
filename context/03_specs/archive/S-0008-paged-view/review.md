@@ -15,3 +15,13 @@ a performance limit on long reports. Browser tests pin stripped text,
 reader lines and page membership, crash restoration, empty pages and
 tight margins. The first CI install failed on Ubuntu 26.04 in
 49115569494. Keeping all three engines on 24.04 passed 49115776337.
+
+## Follow-up checks
+
+The later scale pass restored 65,536 paragraphs after an induced
+layout failure. The independent exploratory pass recovered all blocks
+of a five-block report. Ownership review identified two different
+script hashes labeled 0.1.0 during development. The corrected reader
+uses 0.1.1 and runtime/versions.json now binds it to its hash. The
+build rejects a mismatch. A reviewer checked both digests, fixture and
+report. Preview accepts only the current trusted script.

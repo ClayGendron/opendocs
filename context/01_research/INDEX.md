@@ -22,6 +22,8 @@
   Readers can follow the demo offline and compare commands, file structure and the resulting page.
 - [A reproducible first report](2026-12-13-first-run.md) · 2026-12-13 · complete · Codex
   Use the same stdio client as the contract test and stage a baseline in a fresh Git repository.
+- [What passed for the editable HTML pilot](2026-12-13-implementation-results.md) · 2026-12-13 · complete · Codex
+  Evidence from PR #1 covers stable writes, the MCP demo, rendering, distribution, documentation and the cost of a paired workload.
 - [How much does a stable-id edit cost?](2026-12-13-paired-edit-cost.md) · 2026-12-13 · complete · Codex
   Across four scripted pairs, opendocs took 22,021 tokens and DOCX took 22,446. Both needed 24 calls with zero observed failures.
 - [Where can fonts live under v0.1?](2026-12-13-rendering-direction.md) · 2026-12-13 · complete · Codex

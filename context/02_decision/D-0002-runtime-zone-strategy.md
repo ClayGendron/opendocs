@@ -9,7 +9,7 @@ Summary: doc-type files (paged) embed a trimmed, manifest-driven paginator deriv
 Informed-by: ../01_research/2026-07-24-pagedjs-runtime-viability.md, ../01_research/2026-07-24-tiddlywiki-lessons.md
 Supersedes:
 Superseded-by:
-Implemented-by: ../../spec/format-v0.1.md (S-0001; zone shape + pinning + crash-restore stub — the trimmed paginator itself is still pending its own spec)
+Implemented-by: ../../spec/format-v0.1.md (S-0001; zone shape + pinning + crash-restore stub). PR #1 (S-0008, S-0009).
 
 ## Context
 

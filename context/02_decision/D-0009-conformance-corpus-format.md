@@ -9,7 +9,7 @@ Summary: The conformance corpus replaces one-file-per-rule fixtures with dense c
 Informed-by: ../01_research/2026-07-24-correctness-engineering-prior-art.md (html5lib exhaustive findings lists + corpus linter; CommonMark embedded examples; serde_json `deny_unknown_fields`); the S-0002 adversarial reviews (five open-world false negatives the fixture model structurally could not catch)
 Supersedes:
 Superseded-by:
-Implemented-by: S-0004 (spec/corpus, embedded cases, corpus.rs and ODOC-R017)
+Implemented-by: S-0004 (spec/corpus, embedded cases, corpus.rs and ODOC-R017). PR #1 (S-0006, S-0012).
 
 ## Context
 
