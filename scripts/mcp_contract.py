@@ -1,5 +1,6 @@
 """Drive the built binary through the official Python MCP client over stdio."""
 import asyncio
+import base64
 import json
 from pathlib import Path
 import subprocess
@@ -41,6 +42,11 @@ async def main(binary, root):
             assert (await call(bad, True))["error"]["code"] == code
         await call("create sample.html --title sample")
         await call("validate sample.html")
+        image = await session.call_tool("opendocs", {"command": ["render", name]})
+        assert not image.isError, image
+        assert json.loads(image.content[0].text)["data"]["captured"], image.content[0]
+        assert image.content[1].mimeType == "image/png"
+        assert base64.b64decode(image.content[1].data).startswith(b"\x89PNG\r\n\x1a\n")
         print("MCP stdio, CLI parity and recovery passed")
 
 

@@ -21,3 +21,4 @@ pub use doc::Document;
 pub use manifest::{DocType, Manifest};
 pub use validate::{Finding, Severity};
 pub mod mutation;
+pub mod preview;

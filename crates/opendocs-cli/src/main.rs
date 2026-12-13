@@ -68,6 +68,12 @@ enum ReadAs {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Screenshot a file with an installed browser. Inspect the resulting PNG.
+    Render {
+        file: String,
+        #[arg(long, short = 'o')]
+        out: Option<String>,
+    },
     /// Serve the opendocs MCP tool over stdio.
     Mcp,
     #[command(flatten)]
@@ -134,6 +140,12 @@ trait Sink {
         false
     }
     fn send<T: serde::Serialize + output::Render>(self, response: Response<T>) -> Self::Output;
+    fn shot(self, r: Response<verbs::render::Shot>) -> Self::Output
+    where
+        Self: Sized,
+    {
+        self.send(r)
+    }
     fn write(self, r: Response<verbs::write::Written>, _filter: bool) -> Self::Output
     where
         Self: Sized,
@@ -169,9 +181,10 @@ impl Cli {
     fn dispatch<S: Sink>(self, sink: S) -> S::Output {
         let stream = match &self.command {
             Command::Write(w) => w.stdin() || w.filter(),
-            Command::Read { file, .. } | Command::Outline { file } | Command::Validate { file } => {
-                file == "-"
-            }
+            Command::Render { file, .. }
+            | Command::Read { file, .. }
+            | Command::Outline { file }
+            | Command::Validate { file } => file == "-",
             Command::Mcp => true,
         };
         if S::MCP && stream {
@@ -181,6 +194,14 @@ impl Cli {
             ))));
         }
         match self.command {
+            Command::Render { file, out } => {
+                let out = if S::MCP {
+                    out
+                } else {
+                    Some(out.unwrap_or_else(|| "check.png".into()))
+                };
+                sink.shot(verbs::render::run(&file, out, self.fail_on_warning))
+            }
             Command::Mcp => unreachable!("server handled before dispatch"),
             Command::Write(w) => {
                 let filter = w.filter();

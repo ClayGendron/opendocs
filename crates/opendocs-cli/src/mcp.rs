@@ -24,6 +24,14 @@ struct Capture;
 impl Sink for Capture {
     type Output = CallToolResult;
     const MCP: bool = true;
+    fn shot(self, mut r: Response<verbs::render::Shot>) -> CallToolResult {
+        let png = r.data.as_mut().and_then(|d| d.png.take());
+        let mut reply = self.send(r);
+        if let Some(data) = png {
+            reply.content.push(ContentBlock::image(data, "image/png"));
+        }
+        reply
+    }
     fn send<T: serde::Serialize + output::Render>(self, r: Response<T>) -> CallToolResult {
         let data = vec![ContentBlock::text(r.json())];
         if r.exit == Exit::Ok {

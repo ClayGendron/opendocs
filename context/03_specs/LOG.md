@@ -16,3 +16,4 @@ S-0005 | Rename every od surface to odoc | opened 2026-07-24 | landed 2026-07-24
 S-0006 | Stable block edits and atomic saves | opened 2026-12-13 | — | — | —
 S-0007 | One tool over stdio | opened 2026-12-13 | — | — | —
 S-0008 | Pinned pages and cross-engine breaks | opened 2026-12-13 | — | — | —
+S-0009 | Browser capture and the delivery gate | opened 2026-12-13 | — | — | —
