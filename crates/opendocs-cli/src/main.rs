@@ -229,12 +229,14 @@ impl Cli {
                 &range,
                 None,
                 self.fail_on_warning,
+                self.json || S::MCP,
             )),
             Command::Export { file, tab, out } => sink.send(verbs::sheets::run(
                 &file,
                 &tab,
                 Some(out),
                 self.fail_on_warning,
+                self.json || S::MCP,
             )),
             Command::Images { file, id, out } => sink.images(verbs::images::run(
                 &file,

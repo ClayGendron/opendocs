@@ -52,6 +52,14 @@ pub(crate) fn shell(
     let title = crate::mutation::escape(title)?;
     let kind = manifest["type"].as_str().unwrap_or_default();
     let hash = runtime_hash(runtime);
+    let versions: Value =
+        serde_json::from_str(include_str!("../../../runtime/office-versions.json"))
+            .expect("checked version registry");
+    let version = versions[kind]
+        .as_object()
+        .and_then(|pins| pins.iter().find(|(_, h)| h.as_str() == Some(hash.as_str())))
+        .map(|(v, _)| v)
+        .ok_or_else(|| CliError::new("RUNTIME_PIN", "missing interactive runtime pin"))?;
     let json = canonical_json(&manifest);
     Ok(format!(
         r#"<!doctype html>
@@ -60,7 +68,7 @@ pub(crate) fn shell(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<script id="odoc-runtime" data-odoc-version="0.1.0" data-odoc-hash="{hash}">{runtime}</script>
+<script id="odoc-runtime" data-odoc-version="{version}" data-odoc-hash="{hash}">{runtime}</script>
 <style id="odoc-theme">
 {css}</style>
 <script type="application/json" id="odoc-manifest">

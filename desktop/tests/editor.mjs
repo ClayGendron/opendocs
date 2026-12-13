@@ -92,7 +92,11 @@ try{
         }else if(command==='export_file'){
           return true;
         }else if(command==='edit_blocks'){
-          doc.selected=args.edit.id;
+          const slides=doc.blocks.filter(b=>b.tag==='section');
+          const edit=args.edit;
+          if(edit.op!=='move'||edit.before!==slides[0].id||edit.id!==slides[1].id||edit.after)throw Error('wrong move');
+          doc.blocks=[...doc.blocks.filter(b=>b.slide===edit.id),...doc.blocks.filter(b=>b.slide!==edit.id)];
+          doc.selected=edit.id;
         }else throw Error(command);
         return structuredClone(doc);
       }};
@@ -111,6 +115,7 @@ try{
       await page.getByText('Replace image').waitFor();
       await page.getByLabel('Move slide up').click();
       assert.equal(await page.evaluate(()=>calls.at(-1)[1].edit.op),'move');
+      assert.match(await page.locator('nav button').first().innerText(),/Three stations at high tide/);
       await page.getByText('Slide PNG').click();
       await page.getByText(/PNG exported/).waitFor();
       await page.getByText('Expand').click();

@@ -20,6 +20,9 @@ pub struct Tab {
     pub cells: Map,
     pub names: Map,
     pub results: Map,
+    /// The unformatted numbers distinguish text from numbers and retain precision.
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub numbers: Map,
 }
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
@@ -142,6 +145,12 @@ fn validate_tabs(tabs: &[Tab]) -> Result<()> {
                     "missing cached formula value or formula over 4096 bytes",
                 ));
             }
+        }
+        if t.numbers
+            .iter()
+            .any(|(k, v)| !t.cells.contains_key(k) || !v.parse::<f64>().is_ok_and(f64::is_finite))
+        {
+            return Err(invalid("invalid numeric cache"));
         }
         if t.results.keys().any(|k| !t.cells.contains_key(k)) {
             return Err(invalid("orphan result"));
@@ -309,6 +318,7 @@ fn recalc(tabs: &mut [Tab], rename: Option<(usize, String)>) -> Result<()> {
     model.evaluate();
     for (i, t) in tabs.iter_mut().enumerate() {
         t.results.clear();
+        t.numbers.clear();
         for (k, v) in &mut t.cells {
             let c = coord(k)?;
             let (i, r, col) = (i as u32, c.row as i32, c.col as i32);
@@ -317,6 +327,11 @@ fn recalc(tabs: &mut [Tab], rename: Option<(usize, String)>) -> Result<()> {
                 && let Some(formula) = model.get_cell_formula(i, r, col).map_err(invalid)?
             {
                 *v = formula
+            }
+            if let ironcalc_base::cell::CellValue::Number(n) =
+                model.get_cell_value_by_index(i, r, col).map_err(invalid)?
+            {
+                t.numbers.insert(k.clone(), n.to_string());
             }
             let result = model.get_formatted_cell_value(i, r, col).map_err(invalid)?;
             if v.starts_with('=') || &result != v {
@@ -370,6 +385,7 @@ pub(crate) fn apply(
                 for (dc, v) in row.into_iter().enumerate() {
                     let key = address(a.row + dr, a.col + dc);
                     tabs[i].results.remove(&key);
+                    tabs[i].numbers.remove(&key);
                     if v.is_empty() {
                         tabs[i].cells.remove(&key);
                     } else {
@@ -390,7 +406,11 @@ pub(crate) fn apply(
         }
         Edit::Undefine { name } => tabs
             .iter_mut()
-            .position(|t| t.names.remove(&name).is_some())
+            .position(|t| {
+                let old = t.names.len();
+                t.names.retain(|key, _| !name.eq_ignore_ascii_case(key));
+                t.names.len() != old
+            })
             .ok_or_else(|| invalid("unknown name"))?,
     };
     validate_tabs(&tabs)?;
@@ -424,6 +444,31 @@ pub struct Range {
     pub names: Map,
     pub values: Vec<Vec<String>>,
     pub inputs: Vec<Vec<String>>,
+}
+/// Plain reads need only a single, terminated TSV buffer, even for sparse ranges.
+pub fn tsv(tabs: &[Tab], range: &str) -> Result<String> {
+    if tabs.is_empty() {
+        return Err(invalid("missing sheet"));
+    }
+    let (i, a, b) = resolve(tabs, range)?;
+    let mut out = String::new();
+    for r in a.row..=b.row {
+        for c in a.col..=b.col {
+            if c != a.col {
+                out.push('\t')
+            }
+            let value = tabs[i].value(&address(r, c));
+            if value.contains(['\t', '\r', '\n', '"']) {
+                out.push('"');
+                out += &value.replace('"', "\"\"");
+                out.push('"');
+            } else {
+                out += value
+            }
+        }
+        out.push('\n')
+    }
+    Ok(out)
 }
 pub fn get(tabs: &[Tab], range: &str) -> Result<Range> {
     if tabs.is_empty() {

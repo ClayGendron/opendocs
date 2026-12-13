@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life at the tide line</title>
-<script id="odoc-runtime" data-odoc-version="0.1.0" data-odoc-hash="sha256-iCXtERnmRsWXcnAOrd4me8U2fmGL44oqOlC/5W34a38=">// Offline deck. With scripts disabled every section remains in source order.
+<script id="odoc-runtime" data-odoc-version="0.1.1" data-odoc-hash="sha256-zp2VOBANwX2Q8fO3w7XIwBHxh9qQGlpY6yc043VFk7Y=">// Offline deck. With scripts disabled every section remains in source order.
 (() => {
   function start() {
     const root=document.getElementById('odoc-content');
     document.body.style.margin='0';
-    const slides=Array.from(root.children);
+    const slides=Array.from(root.children).filter(el=>el.tagName==='SECTION');
     if(!slides.length)return;
     const bar=document.createElement('nav');
     bar.className='odoc-controls';
@@ -70,6 +70,7 @@
       e.preventDefault();
     });
     slides.forEach((slide,i)=>{
+      slide.dataset.slideNumber=String(i+1).padStart(2,'0');
       slide.addEventListener('click',e=>{
         if(e.target.closest('a'))return;
         if(playing)step(1);
@@ -92,6 +93,7 @@
 #odoc-content { margin:0 auto; padding:2vw 0 88px; counter-reset:slide; }
 #odoc-content section { counter-increment:slide; position:relative; box-sizing:border-box; margin:0 auto 2vw; padding:5.4cqw 7cqw; width:92vw; aspect-ratio:var(--odoc-ratio); background:white; box-shadow:0 4px 18px #092b2418; container-type:inline-size; overflow:auto; border-top:0.7vw solid #138066; }
 #odoc-content section::after { content:counter(slide,decimal-leading-zero); position:absolute; bottom:4%; right:5%; font:600 1.6cqw monospace; opacity:.65; }
+#odoc-content section[data-slide-number]::after { content:attr(data-slide-number); }
 #odoc-content h1 { font-size:5.3cqw; letter-spacing:-.035em; line-height:1.06; margin:0 0 3cqw; text-wrap:balance; }
 #odoc-content h2 { font-size:3.5cqw; margin:1.4cqw 0; }
 #odoc-content section section { width:auto; }

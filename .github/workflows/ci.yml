@@ -48,6 +48,7 @@ jobs:
 
       - name: MCP client contract
         run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
           python3 -m venv "$RUNNER_TEMP/client"
           "$RUNNER_TEMP/client/bin/pip" install mcp==1.26.0
           cargo build --locked -p opendocs-cli

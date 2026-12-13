@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estuary sampling log</title>
-<script id="odoc-runtime" data-odoc-version="0.1.0" data-odoc-hash="sha256-gwl9rbM8CG1Cqwruldr+wl2XZpHaj0+vJSZFxp6qwwA=">// Standalone viewer and the desktop grid use exactly the same viewport.
+<script id="odoc-runtime" data-odoc-version="0.1.1" data-odoc-hash="sha256-sq5kjzyXoX4vPC3b19KvZF0D3PSnr/ZcaIQGv4wDmkk=">// Standalone viewer and the desktop grid use exactly the same viewport.
 (() => {
   const col=n=>n>26?col(Math.floor((n-1)/26))+col((n-1)%26+1):String.fromCharCode(64+n);
   const key=(r,c)=>col(c)+r;
@@ -49,6 +49,7 @@
         let items=[];
         do{items=items.concat(expr())}while(take(/^,/));
         if(!take(/^\)/))fail();
+        if(items.some(n=>n!==null&&!Number.isFinite(n)))fail();
         const nums=items.filter(Number.isFinite);
         const sum=nums.reduce((a,b)=>a+b,0);
         switch(id.toUpperCase()){
@@ -62,12 +63,14 @@
       }
       const [t,range]=resolve(tabs,tab,id.replaceAll('$',''));
       const [a,b]=range.split(':').map(coords);
-      if(!t||!a)fail();
+      if(!t||!a||(range.includes(':')&&!b))fail();
       function num(r,c){
-        const v=value(t,key(r,c));
-        if(!v.trim())return null;
-        if(!Number.isFinite(+v) && (v.startsWith('#')||/^\d/.test(v)))fail();
-        return Number.isFinite(+v)?+v:null;
+        const k=key(r,c);
+        if(value(t,k).startsWith('#'))fail();
+        // Numeric-looking text stays text. Use unrounded IronCalc values.
+        if(Object.hasOwn(t.numbers??{},k))return scalar(Number(t.numbers[k]));
+        if(!t.numbers && t.cells[k] && !t.cells[k].startsWith("'") && /[0-9]/.test(value(t,k)))fail();
+        return null;
       }
       if(!b)return num(...a)??fail();
       if(b[0]<a[0]||b[1]<a[1]||(b[0]-a[0]+1)*(b[1]-a[1]+1)>100000)fail();
@@ -118,9 +121,13 @@
     for(const t of tabs)for(const name of Object.keys(t.names))el('option',names,name).value=name;
     names.hidden=names.options.length===1;
     el('b',bar,'ƒx');
-    const raw=el('input',bar);
+    const raw=el('textarea',bar);raw.rows=1;
     raw.setAttribute('aria-label',editor?'Cell input':'Saved input');
     raw.readOnly=!editor;
+    function resetInput(){
+      raw.value=tab.cells[key(row,column)]??'';
+      raw.rows=Math.min(4,raw.value.split('\n').length);
+    }
     const pane=el('div',app,null,'odoc-grid');
     pane.tabIndex=0;
     pane.setAttribute('role','grid');
@@ -172,7 +179,7 @@
       if(editor?.busy())return;
       row=Math.max(1,Math.min(r,rows));column=Math.max(1,Math.min(c,cols));
       const k=key(row,column);
-      pos.value=k;raw.value=tab.cells[k]??'';
+      pos.value=k;resetInput();
       editor?.select(tab.name,k,raw.value);
       if(row*H<pane.scrollTop+H)pane.scrollTop=(row-1)*H;
       if((row+1)*H>pane.clientHeight+pane.scrollTop)pane.scrollTop=(row+1)*H-pane.clientHeight;
@@ -214,8 +221,8 @@
       e.preventDefault();
     };
     if(editor){
-      raw.oninput=()=>editor.input(raw.value);
-      raw.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();editor.save()}};
+      raw.oninput=()=>{raw.rows=Math.min(4,raw.value.split('\n').length);editor.input(raw.value)};
+      raw.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();editor.save()}};
     }
     scratch.onsubmit=e=>{
       e.preventDefault();
@@ -241,7 +248,7 @@
     const start=tabs.find(t=>t.name===editor?.tab)??tabs[0];
     activate(start,...(coords(editor?.cell??'A1')??[1,1]),false);
     root.classList.add('odoc-ready');
-    return {destroy(){observer.disconnect();cancelAnimationFrame(raf);app.remove()},reset(){raw.value=tab.cells[key(row,column)]??''}};
+    return {destroy(){observer.disconnect();cancelAnimationFrame(raf);app.remove()},reset:resetInput};
   }
   window.odocGrid=mount;
   window.addEventListener('DOMContentLoaded',()=>{
@@ -269,12 +276,13 @@
 #odoc-content header { color:white; background:#103e37; }
 #odoc-content header strong { font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #odoc-content header span { font-size:13px; color:#c6e4d9; }
-#odoc-content input, #odoc-content select, #odoc-content button { border:1px solid #cddad6; border-radius:6px; background:white; color:inherit; font:inherit; padding:6px 10px; box-sizing:border-box; min-width:0; }
+#odoc-content input, #odoc-content textarea, #odoc-content select, #odoc-content button { border:1px solid #cddad6; border-radius:6px; background:white; color:inherit; font:inherit; padding:6px 10px; box-sizing:border-box; min-width:0; }
 #odoc-content button { flex:none; font-weight:600; cursor:pointer; }
 #odoc-content button:hover { border-color:#208765; }
 #odoc-content .odoc-formula select { max-width:26%; }
 #odoc-content input:first-child { width:84px; }
-#odoc-content input:last-child, #odoc-content form input { flex:1; }
+#odoc-content textarea { resize:vertical; }
+#odoc-content textarea:last-child, #odoc-content form input { flex:1; }
 #odoc-content header button { margin-left:auto; background:#cef095; color:#103e37; border:0; }
 #odoc-content .odoc-grid { overflow:auto; position:relative; border-block:1px solid #cedbd5; outline-offset:-2px; outline-color:#8ab9a7; }
 #odoc-content .odoc-surface { position:relative; overflow:hidden; }
@@ -349,6 +357,18 @@ If no capture is available report "not visually verified".
   "names": {
     "Salinity": "B2:B4"
   },
+  "numbers": {
+    "B2": "26",
+    "B3": "14",
+    "B4": "4",
+    "C2": "17.5",
+    "C3": "18",
+    "C4": "18.5",
+    "D2": "4",
+    "D3": "3",
+    "D4": "5",
+    "D5": "12"
+  },
   "results": {
     "D5": "12"
   }
@@ -392,6 +412,12 @@ If no capture is available report "not visually verified".
   "id": "lk3che",
   "name": "Summary",
   "names": {},
+  "numbers": {
+    "B2": "22",
+    "B3": "18.5",
+    "B4": "12",
+    "B5": "3"
+  },
   "results": {
     "B2": "22",
     "B3": "18.5",

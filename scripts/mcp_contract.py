@@ -108,8 +108,18 @@ async def main(binary, root):
         await call(["render",d,"--slide",page,"--out","slide.png"])
         png=Path(root,"slide.png").read_bytes()
         assert abs(int.from_bytes(png[16:20],"big")*.75-int.from_bytes(png[20:24],"big"))<=1
+        await call(["render",d,"--slide",cover,"--out","cover.png"])
+        assert png!=Path(root,"cover.png").read_bytes()
         await call(["render",d,"--out","deck.pdf"])
         assert Path(root,"deck.pdf").read_bytes().startswith(b"%PDF")
+        def pages(file):
+            text=subprocess.check_output(["pdftotext",str(Path(root,file)),"-"]).decode()
+            return [" ".join(s.split()) for s in text.split("\f") if s.strip()]
+        printed=pages("deck.pdf")
+        assert len(printed)==2 and "Closing" in printed[0] and "Talk" in printed[1] and "Thank everyone" not in printed[0],printed
+        await call(["render",str(sample),"--out","estuary.pdf"])
+        printed=pages("estuary.pdf")
+        assert len(printed)==3 and "Sample at the same point" in printed[2] and "Reveal each step" not in printed[2],printed
         await call(["remove",d,page])
         final=(await call(["outline",d]))["data"]["blocks"]
         assert len(final)==1 and final[0]["id"]==cover and final[0]["children"][0]["text"]=="Talk"
@@ -137,7 +147,9 @@ async def main(binary, root):
         assert Path(root,book).read_bytes()==before and Path(root,"expenses.csv").read_bytes()==csv
         await call(["drop-tab",book,"Report"])
         await call(["drop-tab",book,"June"],True)
-        await call(["undefine",book,"Costs"])
+        rows=subprocess.check_output([binary,"get",book,"D1:D10000"],cwd=root)
+        assert rows==b"\n"*10000
+        await call(["undefine",book,"costs"])
         await call(["get",book,"Costs"],True)
         literal='</script> & café'
         await call(["set",book,"C1","--value",literal])
@@ -145,7 +157,7 @@ async def main(binary, root):
         assert b'\\u003C/script>' in Path(root,book).read_bytes()
         damaged=Path(root,"damaged.html")
         damaged.write_bytes(Path(root,book).read_bytes().replace(b"<td>Bread</td>",b"<td>Rolls</td>"))
-        await call(["validate","damaged.html"],True)
+        assert (await call(["validate","damaged.html"],True))["data"]["findings"][0]["code"]=="ODOC-R015"
         await call(["set","damaged.html","A1","--value","change"],True)
         print("Workbooks, decks, export and rollback passed")
         print("MCP stdio, native images, disk round trips, CLI parity and recovery passed")

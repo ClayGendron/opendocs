@@ -1086,7 +1086,36 @@ impl Findings<'_> {
                     _ => parent.is_none(),
                 }
             });
-            if self.doc.roots.is_empty() || bad.is_some() {
+            // Only comments and whitespace are allowed outside section spans.
+            let mut end = 0;
+            let stray = self.doc.zone(ZoneKind::Content).and_then(|z| {
+                let mut roots = self.doc.roots.iter().peekable();
+                self.doc.tokens.iter().find(|tok| {
+                    let at = tok.span().start;
+                    if at < z.inner.start || at >= z.inner.end || at < end {
+                        return false;
+                    }
+                    if let Some(&&i) = roots.peek()
+                        && self.doc.blocks[i].span.start == at
+                    {
+                        end = self.doc.blocks[i].span.end;
+                        roots.next();
+                        return false;
+                    }
+                    match tok {
+                        Token::Comment { .. } => false,
+                        Token::Text { span } => !span.slice(&self.doc.src).trim().is_empty(),
+                        _ => true,
+                    }
+                })
+            });
+            if let Some(tok) = stray {
+                self.error(
+                    "ODOC-R015",
+                    tok.span().start,
+                    "only slide sections may appear at the root of a deck",
+                );
+            } else if self.doc.roots.is_empty() || bad.is_some() {
                 self.error("ODOC-R015",bad.map_or(0,|b|b.span.start),"a deck needs top-level sections, each led by an h1 with at most one notes aside");
             }
         }

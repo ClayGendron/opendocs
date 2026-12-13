@@ -13,12 +13,13 @@
 #odoc-content header { color:white; background:#103e37; }
 #odoc-content header strong { font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #odoc-content header span { font-size:13px; color:#c6e4d9; }
-#odoc-content input, #odoc-content select, #odoc-content button { border:1px solid #cddad6; border-radius:6px; background:white; color:inherit; font:inherit; padding:6px 10px; box-sizing:border-box; min-width:0; }
+#odoc-content input, #odoc-content textarea, #odoc-content select, #odoc-content button { border:1px solid #cddad6; border-radius:6px; background:white; color:inherit; font:inherit; padding:6px 10px; box-sizing:border-box; min-width:0; }
 #odoc-content button { flex:none; font-weight:600; cursor:pointer; }
 #odoc-content button:hover { border-color:#208765; }
 #odoc-content .odoc-formula select { max-width:26%; }
 #odoc-content input:first-child { width:84px; }
-#odoc-content input:last-child, #odoc-content form input { flex:1; }
+#odoc-content textarea { resize:vertical; }
+#odoc-content textarea:last-child, #odoc-content form input { flex:1; }
 #odoc-content header button { margin-left:auto; background:#cef095; color:#103e37; border:0; }
 #odoc-content .odoc-grid { overflow:auto; position:relative; border-block:1px solid #cedbd5; outline-offset:-2px; outline-color:#8ab9a7; }
 #odoc-content .odoc-surface { position:relative; overflow:hidden; }

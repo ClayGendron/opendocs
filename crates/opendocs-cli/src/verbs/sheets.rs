@@ -9,6 +9,7 @@ use std::io::Write;
 #[serde(untagged)]
 pub enum Data {
     Range(sheet::Range),
+    Plain(String),
     Export { output: String, bytes: usize },
 }
 impl Render for Data {
@@ -20,11 +21,18 @@ impl Render for Data {
                 .map(|r| r.join("\t"))
                 .collect::<Vec<_>>()
                 .join("\n"),
+            Self::Plain(s) => s.clone(),
             Self::Export { output, .. } => output.clone(),
         }
     }
 }
-pub fn run(file: &str, target: &str, out: Option<String>, strict: bool) -> Response<Data> {
+pub fn run(
+    file: &str,
+    target: &str,
+    out: Option<String>,
+    strict: bool,
+    structured: bool,
+) -> Response<Data> {
     Response::from((|| {
         let (doc, _) = super::load(file)?;
         let warnings = opendocs_core::mutation::check(&doc)?;
@@ -46,6 +54,8 @@ pub fn run(file: &str, target: &str, out: Option<String>, strict: bool) -> Respo
                 output,
                 bytes: csv.len(),
             }
+        } else if !structured {
+            Data::Plain(sheet::tsv(&tabs, target)?)
         } else {
             Data::Range(sheet::get(&tabs, target)?)
         };

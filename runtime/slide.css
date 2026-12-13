@@ -2,6 +2,7 @@
 #odoc-content { margin:0 auto; padding:2vw 0 88px; counter-reset:slide; }
 #odoc-content section { counter-increment:slide; position:relative; box-sizing:border-box; margin:0 auto 2vw; padding:5.4cqw 7cqw; width:92vw; aspect-ratio:var(--odoc-ratio); background:white; box-shadow:0 4px 18px #092b2418; container-type:inline-size; overflow:auto; border-top:0.7vw solid #138066; }
 #odoc-content section::after { content:counter(slide,decimal-leading-zero); position:absolute; bottom:4%; right:5%; font:600 1.6cqw monospace; opacity:.65; }
+#odoc-content section[data-slide-number]::after { content:attr(data-slide-number); }
 #odoc-content h1 { font-size:5.3cqw; letter-spacing:-.035em; line-height:1.06; margin:0 0 3cqw; text-wrap:balance; }
 #odoc-content h2 { font-size:3.5cqw; margin:1.4cqw 0; }
 #odoc-content section section { width:auto; }

@@ -43,7 +43,7 @@ Choose **Expand** and then **Present** in the preview. Click the slide to advanc
 
 1. Choose **New workbook** or open the [estuary example](../../spec/examples/estuary-sheets.html).
 2. Double-click a cell to select its input in the formula bar. You can also use arrow keys and Enter.
-3. Type a value or a formula such as `=SUM(B2:B4)`. Press Enter again or choose **Save**. All tabs recalculate together.
+3. Type a value or a formula such as `=SUM(B2:B4)`. Use Shift+Enter for a line break. Press Enter again or choose **Save**. All tabs recalculate together.
 4. Choose **+ Tab**, **Rename** or **Name range** to organize the data. Use **Paste range** for tab-separated rows and specify the exact destination rectangle.
 5. Use **Export CSV** to save calculated values from the current tab.
 

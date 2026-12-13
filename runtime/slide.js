@@ -3,7 +3,7 @@
   function start() {
     const root=document.getElementById('odoc-content');
     document.body.style.margin='0';
-    const slides=Array.from(root.children);
+    const slides=Array.from(root.children).filter(el=>el.tagName==='SECTION');
     if(!slides.length)return;
     const bar=document.createElement('nav');
     bar.className='odoc-controls';
@@ -64,6 +64,7 @@
       e.preventDefault();
     });
     slides.forEach((slide,i)=>{
+      slide.dataset.slideNumber=String(i+1).padStart(2,'0');
       slide.addEventListener('click',e=>{
         if(e.target.closest('a'))return;
         if(playing)step(1);

@@ -25,6 +25,7 @@ async function deck(page,js){
   assert.equal(await page.locator('section:visible').count(),1);
   await page.keyboard.press('ArrowRight');
   assert(await slides.nth(1).isVisible());
+  assert.equal(await slides.nth(1).getAttribute('data-slide-number'),'02');
   await page.keyboard.press('PageDown');
   assert(!await fragment.isVisible());
   await page.keyboard.press('ArrowRight');
@@ -60,8 +61,10 @@ async function workbook(page,js){
   await calc.fill('=SUM(Salinity)+2*Survey!D5');
   await calc.press('Enter');
   assert.equal(await page.locator('output').innerText(),'= 68');
-  await calc.fill('=UNKNOWN(A1)');await calc.press('Enter');
-  assert.equal(await page.locator('output').innerText(),'Unsupported preview');
+  for(const expr of ['=UNKNOWN(A1)','=SUM(1/0,7)','=SUM(B2:B10001)','=SUM(B2:IW4)']){
+    await calc.fill(expr);await calc.press('Enter');
+    assert.equal(await page.locator('output').innerText(),'Unsupported preview');
+  }
   await page.getByLabel('Named ranges').selectOption('Salinity');
   assert.equal(await pos.inputValue(),'B2');
   assert.equal(await cell('B2').innerText(),'26');
@@ -80,9 +83,15 @@ async function workbook(page,js){
       t.cells['A'+i]='Station '+i;t.cells['B'+i]=String(i);t.cells['C'+i]=String(i*2);
     }
     t.cells.IV10000='Far right';
+    t.cells.F1="'003";t.results.F1='003';t.cells.F2='-50%';t.numbers.F2='-0.5';
+    t.cells.G1='two\nlines';
     return open+JSON.stringify(t);
   });
   await page.setContent(test);
+  await cell('G1').click();
+  assert.equal(await page.getByLabel('Saved input').inputValue(),'two\nlines');
+  await calc.fill('=SUM(F1:F2)');await calc.press('Enter');
+  assert.equal(await page.locator('output').innerText(),'= -0.5');
   await pos.fill('IV10000');await pos.press('Enter');
   assert.equal(await cell('IV10000').innerText(),'Far right');
   await page.keyboard.press('Home');

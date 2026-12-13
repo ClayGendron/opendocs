@@ -24,7 +24,7 @@ Use `type: "sheet"` and `workbook: 1`. Each tab is a section with a
 stable data-odoc id and data-odoc-tab name. A single inert JSON script
 of class odoc-sheet-data stores the canonical object. Its keys are
 cells (address to raw input), id, name, names (workbook-scoped names
-to local ranges), and results (formula values and any other display
+to local ranges), numbers (unformatted numeric results for scratch calculations),\nand results (formula values and any other display
 text that differs from the input). Use sorted keys, LF, two spaces
 per level and escaped less-than signs. A1 coordinates are uppercase,
 from A1 through IV10000. Empty cells are absent. Names live with their

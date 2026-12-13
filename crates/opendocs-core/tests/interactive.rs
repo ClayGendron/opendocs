@@ -43,3 +43,39 @@ fn examples_are_pinned_and_meet_budgets() {
         assert!(opendocs_core::preview::checked(&doc).unwrap().1.is_empty());
     }
 }
+#[test]
+fn deck_rejects_phantom_slides() {
+    let sample = include_str!("../../../spec/examples/estuary-slides.html");
+    for extra in ["<span>Unattached</span>", "Text before first slide"] {
+        let doc = Document::parse(sample.replacen("<section ", &format!("{extra}<section "), 1));
+        assert_eq!(check(&doc).unwrap_err().payload.code, "ODOC-R015");
+    }
+}
+
+#[test]
+fn scratch_numbers_are_unformatted_and_exclude_numeric_text() {
+    let (start, _) = transform(
+        String::new(),
+        Change::Workbook {
+            title: "Typed cells".into(),
+        },
+    )
+    .unwrap();
+    let (after, _) = transform(
+        start.document,
+        Change::Sheet(Edit::Set {
+            range: "A1:D1".into(),
+            values: vec![vec![
+                "'003".into(),
+                "-50%".into(),
+                "2".into(),
+                "=SUM(A1:C1)".into(),
+            ]],
+        }),
+    )
+    .unwrap();
+    let tabs = sheet::parse(&Document::parse(after.document)).unwrap();
+    assert!(!tabs[0].numbers.contains_key("A1"));
+    assert_eq!(tabs[0].numbers["B1"], "-0.5");
+    assert_eq!(tabs[0].numbers["D1"], "1.5");
+}

@@ -43,6 +43,7 @@
         let items=[];
         do{items=items.concat(expr())}while(take(/^,/));
         if(!take(/^\)/))fail();
+        if(items.some(n=>n!==null&&!Number.isFinite(n)))fail();
         const nums=items.filter(Number.isFinite);
         const sum=nums.reduce((a,b)=>a+b,0);
         switch(id.toUpperCase()){
@@ -56,12 +57,14 @@
       }
       const [t,range]=resolve(tabs,tab,id.replaceAll('$',''));
       const [a,b]=range.split(':').map(coords);
-      if(!t||!a)fail();
+      if(!t||!a||(range.includes(':')&&!b))fail();
       function num(r,c){
-        const v=value(t,key(r,c));
-        if(!v.trim())return null;
-        if(!Number.isFinite(+v) && (v.startsWith('#')||/^\d/.test(v)))fail();
-        return Number.isFinite(+v)?+v:null;
+        const k=key(r,c);
+        if(value(t,k).startsWith('#'))fail();
+        // Numeric-looking text stays text. Use unrounded IronCalc values.
+        if(Object.hasOwn(t.numbers??{},k))return scalar(Number(t.numbers[k]));
+        if(!t.numbers && t.cells[k] && !t.cells[k].startsWith("'") && /[0-9]/.test(value(t,k)))fail();
+        return null;
       }
       if(!b)return num(...a)??fail();
       if(b[0]<a[0]||b[1]<a[1]||(b[0]-a[0]+1)*(b[1]-a[1]+1)>100000)fail();
@@ -112,9 +115,13 @@
     for(const t of tabs)for(const name of Object.keys(t.names))el('option',names,name).value=name;
     names.hidden=names.options.length===1;
     el('b',bar,'ƒx');
-    const raw=el('input',bar);
+    const raw=el('textarea',bar);raw.rows=1;
     raw.setAttribute('aria-label',editor?'Cell input':'Saved input');
     raw.readOnly=!editor;
+    function resetInput(){
+      raw.value=tab.cells[key(row,column)]??'';
+      raw.rows=Math.min(4,raw.value.split('\n').length);
+    }
     const pane=el('div',app,null,'odoc-grid');
     pane.tabIndex=0;
     pane.setAttribute('role','grid');
@@ -166,7 +173,7 @@
       if(editor?.busy())return;
       row=Math.max(1,Math.min(r,rows));column=Math.max(1,Math.min(c,cols));
       const k=key(row,column);
-      pos.value=k;raw.value=tab.cells[k]??'';
+      pos.value=k;resetInput();
       editor?.select(tab.name,k,raw.value);
       if(row*H<pane.scrollTop+H)pane.scrollTop=(row-1)*H;
       if((row+1)*H>pane.clientHeight+pane.scrollTop)pane.scrollTop=(row+1)*H-pane.clientHeight;
@@ -208,8 +215,8 @@
       e.preventDefault();
     };
     if(editor){
-      raw.oninput=()=>editor.input(raw.value);
-      raw.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();editor.save()}};
+      raw.oninput=()=>{raw.rows=Math.min(4,raw.value.split('\n').length);editor.input(raw.value)};
+      raw.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();editor.save()}};
     }
     scratch.onsubmit=e=>{
       e.preventDefault();
@@ -235,7 +242,7 @@
     const start=tabs.find(t=>t.name===editor?.tab)??tabs[0];
     activate(start,...(coords(editor?.cell??'A1')??[1,1]),false);
     root.classList.add('odoc-ready');
-    return {destroy(){observer.disconnect();cancelAnimationFrame(raf);app.remove()},reset(){raw.value=tab.cells[key(row,column)]??''}};
+    return {destroy(){observer.disconnect();cancelAnimationFrame(raf);app.remove()},reset:resetInput};
   }
   window.odocGrid=mount;
   window.addEventListener('DOMContentLoaded',()=>{
