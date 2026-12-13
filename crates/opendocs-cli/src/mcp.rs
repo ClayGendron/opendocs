@@ -48,9 +48,7 @@ fn execute(args: Arguments) -> CallToolResult {
     };
     match Cli::try_parse_from(std::iter::once("opendocs".into()).chain(args)) {
         Ok(cli) => cli.dispatch(Capture),
-        Err(e) if !e.use_stderr() => {
-            CallToolResult::success(vec![ContentBlock::text(e.to_string())])
-        }
+        Err(e) if is_help(&e) => CallToolResult::success(vec![ContentBlock::text(e.to_string())]),
         Err(e) => Capture.send(Response::<()>::from(Err(CliError::usage(
             "USAGE",
             strip_ansi(&e.render().to_string()),

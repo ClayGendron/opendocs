@@ -30,8 +30,15 @@ impl Render for Shot {
 
 pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
     Response::from((|| {
+        let output = out.as_deref().map(Path::new);
+        if output.is_some_and(|p| p.extension().and_then(|s| s.to_str()) != Some("png")) {
+            return Err(CliError::usage("PNG_PATH", "output must end in .png"));
+        }
         let (doc, _) = super::load(file)?;
-        let source = opendocs_core::preview::html(&doc)?;
+        let (source, mut warnings) = opendocs_core::preview::checked(&doc)?;
+        if strict && !warnings.is_empty() {
+            return Err(CliError::new("WARNINGS", "document has warnings"));
+        }
         let result = capture(&source, doc.doc_type() == Some(opendocs_core::DocType::Doc));
         let png = match result {
             Ok(png) => png,
@@ -40,6 +47,7 @@ pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
                 if strict {
                     return Err(CliError::new("NO_CAPTURE", msg));
                 }
+                warnings.insert(0, Warning::new("NO_CAPTURE", msg));
                 return Ok(Outcome {
                     data: Shot {
                         captured: false,
@@ -47,7 +55,7 @@ pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
                         output: None,
                         png: None,
                     },
-                    warnings: vec![Warning::new("NO_CAPTURE", msg)],
+                    warnings,
                 });
             }
         };
@@ -57,11 +65,8 @@ pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
         if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
             return Err(CliError::new("CAPTURE", "expected PNG"));
         }
-        let output = out.as_deref().map(Path::new);
+
         if let Some(p) = output {
-            if p.extension().and_then(|s| s.to_str()) != Some("png") {
-                return Err(CliError::usage("PNG_PATH", "output must end in .png"));
-            }
             let err = |e: std::io::Error| CliError::new("FILE_WRITE", e.to_string());
             let mut temp = tempfile::NamedTempFile::new_in(
                 p.parent()
@@ -74,12 +79,15 @@ pub fn run(file: &str, out: Option<String>, strict: bool) -> Response<Shot> {
                 .map_err(|e| err(e.error))
                 .map_err(|e| e.suggest("choose a fresh .png path"))?;
         }
-        Ok(Outcome::new(Shot {
-            captured: true,
-            status: "captured; inspect before delivery",
-            output: out,
-            png: Some(png),
-        }))
+        Ok(Outcome {
+            warnings,
+            data: Shot {
+                captured: true,
+                status: "captured; inspect before delivery",
+                output: out,
+                png: Some(png),
+            },
+        })
     })())
 }
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;

@@ -229,16 +229,36 @@ impl Cli {
     }
 }
 
+fn is_help(e: &clap::Error) -> bool {
+    use clap::error::ErrorKind::*;
+    matches!(
+        e.kind(),
+        DisplayHelp | DisplayVersion | DisplayHelpOnMissingArgumentOrSubcommand
+    )
+}
+
+/// Recover a partial destination from clap on usage failures. The same
+/// command schema handles joined values and flags before the operand.
+fn filter_usage() -> bool {
+    use clap::CommandFactory;
+    let Ok(parsed) = Cli::command().ignore_errors(true).try_get_matches() else {
+        return false;
+    };
+    let Some((_, args)) = parsed.subcommand() else {
+        return false;
+    };
+    if args.try_contains_id("output").is_err() {
+        return false;
+    }
+    args.get_one::<String>("output")
+        .or_else(|| args.get_one::<String>("file"))
+        .is_some_and(|f| f == "-")
+}
+
 /// clap's own errors, mapped onto the exit ladder: help and version are a
 /// successful answer (0); anything else is a usage error (2).
 fn usage_exit(e: clap::Error, wants_json: bool) -> Exit {
-    use clap::error::ErrorKind;
-    if matches!(
-        e.kind(),
-        ErrorKind::DisplayHelp
-            | ErrorKind::DisplayVersion
-            | ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand
-    ) {
+    if is_help(&e) {
         let _ = e.print();
         return Exit::Ok;
     }
@@ -255,18 +275,7 @@ fn usage_exit(e: clap::Error, wants_json: bool) -> Exit {
             error: Some(err.payload),
             exit: Exit::Usage,
         };
-        let args: Vec<_> = std::env::args().skip(1).collect();
-        let filter = args.windows(2).any(|a| {
-            matches!(
-                a[0].as_str(),
-                "create" | "edit" | "remove" | "restyle" | "move" | "insert" | "batch"
-            ) && a[1] == "-"
-        });
-        let out = args
-            .windows(2)
-            .find(|a| matches!(a[0].as_str(), "-o" | "--output"))
-            .map(|a| a[1] == "-");
-        if out.unwrap_or(filter) {
+        if filter_usage() {
             return output::emit_filter(response, Mode::Json, true, |_| "");
         }
         return output::emit(response, Mode::Json, &Style { color: false }, true);

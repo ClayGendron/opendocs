@@ -269,3 +269,19 @@ fn subtree_moves_preserve_descendants_and_nested_batches_fail() {
     run(&["remove", f, "q9zf3b"], 0);
     assert!(!fs::read_to_string(f).unwrap().contains("u2kr8d"));
 }
+
+#[test]
+fn option_order_cannot_redirect_usage_into_the_document() {
+    for args in [
+        vec!["edit", "--json", "-"],
+        vec!["edit", "file", "--output=-", "--json"],
+        vec!["edit", "file", "-o", "-", "--json"],
+    ] {
+        bin()
+            .args(args)
+            .assert()
+            .code(2)
+            .stdout("")
+            .stderr(predicates::str::contains("USAGE"));
+    }
+}

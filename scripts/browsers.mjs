@@ -77,6 +77,14 @@ for (const browserType of [chromium,firefox,webkit]){
       if(engine==='chromium') reference[name]=snapshots.reader;
       if(engine==='webkit') assert.deepEqual(snapshots.reader,reference[name],name+' reader line or page breaks');
     }
+    const small=await browser.newPage();
+    await small.setContent(sample.replaceAll('25mm','5mm'));
+    await small.waitForSelector('[data-paginated=true]');
+    assert.equal(await small.locator('.odoc-page header').isVisible(),false);
+    await small.setContent(sample.replace(/<p data-odoc=.*?<\/p>/,''));
+    await small.waitForSelector('[data-paginated=true]');
+    assert.equal(await small.locator('.odoc-page').count(),1);
+    await small.close();
     const crash=await browser.newPage();
     await crash.setContent(sample.replace('<head>','<head><script>const create=document.createElement.bind(document);document.createElement=t=>{if(t==="footer")throw Error("layout");return create(t)}</script>'));
     await crash.waitForSelector('[data-paginated="restored"] p',{timeout:5000});

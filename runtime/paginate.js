@@ -19,12 +19,17 @@
     const css = getComputedStyle(sheet);
     const capacity = parseFloat(css.minHeight) - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
     if (!(capacity > 0)) throw Error('Invalid page geometry');
-    return {sheet,body,capacity,number};
+    const top=parseFloat(css.paddingTop), bottom=parseFloat(css.paddingBottom);
+    header.hidden=top<28;
+    header.style.top=Math.max(0,(top-20)/2)+'px';
+    return {sheet,body,capacity,number,bottom};
   }
-  function afterPageLayout({sheet,number}) {
+  function afterPageLayout({sheet,number,bottom}) {
     const foot = document.createElement('footer');
     foot.textContent = String(number);
     foot.setAttribute('aria-hidden','true');
+    foot.hidden=bottom<28;
+    foot.style.bottom=Math.max(0,(bottom-20)/2)+'px';
     sheet.append(foot);
   }
   function layout(root, config, blocks) {
@@ -53,12 +58,14 @@
       if (config.type !== 'doc') return;
       await document.fonts.ready;
       const blocks = source.filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
-      if (!blocks.length) return;
+      if (!blocks.length) blocks.push(document.createTextNode(""));
       root.replaceChildren();
       layout(root,config,blocks);
       root.dataset.paginated = 'true';
     } catch {
-      root.replaceChildren(...source);
+      const restored=document.createDocumentFragment();
+      for(const node of source) restored.append(node);
+      root.replaceChildren(restored);
       root.dataset.paginated = 'restored';
     }
   }

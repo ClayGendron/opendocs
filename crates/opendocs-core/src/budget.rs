@@ -136,7 +136,7 @@ mod tests {
     fn doc_minimal_uses_the_doc_type_ceiling() {
         let doc = Document::parse(include_str!("../../../spec/fixtures/doc-minimal.html"));
         let b = measure(&doc);
-        assert_eq!(b.total_bytes, 6148);
+        assert_eq!(b.total_bytes, 6490);
         assert_eq!(b.overhead_ceiling, DOC_OVERHEAD_CEILING);
         assert!(b.overhead_ok());
     }

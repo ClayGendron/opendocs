@@ -3,7 +3,10 @@
 use crate::{Document, doc::ZoneKind, output::CliError, validate::runtime_hash};
 
 pub fn html(doc: &Document) -> Result<String, CliError> {
-    crate::mutation::check(doc)?;
+    checked(doc).map(|(source, _)| source)
+}
+pub fn checked(doc: &Document) -> Result<(String, Vec<crate::output::Warning>), CliError> {
+    let warnings = crate::mutation::check(doc)?;
     let trusted = include_str!("../../../runtime/pinned.js");
     if doc
         .zone(ZoneKind::Runtime)
@@ -25,5 +28,5 @@ pub fn html(doc: &Document) -> Result<String, CliError> {
         .find(|t| t.start_name() == Some("head"))
         .ok_or_else(|| CliError::new("ODOC-R001", "missing head"))?;
     html.insert_str(head.span().end, &policy);
-    Ok(html)
+    Ok((html, warnings))
 }

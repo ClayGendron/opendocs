@@ -477,13 +477,13 @@ Verification results are appended below when fixtures change.
 ### Verification 2026-12-13 (S-0008)
 
 Measured with opendocs-core::budget and wc -c runtime/pinned.js.
-The 2,758-byte runtime includes the full MIT license.
+The 3,041-byte runtime includes the full MIT license.
 
 | Fixture | Bytes | Fixed overhead | Markup ratio |
 |---|---:|---:|---:|
 | web-minimal | 2,297 | 2,077 | 1.35 |
 | web-article | 8,841 | 3,198 | 1.51 |
-| doc-minimal | 6,148 | 5,852 | 1.24 |
+| doc-minimal | 6,490 | 6,194 | 1.24 |
 
 See [reference reader profile](reader-profile.md) for the scope of
 the browser comparisons.

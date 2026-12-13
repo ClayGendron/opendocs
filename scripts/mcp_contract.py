@@ -27,6 +27,8 @@ async def main(binary, root):
             assert value["success"] != error
             return value
 
+        help_result = await session.call_tool("opendocs", {"command":[]})
+        assert not help_result.isError and "Usage" in help_result.content[0].text
         name = "test file.html"
         created = await call(["create", name, "--title", "MCP test"])
         assert created["warnings"][0]["code"] == "BUDGET"
@@ -38,6 +40,8 @@ async def main(binary, root):
             assert await call(cmd) == json.loads(cli)
         assert text in (await call(["outline", name]))["data"]["blocks"][0]["text"]
         for bad, code in [("read -","MCP_TRANSPORT"), ("mcp","MCP_TRANSPORT"),
+                          (["edit","-",heading,"--text","x","-o","out.html"],"MCP_TRANSPORT"),
+                          (["edit",name,heading,"--text","x","-o","-"],"MCP_TRANSPORT"),
                           ("unknown","USAGE"), (["remove",name,"*"],"INVALID_ID")]:
             assert (await call(bad, True))["error"]["code"] == code
         await call("create sample.html --title sample")
@@ -47,6 +51,13 @@ async def main(binary, root):
         assert json.loads(image.content[0].text)["data"]["captured"], image.content[0]
         assert image.content[1].mimeType == "image/png"
         assert base64.b64decode(image.content[1].data).startswith(b"\x89PNG\r\n\x1a\n")
+        new = await call("create empty.html --type doc --title Empty")
+        await call(["remove","empty.html",new["data"]["ids"][0]])
+        first = await call("render empty.html --out sample.png")
+        assert first["data"]["captured"]
+        saved = Path(root, "sample.png").read_bytes()
+        assert (await call("render empty.html --out sample.png",True))["error"]["code"]=="FILE_WRITE"
+        assert Path(root, "sample.png").read_bytes()==saved
         print("MCP stdio, CLI parity and recovery passed")
 
 

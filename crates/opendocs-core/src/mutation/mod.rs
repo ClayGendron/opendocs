@@ -249,11 +249,18 @@ fn rewrite(doc: &Document, id: &str, action: Action<'_>) -> Result<String> {
                         let start = &doc.tokens[b.token];
                         let mut html = fragment.to_owned();
                         if let Some(attr) = start.attr("class") {
-                            let raw = attr.span.slice(&doc.src);
-                            let begin = attr.span.start - b.span.start
-                                + raw.find('"').ok_or("missing class value")?
-                                + 1;
-                            html.replace_range(begin..attr.span.end - b.span.start - 1, token);
+                            if !attr.has_value {
+                                html.insert_str(
+                                    attr.span.end - b.span.start,
+                                    &format!("=\"{token}\""),
+                                );
+                            } else {
+                                let raw = attr.span.slice(&doc.src);
+                                let begin = attr.span.start - b.span.start
+                                    + raw.find('"').ok_or("missing class value")?
+                                    + 1;
+                                html.replace_range(begin..attr.span.end - b.span.start - 1, token);
+                            }
                         } else {
                             html.insert_str(
                                 start.span().end - b.span.start - 1,
